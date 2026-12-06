@@ -29,8 +29,8 @@ const ORGANIZATION_JSONLD = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "La Régence",
-  url: "https://lojalaregence.lovable.app",
-  logo: "https://lojalaregence.lovable.app/images/logo-laregence.png",
+  url: "https://cafelaregence.com.br",
+  logo: "https://cafelaregence.com.br/images/logo-laregence.png",
   description: "Cafeteria e torrefação artesanal de cafés especiais desde 2005 em Andradina-SP.",
   contactPoint: {
     "@type": "ContactPoint",

@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useCallback, useEffect, useRef, Re
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { trackAddToCart } from "@/lib/analytics";
+import { sanitizeCartItems, mergeCarts, sanitizeQuantity, MAX_ITEM_QUANTITY } from "@/lib/cartSanitize";
 
 export interface CartItem {
   produtoId: string;
@@ -45,7 +46,7 @@ const getKey = (produtoId: string, varianteId?: string) => `${produtoId}-${varia
 function loadCartFromStorage(): CartItem[] {
   try {
     const stored = localStorage.getItem(CART_STORAGE_KEY);
-    return stored ? JSON.parse(stored) : [];
+    return stored ? sanitizeCartItems<CartItem>(JSON.parse(stored)) : [];
   } catch {
     return [];
   }
@@ -77,20 +78,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           .eq("user_id", uid)
           .maybeSingle();
         const remoteItems: CartItem[] = Array.isArray(data?.items) ? (data.items as unknown as CartItem[]) : [];
-        setItems((local) => {
-          const map = new Map<string, CartItem>();
-          for (const it of remoteItems) map.set(getKey(it.produtoId, it.varianteId), it);
-          for (const it of local) {
-            const k = getKey(it.produtoId, it.varianteId);
-            const existing = map.get(k);
-            if (existing) {
-              map.set(k, { ...existing, quantidade: existing.quantidade + it.quantidade });
-            } else {
-              map.set(k, it);
-            }
-          }
-          return Array.from(map.values());
-        });
+        setItems((local) => mergeCarts<CartItem>(remoteItems, local));
         remoteLoadedRef.current = true;
       } catch {
         remoteLoadedRef.current = true;
@@ -197,11 +185,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (existing) {
         return prev.map((i) =>
           getKey(i.produtoId, i.varianteId) === key
-            ? { ...i, quantidade: i.quantidade + item.quantidade }
+            ? { ...i, quantidade: Math.min(MAX_ITEM_QUANTITY, i.quantidade + (sanitizeQuantity(item.quantidade) ?? 1)) }
             : i
         );
       }
-      return [...prev, item];
+      return [...prev, { ...item, quantidade: sanitizeQuantity(item.quantidade) ?? 1 }];
     });
     trackAddToCart({ id: item.produtoId, name: item.nome, price: item.precoPromocional ?? item.preco, quantity: item.quantidade });
     setIsOpen(true);
@@ -213,13 +201,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateQuantity = useCallback((produtoId: string, varianteId: string | undefined, quantidade: number) => {
-    if (quantidade <= 0) {
+    const q = sanitizeQuantity(quantidade);
+    if (q === null) {
       removeItem(produtoId, varianteId);
       return;
     }
     const key = getKey(produtoId, varianteId);
     setItems((prev) =>
-      prev.map((i) => (getKey(i.produtoId, i.varianteId) === key ? { ...i, quantidade } : i))
+      prev.map((i) => (getKey(i.produtoId, i.varianteId) === key ? { ...i, quantidade: q } : i))
     );
   }, [removeItem]);
 

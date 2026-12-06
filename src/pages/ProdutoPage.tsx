@@ -167,7 +167,7 @@ const ProdutoPage = () => {
     ...(produto.origem ? { countryOfOrigin: produto.origem } : {}),
     offers: {
       "@type": "Offer",
-      url: `https://lojalaregence.lovable.app/cafe/${produto.slug}`,
+      url: `https://cafelaregence.com.br/cafe/${produto.slug}`,
       price: effectivePrice.toFixed(2),
       priceCurrency: "BRL",
       priceValidUntil: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),

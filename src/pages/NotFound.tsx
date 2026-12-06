@@ -28,7 +28,7 @@ const NotFound = () => {
       <div className="text-center px-4 max-w-md">
         {/* Logo */}
         <img
-          src="/images/logo-laregence.png"
+          src="/images/logo-laregence-480.webp"
           alt="La Régence"
           className="h-16 w-auto mx-auto mb-8 object-contain"
         />

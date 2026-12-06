@@ -1,3 +1,4 @@
+import { formatItemCount } from "@/lib/cartSanitize";
 import { formatBRL } from "@/lib/money";
 import { CAFETERIA_ORDER_URL } from "@/lib/cafeteria";
 import { useState, useEffect, useRef } from "react";
@@ -121,7 +122,7 @@ const Header = () => {
             {/* CENTER — Brand */}
             <Link to="/" className="flex items-center justify-center group">
               <img
-                src="/images/logo-laregence.png"
+                src="/images/logo-laregence-480.webp"
                 alt="Café La Régence — Cafés Especiais"
                 className="h-10 lg:h-14 w-auto object-contain transition-opacity duration-300 group-hover:opacity-80"
               />
@@ -174,7 +175,7 @@ const Header = () => {
                     animate={{ scale: 1 }}
                     className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-foreground text-[10px] font-bold rounded-full flex items-center justify-center badge-bounce"
                   >
-                    {totalItems}
+                    {formatItemCount(totalItems)}
                   </motion.span>
                 )}
               </Button>

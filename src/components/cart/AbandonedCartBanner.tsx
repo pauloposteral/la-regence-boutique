@@ -1,3 +1,4 @@
+import { formatItemCount } from "@/lib/cartSanitize";
 import { formatBRL } from "@/lib/money";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -75,7 +76,7 @@ const AbandonedCartBanner = () => {
               </div>
               <div className="min-w-0">
                 <p className="font-body text-sm font-medium truncate">
-                  Você tem {totalItems} {totalItems === 1 ? "item" : "itens"} esperando no carrinho!
+                  Você tem {formatItemCount(totalItems)} {totalItems === 1 ? "item" : "itens"} esperando no carrinho!
                 </p>
                 <p className="font-body text-[11px] text-cream-500">
                   {formatBRL(subtotal)} · Complete sua compra antes que acabe

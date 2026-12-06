@@ -1,3 +1,4 @@
+import { formatItemCount } from "@/lib/cartSanitize";
 import { Link, useLocation } from "react-router-dom";
 import { Home, Coffee, ShoppingBag, User } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
@@ -40,7 +41,7 @@ const BottomNav = () => {
                       animate={{ scale: 1 }}
                       className="absolute -top-1.5 -right-2 w-4 h-4 bg-gold text-white text-[9px] font-bold rounded-full flex items-center justify-center badge-bounce"
                     >
-                      {totalItems}
+                      {formatItemCount(totalItems)}
                     </motion.span>
                   )}
                 </div>

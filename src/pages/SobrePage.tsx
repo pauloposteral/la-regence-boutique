@@ -40,7 +40,7 @@ const SobrePage = () => {
       <SEOHead
         title="Nossa História"
         description="Conheça a La Régence: cafeteria e torrefação artesanal de cafés especiais desde 2005 em Andradina-SP. Qualidade SCA, frescor e paixão em cada xícara."
-        url="https://lojalaregence.lovable.app/sobre"
+        url="https://cafelaregence.com.br/sobre"
       />
 
       {/* Hero */}
