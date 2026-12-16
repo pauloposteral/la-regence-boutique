@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { CartProvider } from "@/contexts/CartContext";
 import { CompareProvider } from "@/contexts/CompareContext";
 
@@ -79,6 +79,11 @@ const Loading = () => (
   </div>
 );
 
+function LegacyEntrance({ to }: { to: "/" | "/cafes" }) {
+  const { search, hash } = useLocation();
+  return <Navigate replace to={{ pathname: to, search, hash }} />;
+}
+
 const App = () => (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
@@ -91,6 +96,8 @@ const App = () => (
               <Suspense fallback={<Loading />}>
                 <Routes>
                   <Route path="/" element={<Index />} />
+                  <Route path="/pagina-inicial" element={<LegacyEntrance to="/" />} />
+                  <Route path="/categoria-produto/cafes-tradicionais" element={<LegacyEntrance to="/cafes" />} />
                   <Route path="/video" element={<VideoPage />} />
                   <Route path="/video/enviar" element={<VideoUploadPage />} />
                   <Route path="/cafes" element={<CafesPage />} />
