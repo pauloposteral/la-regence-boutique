@@ -1,6 +1,6 @@
 import { formatBRL, safePixPrice } from "@/lib/money";
 import { useState, useMemo, useEffect } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Star, Search, SlidersHorizontal, X, ShoppingBag, AlertTriangle, GitCompareArrows, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,9 @@ const SORT_OPTIONS = [
 const CafesPage = () => {
   const { data: produtos = [], isLoading } = useProdutos();
   const { data: categorias = [] } = useCategorias();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const { pathname, search: currentQuery, hash } = useLocation();
+  const navigate = useNavigate();
 
   // Initialize state from URL params
   const [search, setSearch] = useState(searchParams.get("q") || "");
@@ -75,7 +77,11 @@ const CafesPage = () => {
 
   // Sync filters to URL params
   useEffect(() => {
-    const params = new URLSearchParams();
+    // The catalog owns only filter fields. Preserve campaign links and anchored entrances.
+    const params = new URLSearchParams(currentQuery);
+    for (const field of ["q", "sort", "cat", "notas", "torra", "sca", "pmin", "pmax"]) {
+      params.delete(field);
+    }
     if (debouncedSearch) params.set("q", debouncedSearch);
     if (sort !== "destaque") params.set("sort", sort);
     if (selectedCategoria) params.set("cat", selectedCategoria);
@@ -86,8 +92,10 @@ const CafesPage = () => {
       params.set("pmin", String(priceRange[0]));
       params.set("pmax", String(priceRange[1]));
     }
-    setSearchParams(params, { replace: true });
-  }, [debouncedSearch, sort, selectedCategoria, selectedNotas, selectedTorra, scaMin, priceFilterActive, priceRange, setSearchParams]);
+    const query = params.toString();
+    if (query === currentQuery.slice(1)) return;
+    navigate({ pathname, search: query ? "?" + query : "", hash }, { replace: true });
+  }, [debouncedSearch, sort, selectedCategoria, selectedNotas, selectedTorra, scaMin, priceFilterActive, priceRange, currentQuery, hash, pathname, navigate]);
 
   const allNotas = useMemo(() => {
     const set = new Set<string>();
