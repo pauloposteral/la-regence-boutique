@@ -9,6 +9,7 @@ import { CompareProvider } from "@/contexts/CompareContext";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { basketsUrl } from "@/lib/basketsShortcut";
 
 // Eager: critical path
 import Index from "./pages/Index";
@@ -84,20 +85,16 @@ function LegacyEntrance({ to }: { to: "/" | "/cafes" }) {
   return <Navigate replace to={{ pathname: to, search, hash }} />;
 }
 
-/** Where the baskets are sold: the order site of the café, which takes the order and the payment. */
-const BASKETS_URL = "https://pedir.cafelaregence.com.br/cesta";
-
 /**
- * The short address of the baskets (owner, 18/12/2026: "Com link cafelaregence/cesta"). The page
- * itself lives on the order site (LR PDV); this only sends the visitor there, keeping the campaign
- * parameters of the link. WHY `replace`: the back button returns to where the visitor came from,
- * not to this empty step.
+ * The short address of the baskets. index.html already leaves for the order site before the app
+ * loads; this route is the fallback for a visitor who reaches /cesta inside the running app.
+ * WHY `replace`: the back button returns to where the visitor came from, not to this empty step.
  */
 function BasketsShortcut() {
-  const { search } = useLocation();
+  const { search, hash } = useLocation();
   useEffect(() => {
-    window.location.replace(BASKETS_URL + search);
-  }, [search]);
+    window.location.replace(basketsUrl(search, hash));
+  }, [search, hash]);
   return <Loading />;
 }
 

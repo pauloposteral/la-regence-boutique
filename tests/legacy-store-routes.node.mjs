@@ -11,9 +11,8 @@ for(const [from,to] of [['/pagina-inicial','/'],['/categoria-produto/cafes-tradi
  });
 }
 for(const from of ['/cesta','/cestas']){
- test('baskets shortcut '+from+' leaves for the order site',()=>{
+ test('baskets shortcut '+from+' has a route in the app',()=>{
    assert.ok(routes.includes('path="'+from+'" element={<BasketsShortcut />}'));
-   assert.ok(routes.includes('const BASKETS_URL = "https://pedir.cafelaregence.com.br/cesta";'));
-   assert.match(routes,/window\.location\.replace\(BASKETS_URL \+ search\)/);
+   assert.match(routes,/window\.location\.replace\(basketsUrl\(search, hash\)\)/);
  });
 }
