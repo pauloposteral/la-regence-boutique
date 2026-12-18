@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -84,6 +84,23 @@ function LegacyEntrance({ to }: { to: "/" | "/cafes" }) {
   return <Navigate replace to={{ pathname: to, search, hash }} />;
 }
 
+/** Where the baskets are sold: the order site of the café, which takes the order and the payment. */
+const BASKETS_URL = "https://pedir.cafelaregence.com.br/cesta";
+
+/**
+ * The short address of the baskets (owner, 18/12/2026: "Com link cafelaregence/cesta"). The page
+ * itself lives on the order site (LR PDV); this only sends the visitor there, keeping the campaign
+ * parameters of the link. WHY `replace`: the back button returns to where the visitor came from,
+ * not to this empty step.
+ */
+function BasketsShortcut() {
+  const { search } = useLocation();
+  useEffect(() => {
+    window.location.replace(BASKETS_URL + search);
+  }, [search]);
+  return <Loading />;
+}
+
 const App = () => (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
@@ -97,6 +114,8 @@ const App = () => (
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/pagina-inicial" element={<LegacyEntrance to="/" />} />
+                  <Route path="/cesta" element={<BasketsShortcut />} />
+                  <Route path="/cestas" element={<BasketsShortcut />} />
                   <Route path="/categoria-produto/cafes-tradicionais" element={<LegacyEntrance to="/cafes" />} />
                   <Route path="/video" element={<VideoPage />} />
                   <Route path="/video/enviar" element={<VideoUploadPage />} />
