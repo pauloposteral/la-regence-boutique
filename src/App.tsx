@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,6 +9,7 @@ import { CompareProvider } from "@/contexts/CompareContext";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { basketsUrl } from "@/lib/basketsShortcut";
 
 // Eager: critical path
 import Index from "./pages/Index";
@@ -84,6 +85,19 @@ function LegacyEntrance({ to }: { to: "/" | "/cafes" }) {
   return <Navigate replace to={{ pathname: to, search, hash }} />;
 }
 
+/**
+ * The short address of the baskets. index.html already leaves for the order site before the app
+ * loads; this route is the fallback for a visitor who reaches /cesta inside the running app.
+ * WHY `replace`: the back button returns to where the visitor came from, not to this empty step.
+ */
+function BasketsShortcut() {
+  const { search, hash } = useLocation();
+  useEffect(() => {
+    window.location.replace(basketsUrl(search, hash));
+  }, [search, hash]);
+  return <Loading />;
+}
+
 const App = () => (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
@@ -97,6 +111,8 @@ const App = () => (
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/pagina-inicial" element={<LegacyEntrance to="/" />} />
+                  <Route path="/cesta" element={<BasketsShortcut />} />
+                  <Route path="/cestas" element={<BasketsShortcut />} />
                   <Route path="/categoria-produto/cafes-tradicionais" element={<LegacyEntrance to="/cafes" />} />
                   <Route path="/video" element={<VideoPage />} />
                   <Route path="/video/enviar" element={<VideoUploadPage />} />

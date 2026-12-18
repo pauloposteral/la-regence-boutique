@@ -10,3 +10,9 @@ for(const [from,to] of [['/pagina-inicial','/'],['/categoria-produto/cafes-tradi
    assert.ok(routes.includes('path="*" element={<NotFound />}'));
  });
 }
+for(const from of ['/cesta','/cestas']){
+ test('baskets shortcut '+from+' has a route in the app',()=>{
+   assert.ok(routes.includes('path="'+from+'" element={<BasketsShortcut />}'));
+   assert.match(routes,/window\.location\.replace\(basketsUrl\(search, hash\)\)/);
+ });
+}

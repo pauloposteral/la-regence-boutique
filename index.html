@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- /cesta and /cestas live on the order site: leave before the app loads (src/lib/basketsShortcut.ts keeps this in step). -->
+    <script>
+      if (/^\/cestas?\/?$/i.test(location.pathname)) location.replace("https://pedir.cafelaregence.com.br/cesta" + location.search + location.hash);
+    </script>
     <title>La Régence — Cafés Especiais | Torrefação Artesanal desde 2005</title>
     <meta name="description" content="Cafeteria e torrefação artesanal de cafés especiais desde 2005 em Andradina-SP. Grãos selecionados, pontuação SCA 80+, frete grátis acima de R$ 150.">
     <meta name="author" content="La Régence" />
