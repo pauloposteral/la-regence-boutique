@@ -39,6 +39,24 @@ export function videoSourceKey(video: TVVideo): string {
   return `file:${fileSourceUrl(video.url).split("#")[0]}`;
 }
 
+/** Generated asset filenames are not useful catalog titles. Keep readable names. */
+// Reject only a recognized generated identifier, optionally followed by
+// non-descriptive copy/version markers; keep actual descriptive suffixes.
+const technicalUploadName = /^(?:hf[ _-]+\d{8}[ _-]+\d{6}[ _-]+)?(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{32})(?:[ _-]+(?:\d+|v\d+|copy|c[oó]pia|final|download)| *\((?:\d+|copy|c[oó]pia)\))*$/i;
+export const normalizeUploadTitle = (value: string) => value.trim().replace(/\.(mp4|webm)$/i, "").trim();
+
+export function suggestUploadTitle(fileName: string): string {
+  const stem = normalizeUploadTitle(fileName);
+  return technicalUploadName.test(stem) ? "" : stem.slice(0, 120);
+}
+
+export function validateUploadTitle(title: string): string | null {
+  const stem = normalizeUploadTitle(title);
+  if (!stem) return "Dê um nome ao vídeo antes de enviar.";
+  if (technicalUploadName.test(stem)) return "Use um nome descritivo, não o nome técnico do arquivo.";
+  return null;
+}
+
 export function validateVideoFile(file: Pick<File, "name" | "type" | "size">): string | null {
   if (!file.size) return "O arquivo está vazio.";
   if (file.size > MAX_VIDEO_BYTES) return "Cada vídeo pode ter até 50 MB.";

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateVideoFile, nextVideoId, playableVideos, type TVVideo } from "./tvPlaylist";
+import { validateVideoFile, nextVideoId, playableVideos, suggestUploadTitle, validateUploadTitle, type TVVideo } from "./tvPlaylist";
 
 const video = (id: string, order: number, active = true): TVVideo => ({
   id, title: id, url: `https://example.com/${id}.mp4`, storage_path: null,
@@ -44,5 +44,33 @@ describe("video upload validation", () => {
     expect(validateVideoFile({ name: "cafe.mov", type: "video/quicktime", size: 1024 })).toMatch(/MP4/);
     expect(validateVideoFile({ name: "cafe.mp4", type: "video/mp4", size: 52_428_801 })).toMatch(/50 MB/);
     expect(validateVideoFile({ name: "script.html", type: "text/html", size: 1024 })).toMatch(/MP4/);
+  });
+});
+
+
+describe("descriptive TV upload titles", () => {
+  const uuid = "bdbbbda7-c3d8-4943-9a62-fe3346fc8489";
+  const technical = "hf_20261219_112635_" + uuid;
+  it.each([
+    technical, technical + " (1)", technical + " - copy",
+    technical + "_1", "hf 20261219 112635 " + uuid,
+    technical + " - cópia", uuid, uuid + " (2)",
+    technical.toUpperCase() + " - COPY (2)",
+    technical + " (copy)", technical + " (cópia)", technical + " - final",
+    technical + " v2", technical + " download", uuid.replace(/-/g, ""),
+    "hf_20261219_112635_" + uuid.replace(/-/g, ""),
+  ])("rejects an undescriptive generated name: %s", (name) => {
+    expect(suggestUploadTitle(name + ".mp4")).toBe("");
+    expect(validateUploadTitle(name)).toMatch(/nome descritivo/);
+    expect(validateUploadTitle(" " + name + " .WEBM ")).toMatch(/nome descritivo/);
+  });
+
+  it.each(["Café La Régence", "La Régence — O futuro do café", "hf_Café especial", technical + " — Café do futuro"])("preserves a descriptive name: %s", (name) => {
+    expect(suggestUploadTitle(name + ".mp4")).toBe(name);
+    expect(validateUploadTitle(name)).toBeNull();
+  });
+
+  it.each(["", "   ", ".mp4", " .WEBM "])("requires a nonempty descriptive title: %s", (name) => {
+    expect(validateUploadTitle(name)).toMatch(/Dê um nome/);
   });
 });
