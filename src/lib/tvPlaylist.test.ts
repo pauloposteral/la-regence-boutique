@@ -46,3 +46,12 @@ describe("video upload validation", () => {
     expect(validateVideoFile({ name: "script.html", type: "text/html", size: 1024 })).toMatch(/MP4/);
   });
 });
+
+it('rejects generated asset names while preserving readable upload titles', async () => {
+ const {suggestUploadTitle,validateUploadTitle}=await import('./tvPlaylist');
+ const technical='hf_20261219_112635_bdbbbda7-c3d8-4943-9a62-fe3346fc8489';
+ expect(suggestUploadTitle(technical+'.mp4')).toBe('');
+ expect(suggestUploadTitle('Café La Régence.mp4')).toBe('Café La Régence');
+ expect(validateUploadTitle(technical)).not.toBeNull();
+ expect(validateUploadTitle('La Régence — O futuro do café')).toBeNull();
+});

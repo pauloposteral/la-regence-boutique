@@ -486,3 +486,18 @@ it('preview uses the same pair policy as the stage and shows protected posters u
  const poster = panel.getAllByAltText('Capa: Vídeo a')[0];
  expect(poster).toHaveClass('object-contain'); expect(poster).not.toHaveClass('object-cover');
 });
+
+it('requires a descriptive title for a generated Higgsfield filename before upload', async () => {
+ const technical='hf_20261219_112635_bdbbbda7-c3d8-4943-9a62-fe3346fc8489';
+ insert.mockResolvedValue({error:null}); showManager();
+ fireEvent.change(document.getElementById('tv-video-file')!,{target:{files:[new File(['video'],technical+'.mp4',{type:'video/mp4'})]}});
+ const field=screen.getByLabelText('Nome do vídeo');
+ expect(field).toHaveValue('');
+ fireEvent.change(field,{target:{value:technical}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar vídeo'}));
+ expect(screen.getByRole('alert')).toHaveTextContent('Use um nome descritivo');
+ expect(insert).not.toHaveBeenCalled();
+ fireEvent.change(field,{target:{value:'La Régence — O futuro do café'}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar vídeo'}));
+ await waitFor(()=>expect(insert).toHaveBeenCalledWith(expect.objectContaining({title:'La Régence — O futuro do café'})));
+});
