@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTVVideos } from "@/hooks/useTVVideos";
 import { inspectVideo, uploadTVPoster, uploadTVVideo } from "@/lib/tvUpload";
-import { nextUploadOrder, suggestUploadTitle, validateUploadTitle } from "@/lib/tvPlaylist";
+import { nextUploadOrder, normalizeUploadTitle, suggestUploadTitle, validateUploadTitle } from "@/lib/tvPlaylist";
 import { parseYouTubeUrl } from "@/lib/youtube";
 import { TV_BUCKET, validateVideoFile, type TVVideo } from "@/lib/tvPlaylist";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -237,7 +237,7 @@ export default function VideoManager() {
       if (controller.current.signal.aborted) throw new DOMException("Envio cancelado", "AbortError");
       setPhase("Adicionando à programação…");
       const nextOrder = nextUploadOrder(videos);
-      const { error } = await supabase.from("tv_videos").insert({ title: title.trim(), url: result.url, storage_path: result.path, poster_url:posterUrl, active, sort_order: nextOrder, fit: "contain" });
+      const { error } = await supabase.from("tv_videos").insert({ title: normalizeUploadTitle(title), url: result.url, storage_path: result.path, poster_url:posterUrl, active, sort_order: nextOrder, fit: "contain" });
       if (error) throw error;
       registered = true;
       await refresh();

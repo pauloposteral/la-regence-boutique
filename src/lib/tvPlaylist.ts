@@ -40,17 +40,20 @@ export function videoSourceKey(video: TVVideo): string {
 }
 
 /** Generated asset filenames are not useful catalog titles. Keep readable names. */
-const technicalUploadName = /^hf_\d{8}_\d{6}_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const uploadStem = (value: string) => value.trim().replace(/\.(mp4|webm)$/i, "");
+// Reject only a recognized generated identifier, optionally followed by
+// non-descriptive copy/version markers; keep actual descriptive suffixes.
+const technicalUploadName = /^(?:hf[ _-]+\d{8}[ _-]+\d{6}[ _-]+)?(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{32})(?:[ _-]+(?:\d+|v\d+|copy|c[oó]pia|final|download)| *\((?:\d+|copy|c[oó]pia)\))*$/i;
+export const normalizeUploadTitle = (value: string) => value.trim().replace(/\.(mp4|webm)$/i, "").trim();
 
 export function suggestUploadTitle(fileName: string): string {
-  const stem = uploadStem(fileName);
+  const stem = normalizeUploadTitle(fileName);
   return technicalUploadName.test(stem) ? "" : stem.slice(0, 120);
 }
 
 export function validateUploadTitle(title: string): string | null {
-  if (!title.trim()) return "Dê um nome ao vídeo antes de enviar.";
-  if (technicalUploadName.test(uploadStem(title))) return "Use um nome descritivo, não o nome técnico do arquivo.";
+  const stem = normalizeUploadTitle(title);
+  if (!stem) return "Dê um nome ao vídeo antes de enviar.";
+  if (technicalUploadName.test(stem)) return "Use um nome descritivo, não o nome técnico do arquivo.";
   return null;
 }
 

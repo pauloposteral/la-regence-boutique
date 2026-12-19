@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import VideoManager from './VideoManager';
 import type { TVVideo } from '@/lib/tvPlaylist';
+import { uploadTVVideo } from '@/lib/tvUpload';
 const { insert, update, eq, single, refresh, refetch, playlist, uploadPoster, rpc } = vi.hoisted(() => ({
  insert:vi.fn(), update:vi.fn(), eq:vi.fn(), single:vi.fn(),
  refresh:vi.fn().mockResolvedValue(undefined), refetch:vi.fn().mockResolvedValue({error:null}),
@@ -487,17 +488,31 @@ it('preview uses the same pair policy as the stage and shows protected posters u
  expect(poster).toHaveClass('object-contain'); expect(poster).not.toHaveClass('object-cover');
 });
 
-it('requires a descriptive title for a generated Higgsfield filename before upload', async () => {
- const technical='hf_20261219_112635_bdbbbda7-c3d8-4943-9a62-fe3346fc8489';
+
+it('requires a descriptive title for a generated Higgsfield filename before any upload', async () => {
+ const technical='hf_20261219_112635_bdbbbda7-c3d8-4943-9a62-fe3346fc8489 - copy (1)';
  insert.mockResolvedValue({error:null}); showManager();
- fireEvent.change(document.getElementById('tv-video-file')!,{target:{files:[new File(['video'],technical+'.mp4',{type:'video/mp4'})]}});
+ const file = new File(['video'],technical+'.mp4',{type:'video/mp4'});
+ fireEvent.change(document.getElementById('tv-video-file')!,{target:{files:[file]}});
  const field=screen.getByLabelText('Nome do vídeo');
+ const submit=screen.getByRole('button',{name:'Enviar vídeo'});
  expect(field).toHaveValue('');
- fireEvent.change(field,{target:{value:technical}});
- fireEvent.click(screen.getByRole('button',{name:'Enviar vídeo'}));
- expect(screen.getByRole('alert')).toHaveTextContent('Use um nome descritivo');
+ fireEvent.click(submit);
+ expect(screen.getByRole('alert')).toHaveTextContent('Dê um nome');
+ expect(field).toHaveFocus();
+ expect(field).toHaveAttribute('aria-invalid','true');
+ expect(uploadTVVideo).not.toHaveBeenCalled();
  expect(insert).not.toHaveBeenCalled();
- fireEvent.change(field,{target:{value:'La Régence — O futuro do café'}});
- fireEvent.click(screen.getByRole('button',{name:'Enviar vídeo'}));
+ fireEvent.change(field,{target:{value:technical}});
+ fireEvent.click(submit);
+ expect(screen.getByRole('alert')).toHaveTextContent('Use um nome descritivo');
+ expect(field).toHaveFocus();
+ expect(field).toHaveAttribute('aria-invalid','true');
+ expect(uploadTVVideo).not.toHaveBeenCalled();
+ expect(insert).not.toHaveBeenCalled();
+ fireEvent.change(field,{target:{value:'  La Régence — O futuro do café.MP4  '}});
+ expect(field).toHaveAttribute('aria-invalid','false');
+ fireEvent.click(submit);
  await waitFor(()=>expect(insert).toHaveBeenCalledWith(expect.objectContaining({title:'La Régence — O futuro do café'})));
+ expect(uploadTVVideo).toHaveBeenCalledTimes(1);
 });
