@@ -19,6 +19,7 @@ export default function TVPlayer({ videos, onRefresh, refreshing = false, initia
   const [currentId, setCurrentId] = useState<string | null>(restored.lastSource ? null : initialId);
   const seen = useRef(restored.seen);
   const previousSource = useRef(restored.lastSource);
+  const lastPreviewSave = useRef<{ preview: string; source: string } | null>(null);
   const [shuffle] = useState(() => createTVShuffle());
   // Failures are scoped to the canonical source, not row/position, so polling,
   // reorders and aliases neither reset nor bypass a cooldown.
@@ -77,7 +78,9 @@ export default function TVPlayer({ videos, onRefresh, refreshing = false, initia
     seen.current.add(selectedKey);
     if (previousSource.current !== selectedKey) {
       previousSource.current = selectedKey;
-      if (rememberRotation) saveTVRound(initialId, seen.current, selectedKey, playlist);
+      // The normal TV keeps its existing rotation policy. Explicit previews
+      // persist only a presented frame, not an attempted selection.
+      if (rememberRotation && !initialId) saveTVRound(initialId, seen.current, selectedKey, playlist);
     }
     // Retain the first selection across background refreshes and insertions.
     setCurrentId(selectedId);
@@ -230,7 +233,14 @@ export default function TVPlayer({ videos, onRefresh, refreshing = false, initia
       {current ? (
         <CinematicStage ref={media} video={current} upcoming={upcoming} paused={paused} muted={muted}
           onReducedEffects={setReducedEffects}
-          onPaused={() => setPaused(true)} onReady={() => { setPaused(false); setBlocked(false); setMediaActive(true); setBuffering(false); if (selectedKey) setPresented({ key: selectedKey, title: current.title }); lastProgress.current = Date.now(); if (selectedKey) cooldown.current.succeed(selectedKey); }}
+          onPaused={() => setPaused(true)} onReady={() => { setPaused(false); setBlocked(false); setMediaActive(true); setBuffering(false); if (selectedKey) setPresented({ key: selectedKey, title: current.title }); lastProgress.current = Date.now(); if (selectedKey) {
+            cooldown.current.succeed(selectedKey);
+            if (rememberRotation && initialId &&
+                (lastPreviewSave.current?.preview !== initialId || lastPreviewSave.current?.source !== selectedKey)) {
+              lastPreviewSave.current = { preview: initialId, source: selectedKey };
+              saveTVRound(initialId, new Set([...seen.current, selectedKey]), selectedKey, playlist);
+            }
+          } }}
           onBlocked={() => setBlocked(true)} onEnded={() => { if (mediaActive && current) setLastCompletedId(current.id); advance(); }} onError={() => advance(true)}
           onBuffering={() => setBuffering(true)}
           onMediaInfo={(width, height) => setDimensions(previous => previous.width === width && previous.height === height ? previous : { width, height })}
