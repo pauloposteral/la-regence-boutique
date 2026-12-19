@@ -343,3 +343,101 @@ describe('TV rotation across page loads', () => {
     expect(screen.getByLabelText('Vídeo em exibição')).toHaveAttribute('src', videos[1].url);
   });
 });
+
+
+describe('explicit preview across navigation and reload', () => {
+  let navigation: 'navigate' | 'reload';
+  let originalNavigation: PropertyDescriptor | undefined;
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    window.localStorage.clear();
+    navigation = 'navigate';
+    originalNavigation = Object.getOwnPropertyDescriptor(window.performance, 'getEntriesByType');
+    Object.defineProperty(window.performance, 'getEntriesByType', {
+      configurable: true,
+      value: (type: string) => type === 'navigation' ? [{ type: navigation }] : [],
+    });
+  });
+  afterEach(() => {
+    if (originalNavigation) Object.defineProperty(window.performance, 'getEntriesByType', originalNavigation);
+    else Reflect.deleteProperty(window.performance, 'getEntriesByType');
+    window.sessionStorage.clear();
+    window.localStorage.clear();
+  });
+  const source = () => screen.getByLabelText('Vídeo em exibição');
+  const preview = () => render(<TVPlayer rememberRotation videos={videos} initialId="produto" />);
+
+  it('restarts the requested film if an automatic reload interrupts it before presentation', () => {
+    const first = preview();
+    expect(source()).toHaveAttribute('src', videos[1].url);
+    first.unmount();
+    navigation = 'reload';
+    preview();
+    expect(source()).toHaveAttribute('src', videos[1].url);
+  });
+
+  it('continues the isolated round when the requested film actually presented a frame', () => {
+    const first = preview();
+    fireEvent.playing(source());
+    first.unmount();
+    navigation = 'reload';
+    preview();
+    expect(source()).toHaveAttribute('src', videos[0].url);
+  });
+
+  it('does not restore a stale preview after a fresh operator link is interrupted', () => {
+    const previous = preview();
+    fireEvent.playing(source());
+    previous.unmount();
+    const fresh = preview();
+    expect(source()).toHaveAttribute('src', videos[1].url);
+    fresh.unmount();
+    navigation = 'reload';
+    preview();
+    expect(source()).toHaveAttribute('src', videos[1].url);
+  });
+
+  it('persists a presented preview source only once when playback becomes ready again', () => {
+    preview();
+    const writes = vi.spyOn(Storage.prototype, 'setItem');
+    fireEvent.playing(source());
+    expect(writes).toHaveBeenCalledTimes(1);
+    fireEvent.waiting(source());
+    fireEvent.playing(source());
+    fireEvent.playing(source());
+    expect(writes).toHaveBeenCalledTimes(1);
+  });
+
+  it('continues from the last presented film after advancing and reloading a preview', () => {
+    const third = { ...videos[0], id: 'third', url: 'https://example.com/third.mp4', sort_order: 2 };
+    const list = [...videos, third];
+    const first = render(<TVPlayer rememberRotation videos={list} initialId="produto" />);
+    expect(source()).toHaveAttribute('src', videos[1].url);
+    fireEvent.playing(source());
+    fireEvent.ended(source());
+    expect(source()).toHaveAttribute('src', videos[0].url);
+    fireEvent.playing(source());
+    first.unmount();
+    navigation = 'reload';
+    render(<TVPlayer rememberRotation videos={list} initialId="produto" />);
+    expect(source()).toHaveAttribute('src', third.url);
+  });
+
+  it('restarts the requested film when a reload has no saved round', () => {
+    navigation = 'reload';
+    preview();
+    expect(source()).toHaveAttribute('src', videos[1].url);
+  });
+
+  it('does not consume the normal TV rotation when showing an explicit preview', () => {
+    const salon = render(<TVPlayer rememberRotation videos={videos} />);
+    fireEvent.playing(source());
+    expect(source()).toHaveAttribute('src', videos[0].url);
+    salon.unmount();
+    const targeted = preview();
+    fireEvent.playing(source());
+    targeted.unmount();
+    render(<TVPlayer rememberRotation videos={videos} />);
+    expect(source()).toHaveAttribute('src', videos[1].url);
+  });
+});

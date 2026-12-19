@@ -17,7 +17,12 @@ export function readTVRound(remember: boolean, preview: string | null): TVRound 
   try {
     // A fresh operator link starts its requested film. A reload of the same
     // pinned screen continues its own round, isolated from the salon.
-    if (preview && (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type !== 'reload') return fresh;
+    if (preview && (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type !== 'reload') {
+      // Discard an older visit to this explicit link, even if the new page
+      // reloads before its first frame is presented.
+      roundStorage(preview).removeItem(storageKey(preview));
+      return fresh;
+    }
     const raw = roundStorage(preview).getItem(storageKey(preview));
     if (!raw) return fresh;
     const saved = JSON.parse(raw);
