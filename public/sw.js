@@ -7,7 +7,7 @@
 
 importScripts("/tv-offline-sw.js");
 
-const VERSION = "v7-tv-rotation-20261122";
+const VERSION = "v8-tv-release-media-20261221";
 const STATIC_CACHE = `lr-static-${VERSION}`;
 const RUNTIME_CACHE = `lr-runtime-${VERSION}`;
 
