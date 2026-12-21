@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import CinematicStage from './CinematicStage';
@@ -47,9 +48,52 @@ it('releases the outgoing decoder after a completed dissolve', () => {
  view.rerender(<CinematicStage video={second} paused={false} muted {...events} />);
  fireEvent.playing(screen.getByLabelText('Vídeo em exibição'));
  expect(view.container.querySelectorAll('[data-tv-deck]')).toHaveLength(2);
+ expect(outgoing).toHaveAttribute('src', first.url);
+ const pause = vi.fn();
+ const load = vi.fn();
+ Object.assign(outgoing, { pause, load });
  act(()=>vi.advanceTimersByTime(1300));
  expect(outgoing).not.toBeInTheDocument();
+ expect(outgoing).not.toHaveAttribute('src');
+ expect(pause).toHaveBeenCalledTimes(1);
+ expect(load).toHaveBeenCalledTimes(1);
+ expect(screen.getByLabelText('Vídeo em exibição')).toHaveAttribute('src', second.url);
  expect(view.container.querySelectorAll('[data-tv-deck]')).toHaveLength(1);
+});
+
+it('disposes only a replaced preloader, preserving the paused front and its position', () => {
+ const events = callbacks();
+ const third = { ...first, id: 'three', url: 'https://example.com/3.mp4' };
+ const view = render(<CinematicStage video={first} upcoming={second} paused={false} muted {...events} />);
+ const front = screen.getByLabelText('Vídeo em exibição') as HTMLVideoElement;
+ fireEvent.playing(front);
+ front.currentTime = 7;
+ const queued = view.container.querySelector('[data-tv-deck="two"] video') as HTMLVideoElement;
+ const flush = vi.fn();
+ Object.assign(queued, { load: flush });
+ view.rerender(<CinematicStage video={{...first, title:'Novo nome'}} upcoming={third} paused muted {...events} />);
+ expect(queued).not.toHaveAttribute('src');
+ expect(flush).toHaveBeenCalledTimes(1);
+ expect(front).toHaveAttribute('src', first.url);
+ expect(front.currentTime).toBe(7);
+ expect(view.container.querySelector('[data-tv-deck="three"] video')).toHaveAttribute('src', third.url);
+ expect(view.container.querySelectorAll('video')).toHaveLength(2);
+});
+
+it('releases both native sources after StrictMode replay and fallback without calling the player again', () => {
+ const events = callbacks();
+ const hd = 'https://example.com/hd.mp4';
+ const view = render(<StrictMode><CinematicStage video={{...first, fallback_url: hd}} upcoming={second} paused={false} muted {...events} /></StrictMode>);
+ const front = screen.getByLabelText('Vídeo em exibição') as HTMLVideoElement;
+ const queued = view.container.querySelector('[data-tv-deck="two"] video') as HTMLVideoElement;
+ expect(front).toHaveAttribute('src', first.url);
+ expect(queued).toHaveAttribute('src', second.url);
+ fireEvent.error(front);
+ expect(front).toHaveAttribute('src', hd);
+ view.unmount();
+ for (const video of [front, queued]) expect(video).not.toHaveAttribute('src');
+ expect(events.onError).not.toHaveBeenCalled();
+ expect(events.onEnded).not.toHaveBeenCalled();
 });
 
 it('queues rapid skips until the current dissolve completes without mounting a third decoder', () => {

@@ -96,17 +96,32 @@ const FileDeck = forwardRef<PlaybackHandle, DeckProps>(function FileDeck(props, 
     if (!props.selected) cancelReady();
     wasSelected.current = props.selected;
   }, [props.selected, reset, cancelReady]);
-  // Whole-stage unmount must not announce readiness for a stale source.
-  useEffect(() => () => cancelReady(), [cancelReady]);
   useImperativeHandle(ref, () => ({ play, recover, restart: () => { reset(); if (media.current) media.current.currentTime = 0; play(); } }));
-  useEffect(() => { reset(); setPrepared(false); media.current?.load(); }, [source, reset]);
+  // Own the source for exactly the lifetime of this deck. A deselected deck
+  // can still be the frame under a dissolve, or the prepared next video.
+  useEffect(() => {
+    const video = media.current;
+    if (!video) return;
+    reset();
+    setPrepared(false);
+    video.setAttribute('src', source);
+    video.load();
+    return () => {
+      // The ref may already be null at unmount. Reset the captured element
+      // so pending downloads and decoder resources can be released promptly.
+      cancelReady();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    };
+  }, [source, reset, cancelReady]);
   useEffect(() => { if (props.paused) { cancelReady(); media.current?.pause(); } else play(); }, [props.paused, source, cancelReady]);
   const reportRef = useRef(report); reportRef.current = report;
   useEffect(() => {
     const timer = setInterval(() => reportRef.current(), 500);
     return () => clearInterval(timer);
   }, []);
-  return <video ref={media} src={source} aria-label={props.selected ? 'Vídeo em exibição' : undefined}
+  return <video ref={media} aria-label={props.selected ? 'Vídeo em exibição' : undefined}
     aria-hidden={!props.selected} data-tv-prepared={prepared} autoPlay={props.selected && !props.paused} muted={props.muted} playsInline preload="auto" controls={false} disablePictureInPicture
     className="h-full w-full" style={{ objectFit: resolveFit(props.video) }}
     onLoadedData={() => setPrepared(true)}
