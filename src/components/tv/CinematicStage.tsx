@@ -28,6 +28,8 @@ const FileDeck = forwardRef<PlaybackHandle, DeckProps>(function FileDeck(props, 
   const everSelected = useRef(props.selected);
   const finished = useRef(false);
   const previousTime = useRef(-1);
+  // A retry or fallback can reuse the same element while play() is pending.
+  const playAttempt = useRef(0);
   // Invalidates pending first-frame callbacks from a previous source/selection.
   const readyToken = useRef(0);
   const [prepared, setPrepared] = useState(false);
@@ -45,6 +47,7 @@ const FileDeck = forwardRef<PlaybackHandle, DeckProps>(function FileDeck(props, 
     const video = media.current;
     const state = callbacks.current;
     if (!video || !state.selected || state.paused) return;
+    playAttempt.current++;
     cancelReady();
     const token = readyToken.current;
     const fire = () => {
@@ -80,10 +83,13 @@ const FileDeck = forwardRef<PlaybackHandle, DeckProps>(function FileDeck(props, 
   const recover = () => {
     const fallback = callbacks.current.video.fallback_url;
     if (!fallback || usedFallback.current) return false;
+    playAttempt.current++;
     usedFallback.current = true; setSource(fallback); return true;
   };
   const play = () => {
+    const attempt = ++playAttempt.current;
     void media.current?.play()?.catch((error: Error) => {
+      if (attempt !== playAttempt.current || !media.current) return;
       if (error.name === 'NotAllowedError' && callbacks.current.selected && !callbacks.current.paused) callbacks.current.onBlocked();
     });
   };
@@ -109,6 +115,7 @@ const FileDeck = forwardRef<PlaybackHandle, DeckProps>(function FileDeck(props, 
     return () => {
       // The ref may already be null at unmount. Reset the captured element
       // so pending downloads and decoder resources can be released promptly.
+      playAttempt.current++;
       cancelReady();
       video.pause();
       video.removeAttribute('src');
