@@ -1,3 +1,4 @@
+import type {} from '@testing-library/jest-dom/vitest';
 import { StrictMode } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -94,6 +95,60 @@ it('releases both native sources after StrictMode replay and fallback without ca
  for (const video of [front, queued]) expect(video).not.toHaveAttribute('src');
  expect(events.onError).not.toHaveBeenCalled();
  expect(events.onEnded).not.toHaveBeenCalled();
+});
+
+function delayPlayDenial() {
+  let deny!: () => void;
+  vi.mocked(HTMLMediaElement.prototype.play).mockReturnValueOnce(new Promise<void>((_, reject) => {
+    deny = () => reject(new DOMException('Playback blocked', 'NotAllowedError'));
+  }));
+  return () => act(async () => { deny(); });
+}
+
+it('ignores a late play rejection from the original source on the same fallback element', async () => {
+  const events = callbacks();
+  const denyOriginal = delayPlayDenial();
+  const hd = 'https://example.com/hd.mp4';
+  render(<CinematicStage video={{ ...first, fallback_url: hd }} paused={false} muted {...events} />);
+  const video = screen.getByLabelText('Vídeo em exibição');
+  fireEvent.error(video);
+  expect(screen.getByLabelText('Vídeo em exibição')).toBe(video);
+  expect(video).toHaveAttribute('src', hd);
+  await denyOriginal();
+  expect(events.onBlocked).not.toHaveBeenCalled();
+  fireEvent.playing(video);
+  expect(events.onReady).toHaveBeenCalledTimes(1);
+});
+
+it('ignores an earlier attempt after a retry and reports a denied current attempt', async () => {
+  const events = callbacks();
+  const denyFirst = delayPlayDenial();
+  render(<CinematicStage video={first} paused={false} muted {...events} />);
+  const denyRetry = delayPlayDenial();
+  fireEvent.canPlay(screen.getByLabelText('Vídeo em exibição'));
+  await denyFirst();
+  expect(events.onBlocked).not.toHaveBeenCalled();
+  await denyRetry();
+  expect(events.onBlocked).toHaveBeenCalledTimes(1);
+});
+
+it('keeps a playing video visible if its earlier play request rejects', async () => {
+  const events = callbacks();
+  const deny = delayPlayDenial();
+  render(<CinematicStage video={first} paused={false} muted {...events} />);
+  fireEvent.playing(screen.getByLabelText('Vídeo em exibição'));
+  expect(events.onReady).toHaveBeenCalledTimes(1);
+  await deny();
+  expect(events.onBlocked).not.toHaveBeenCalled();
+});
+
+it('does not report a late play rejection after the stage has been unmounted', async () => {
+  const events = callbacks();
+  const deny = delayPlayDenial();
+  const view = render(<CinematicStage video={first} paused={false} muted {...events} />);
+  view.unmount();
+  await deny();
+  expect(events.onBlocked).not.toHaveBeenCalled();
 });
 
 it('queues rapid skips until the current dissolve completes without mounting a third decoder', () => {
