@@ -78,7 +78,7 @@ const AssinaturaPage = () => {
 
       <AlbumFrame photo={<AlbumPhoto src={CLUB_PHOTO.url} alt={CLUB_PHOTO.alt_text ?? ""} eager className="object-[50%_82%] lg:object-[50%_100%]" />}>
         <p className="font-body text-sm font-semibold text-cherry lg:text-base">Clube La Regence</p>
-        <h1 className="type-page mt-1 text-plum">Café bom todo mês</h1>
+        <h1 className="type-page mt-1.5 text-plum lg:mt-3">Café bom todo mês</h1>
         <p className="mt-3 max-w-[36ch] font-body text-lg leading-snug text-brown lg:mt-6 lg:text-xl">Moído do seu jeito e entregue em casa, com o frete no preço. Sem fidelidade.</p>
 
         <div id="planos" className="mt-7 scroll-mt-24 lg:mt-12">

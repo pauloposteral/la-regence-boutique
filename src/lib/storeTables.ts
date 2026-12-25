@@ -61,6 +61,10 @@ const ROASTS: Record<string, string> = { clara: "Clara", media: "Média", media_
 const BEANS: Record<string, string> = { "lr-caramelo-250g": "Microlote 100% arábica, origem única", "lr-mel-500g": "Arábica Catucaí Amarelo, de Campestre, MG" };
 
 const gramsOf = (name: string): number | null => { const found = name.match(/(\d+)\s*g\b/i); return found ? Number(found[1]) : null; };
+/** What the pack says about the bean, for a coffee whose origin is not in the catalogue. */
+export const beanOf = (slug: string): string | null => BEANS[slug] ?? null;
+/** @example cupsOf("LR Caramelo 250g") // 25 */
+export const cupsOf = (name: string): number | null => { const grams = gramsOf(name); return grams ? Math.round(grams / GRAMS_PER_CUP) : null; };
 type Comparable = Pick<Produto, "slug" | "nome" | "preco" | "preco_promocional" | "tipo_torra">;
 
 /**
@@ -70,12 +74,12 @@ type Comparable = Pick<Produto, "slug" | "nome" | "preco" | "preco_promocional" 
 export function coffeesTable(coffees: readonly Comparable[]): StoreTable | null {
   if (coffees.length < 2) return null;
   const price = (coffee: Comparable) => effectivePrice(coffee.preco, coffee.preco_promocional);
-  const cups = (coffee: Comparable) => { const grams = gramsOf(coffee.nome); return grams ? Math.round(grams / GRAMS_PER_CUP) : null; };
+  const cups = (coffee: Comparable) => cupsOf(coffee.nome);
   const lines: [string, (coffee: Comparable) => string | null][] = [
     ["Rende", (coffee) => { const total = cups(coffee); return total ? `${total} xícaras` : null; }],
     ["Por xícara", (coffee) => { const total = cups(coffee); return total ? formatBRL(price(coffee) / total) : null; }],
     ["Torra", (coffee) => (coffee.tipo_torra ? ROASTS[coffee.tipo_torra] ?? null : null)],
-    ["Grão", (coffee) => BEANS[coffee.slug] ?? null],
+    ["Grão", (coffee) => beanOf(coffee.slug)],
   ];
   const rows = lines.map(([label, read]) => [label, ...coffees.map(read)]).filter((row): row is string[] => row.every((value) => value !== null));
   return { caption: "Os cafés lado a lado", head: ["", ...coffees.map((coffee) => coffeeName(coffee.nome))], rows };

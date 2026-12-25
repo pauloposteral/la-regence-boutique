@@ -13,20 +13,22 @@ interface StoreMenuProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const outside = "flex min-h-12 items-center justify-between rounded-2xl bg-white/10 px-4 font-body text-base font-medium leading-tight text-white transition-colors active:bg-white/20";
+const outside = "flex min-h-12 items-center justify-between gap-1 rounded-2xl bg-white/10 px-3.5 font-body text-base font-medium leading-tight text-white transition-colors active:bg-white/20";
 
 /** The index of the store on the phone, in one screen of the pack: the four places in poster letters, what is on sale and the help. */
 const StoreMenu = ({ open, onOpenChange }: StoreMenuProps) => {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const close = () => onOpenChange(false);
+  // WHY: focus goes to the panel, not to the button that closes it, which would open with a ring around it.
+  const focusPanel = (event: Event) => { event.preventDefault(); (event.currentTarget as HTMLElement).focus(); };
   const account = user
     ? [{ label: "Minha conta", to: "/conta" }, { label: "Favoritos", to: "/favoritos" }]
     : [{ label: "Entrar ou criar conta", to: "/auth" }];
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" aria-describedby={undefined} className="on-dark flex w-full max-w-none flex-col overflow-y-auto border-0 bg-plum px-5 pb-safe pt-3 text-cream-200 sm:max-w-md lg:hidden [&>button]:text-label">
+      <SheetContent side="left" aria-describedby={undefined} onOpenAutoFocus={focusPanel} className="on-dark outline-none flex w-full max-w-none flex-col overflow-y-auto border-0 bg-plum px-5 pb-safe pt-3 text-cream-200 sm:max-w-md lg:hidden [&>button]:right-2.5 [&>button]:top-3 [&>button]:!bg-transparent [&>button]:text-label [&>button]:opacity-100 [&>button]:focus:ring-0 [&>button]:focus-visible:ring-2 [&>button]:focus-visible:ring-label [&>button]:focus-visible:ring-offset-0 [&>button>svg]:h-7 [&>button>svg]:w-7">
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <nav aria-label="Páginas da loja" className="mt-7">
           <ul className="divide-y divide-white/10">
@@ -47,7 +49,7 @@ const StoreMenu = ({ open, onOpenChange }: StoreMenuProps) => {
             ))}
           </ul>
         </nav>
-        <div className="mt-auto grid grid-cols-2 gap-2 py-3">
+        <div className="mt-auto grid grid-cols-[1.3fr_1fr] gap-2 py-3">
           <a href={CAFETERIA_ORDER_URL} className={outside}>Pedir na cafeteria <ArrowUpRight className="h-5 w-5 shrink-0 text-marigold" aria-hidden="true" /></a>
           <a href={whatsappUrl("Oi! Vim da loja virtual da La Regence.")} target="_blank" rel="noopener noreferrer" className={outside}>WhatsApp <ArrowUpRight className="h-5 w-5 shrink-0 text-marigold" aria-hidden="true" /></a>
         </div>

@@ -122,7 +122,7 @@
 
   /* Responsive typography */
   h1 { font-size: 2.25rem; line-height: 1.02; }
-  h2 { font-size: 1.75rem; line-height: 1.08; }
+  h2 { font-size: 1.75rem; line-height: 1.12; }
   h3 { font-size: 1.25rem; line-height: 1.15; }
   @media (min-width: 1024px) {
     h1 { font-size: 3.5rem; }
@@ -313,10 +313,10 @@
    */
   .type-hero, .type-page, .type-section, .type-article, .type-sub, .type-name, .type-price { @apply font-display; font-weight: 400; font-synthesis: none; text-wrap: balance; }
   .type-hero, .type-page, .type-section { text-transform: uppercase; }
-  .type-hero { font-size: clamp(3.9rem, min(21.5vw, 14.5svh), 7rem); line-height: 1.07; }
-  .type-page { font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1.1; }
+  .type-hero { font-size: clamp(3.75rem, min(21.5vw, 14svh), 7rem); line-height: 1.13; }
+  .type-page { font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1.16; }
   .type-article { font-size: clamp(2.35rem, 10.6vw, 3.5rem); line-height: 1.08; }
-  .type-section { font-size: 2.125rem; line-height: 1.14; }
+  .type-section { font-size: 2.125rem; line-height: 1.18; }
   .type-sub { font-size: 1.625rem; line-height: 1.16; }
   .type-name { font-size: 1.375rem; line-height: 1.16; }
   .type-price { font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }

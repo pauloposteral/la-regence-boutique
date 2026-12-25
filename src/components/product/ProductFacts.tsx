@@ -8,6 +8,7 @@ import { GRAMS_PER_CUP } from "@/lib/clubPlans";
 import { BREW_METHODS, GRIND_LABELS } from "@/lib/grind";
 import { formatBRL } from "@/lib/money";
 import { FREE_SHIPPING } from "@/lib/storeInfo";
+import { beanOf, cupsOf } from "@/lib/storeTables";
 
 /** Name of the roast and how many of the four marks of the pack it fills. */
 const ROASTS: Record<string, { label: string; marks: number }> = {
@@ -37,7 +38,9 @@ const link = "font-semibold text-gold-ink underline underline-offset-4";
 
 /** What is known about the coffee, one subject at a time. A line without information is left out instead of shown empty. */
 const ProductFacts = ({ product }: { product: Produto }) => {
+  const cups = cupsOf(product.nome);
   const facts: [string, ReactNode][] = ([
+    ["Grão", product.origem || product.variedade ? null : beanOf(product.slug)],
     ["Origem", product.origem && placeName(product.origem)],
     ["Altitude", product.altitude && altitude(product.altitude)],
     ["Variedade", product.variedade],
@@ -45,6 +48,7 @@ const ProductFacts = ({ product }: { product: Produto }) => {
     ["Safra", product.safra],
     ["Torra", product.tipo_torra ? <Roast key="torra" roast={product.tipo_torra} /> : null],
     ["Pontuação SCA", product.sca_score ? `${product.sca_score} pontos` : null],
+    ["Rende", cups ? `Cerca de ${cups} xícaras` : null],
   ] as [string, ReactNode][]).filter((fact) => Boolean(fact[1]));
   const profile = PROFILE.filter((item) => product[item.key]);
   const coffee = isCoffee(product);
