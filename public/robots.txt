@@ -12,4 +12,3 @@ Disallow: /reset-password
 Disallow: /newsletter/confirmar
 
 Sitemap: https://cafelaregence.com.br/sitemap.xml
-Sitemap: https://uuuaylqjllxqjjmvdybm.supabase.co/functions/v1/generate-sitemap

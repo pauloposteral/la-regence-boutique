@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { articlePhoto } from "@/lib/articlePhoto";
 import { CLUB_PHOTO } from "@/lib/productPhotos";
+import { seoPage } from "@/lib/seoPages";
+import { articleJsonLd } from "@/lib/structuredData";
 
 async function loadArticle(slug: string) {
-  const { data, error } = await supabase.from("blog_posts").select("titulo, slug, resumo, conteudo, imagem_url").eq("slug", slug).eq("publicado", true).maybeSingle();
+  const { data, error } = await supabase.from("blog_posts").select("titulo, slug, resumo, conteudo, imagem_url, created_at, updated_at").eq("slug", slug).eq("publicado", true).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -34,9 +36,17 @@ const BlogPostPage = () => {
   }
 
   const photo = articlePhoto(article);
+  const seo = seoPage(`/blog/${article.slug}`);
   return (
     <Layout>
-      <SEOHead title={article.titulo} description={article.resumo || `${article.titulo}, nos guias da La Regence`} image={photo} type="article" />
+      <SEOHead
+        title={seo?.title ?? article.titulo}
+        description={seo?.description ?? (article.resumo || `${article.titulo}, nos guias da La Regence`)}
+        image={seo?.image ?? photo}
+        imageAlt={seo?.imageAlt}
+        type="article"
+        jsonLd={articleJsonLd(article, photo)}
+      />
       <AlbumFrame photo={<AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager />}>
         <article>
           <Link to="/blog" className="inline-flex min-h-8 items-center font-body text-sm font-semibold text-gold-ink underline-offset-4 hover:underline lg:text-base">Guias de café</Link>

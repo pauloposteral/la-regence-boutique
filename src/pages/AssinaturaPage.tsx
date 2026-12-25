@@ -18,11 +18,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProdutos } from "@/hooks/useProdutos";
 import { supabase } from "@/integrations/supabase/client";
 import { coffeeName, isAvailable, isCoffee } from "@/lib/catalog";
-import { CLUB_FROM_PRICE, CLUB_PLANS, planFromParam, type PlanKey } from "@/lib/clubPlans";
-import { CLUB_QUESTIONS, faqJsonLd } from "@/lib/faq";
+import { CLUB_PLANS, planFromParam, type PlanKey } from "@/lib/clubPlans";
+import { CLUB_QUESTIONS } from "@/lib/faq";
 import { BREW_METHODS } from "@/lib/grind";
 import { formatBRL } from "@/lib/money";
 import { CLUB_PHOTO } from "@/lib/productPhotos";
+import { seoFor } from "@/lib/seoPages";
 import { packGrams } from "@/lib/tiaoGuide";
 
 const STEPS: { pose: TiaoPoseName; title: string; text: string }[] = [
@@ -71,12 +72,7 @@ const AssinaturaPage = () => {
 
   return (
     <Layout actionBar={!subscription}>
-      <SEOHead
-        title="Clube de assinatura de café"
-        description={`Receba café especial todo mês, em grãos ou moído, com frete incluído. Planos a partir de ${formatBRL(CLUB_FROM_PRICE)}, sem fidelidade.`}
-        image="/images/loja/clube-mesa-1200.webp"
-        jsonLd={faqJsonLd(CLUB_QUESTIONS)}
-      />
+      <SEOHead {...seoFor("/assinatura")} />
 
       <AlbumFrame photo={<AlbumPhoto src={CLUB_PHOTO.url} alt={CLUB_PHOTO.alt_text ?? ""} eager className="object-[50%_82%] lg:object-[50%_100%]" />}>
         <p className="font-body text-sm font-semibold text-gold-ink lg:text-base">Clube La Regence</p>

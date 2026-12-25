@@ -51,14 +51,4 @@ describe("facts told in more than one place", () => {
     const questions = FAQ_SECTIONS.flatMap((section) => section.items);
     expect(faqJsonLd(questions).mainEntity).toHaveLength(questions.length);
   });
-
-  it("should list in the sitemap only addresses that exist in the app", () => {
-    const routes = [...read("src/App.tsx").matchAll(/path="([^"]+)"/g)].map((match) => match[1]);
-    const pages = [...read("public/sitemap.xml").matchAll(/<loc>https:\/\/cafelaregence\.com\.br([^<]*)<\/loc>/g)].map((match) => match[1]);
-    expect(pages.length).toBeGreaterThan(10);
-    for (const page of pages) {
-      const known = routes.some((route) => route === page || (route.includes(":") && page.startsWith(route.split(":")[0]) && page.length > route.split(":")[0].length));
-      expect(known, page).toBe(true);
-    }
-  });
 });

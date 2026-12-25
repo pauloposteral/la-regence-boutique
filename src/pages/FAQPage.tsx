@@ -6,18 +6,15 @@ import QuestionList from "@/components/QuestionList";
 import SEOHead from "@/components/SEOHead";
 import { openTiao } from "@/components/tiao/tiaoDoor";
 import { Button } from "@/components/ui/button";
-import { FAQ_SECTIONS, faqJsonLd } from "@/lib/faq";
+import { FAQ_SECTIONS } from "@/lib/faq";
+import { seoFor } from "@/lib/seoPages";
 import { whatsappUrl } from "@/lib/storeInfo";
 
 const linkClass = "font-semibold text-gold-ink underline underline-offset-4";
 
 const FAQPage = () => (
   <Layout>
-    <SEOHead
-      title="Perguntas frequentes"
-      description="Frete, pagamento, moagem, trocas e clube de assinatura: as respostas da La Regence sobre a compra de café especial."
-      jsonLd={faqJsonLd(FAQ_SECTIONS.flatMap((section) => section.items))}
-    />
+    <SEOHead {...seoFor("/faq")} />
     <div className="mx-auto max-w-4xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
       <PageTitle title="Dúvidas">Toque na pergunta para ver a resposta. Se a sua não estiver aqui, o Tião responde na hora.</PageTitle>
       <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">

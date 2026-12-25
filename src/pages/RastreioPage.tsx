@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { serverReason } from "@/lib/functionError";
 import { STATUS_LABELS, type StatusPedido } from "@/lib/orderStatus";
-import { whatsappUrl } from "@/lib/storeInfo";
+import { seoFor } from "@/lib/seoPages";
+import { absoluteUrl, whatsappUrl } from "@/lib/storeInfo";
 
 interface Tracking {
   pedido: { numero: string; status: StatusPedido; criadoEm: string; codigoRastreamento: string | null };
@@ -48,7 +49,7 @@ const RastreioPage = () => {
 
   return (
     <Layout>
-      <SEOHead title="Rastrear pedido" description="Acompanhe o seu pedido na La Regence com o código do pedido e o e-mail da compra." />
+      <SEOHead {...seoFor("/rastreio")} url={absoluteUrl("/rastreio")} />
       <div className="mx-auto max-w-xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
         <PageTitle title="Onde está o meu café?">Use o código que chegou no seu e-mail. Não precisa ter conta.</PageTitle>
         <form onSubmit={(event) => void search(event)} className="mt-6 space-y-5" aria-busy={loading}>
