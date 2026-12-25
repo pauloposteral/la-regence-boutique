@@ -1,6 +1,11 @@
+import { mainPhoto } from "@/lib/productPhotos";
+import { CLUB_PLANS } from "@/lib/clubPlans";
+import { serverReason } from "@/lib/functionError";
+import { GRIND_LABELS } from "@/lib/grind";
+import { maskCpf, maskPhone } from "@/lib/masks";
 import { formatBRL } from "@/lib/money";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { User, MapPin, ShoppingBag, Heart, LogOut, Package, Clock, RefreshCw, Copy, Check, Trash2, AlertTriangle, Award, Gift, XCircle, Coffee, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,8 +42,14 @@ import {
 } from "@/lib/orderStatus";
 import TierProgress from "@/components/loyalty/TierProgress";
 
+const TABS = ["perfil", "pedidos", "pontos", "enderecos", "favoritos", "assinaturas"];
+
 const ContaPage = () => {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  // E-mails already sent link to `?tab=assinatura`, in the singular.
+  const wantedTab = params.get("tab") === "assinatura" ? "assinaturas" : params.get("tab") ?? "";
+  const tab = TABS.includes(wantedTab) ? wantedTab : "perfil";
   const { user, loading: authLoading, signOut } = useAuth();
   const { addItem } = useCart();
   const queryClient = useQueryClient();
@@ -56,7 +67,7 @@ const ContaPage = () => {
   });
 
   useEffect(() => {
-    if (profileData) setProfile({ full_name: profileData.full_name || "", phone: profileData.phone || "", cpf: profileData.cpf || "", preferred_roast: profileData.preferred_roast || "", preferred_grind: profileData.preferred_grind || "" });
+    if (profileData) setProfile({ full_name: profileData.full_name || "", phone: maskPhone(profileData.phone || ""), cpf: maskCpf(profileData.cpf || ""), preferred_roast: profileData.preferred_roast || "", preferred_grind: profileData.preferred_grind || "" });
   }, [profileData]);
 
   const { data: pedidos = [], isLoading: pedidosLoading } = useQuery({
@@ -174,24 +185,16 @@ const ContaPage = () => {
       return;
     }
     setRedeeming(true);
-    // Create coupon and deduct points
-    const codigo = `FIDELIDADE${Date.now().toString(36).toUpperCase()}`;
-    const { error: cupomError } = await supabase.from("cupons").insert({
-      codigo,
-      desconto_valor: desconto,
-      ativo: true,
-      usos_restantes: 1,
-      valido_ate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-    });
-    if (cupomError) { toast.error("Erro ao criar cupom"); setRedeeming(false); return; }
-
-    const { error: pontosError } = await supabase.from("pontos_fidelidade").insert({
-      user_id: user.id,
-      pontos: -pontos,
-      tipo: "resgate",
-      descricao: `Resgate: cupom ${codigo} (${formatBRL(desconto)})`,
-    });
-    if (pontosError) { toast.error("Erro ao registrar resgate"); setRedeeming(false); return; }
+    // The database creates the coupon and takes the points in one step.
+    // WHY the cast: the generated types only learn about the function after it exists in the database.
+    const { data, error } = await (supabase as unknown as { rpc(name: string, args: { _pontos: number }): PromiseLike<{ data: string | null; error: { message: string } | null }> }).rpc("redeem_points", { _pontos: pontos });
+    if (error || !data) {
+      console.error("[conta] resgate de pontos", error);
+      toast.error("Não deu para trocar os pontos agora. Fale com a gente no WhatsApp.");
+      setRedeeming(false);
+      return;
+    }
+    const codigo = data;
 
     queryClient.invalidateQueries({ queryKey: ["pontos"] });
     setRedeeming(false);
@@ -231,7 +234,7 @@ const ContaPage = () => {
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
-    toast.success("Até logo! ☕");
+    toast.success("Até logo!");
   };
 
   if (authLoading) {
@@ -268,14 +271,14 @@ const ContaPage = () => {
           <Button variant="ghost" onClick={handleSignOut} className="font-body text-sm text-muted-foreground"><LogOut className="w-4 h-4 mr-2" /> Sair</Button>
         </div>
 
-        <Tabs defaultValue="perfil" className="space-y-6">
-          <TabsList className="bg-secondary/50 w-full justify-start overflow-x-auto">
-            <TabsTrigger value="perfil" className="font-body text-xs gap-1.5"><User className="w-3.5 h-3.5" /> Perfil</TabsTrigger>
-            <TabsTrigger value="pedidos" className="font-body text-xs gap-1.5"><ShoppingBag className="w-3.5 h-3.5" /> Pedidos</TabsTrigger>
-            <TabsTrigger value="pontos" className="font-body text-xs gap-1.5"><Award className="w-3.5 h-3.5" /> Pontos</TabsTrigger>
-            <TabsTrigger value="enderecos" className="font-body text-xs gap-1.5"><MapPin className="w-3.5 h-3.5" /> Endereços</TabsTrigger>
-            <TabsTrigger value="favoritos" className="font-body text-xs gap-1.5"><Heart className="w-3.5 h-3.5" /> Favoritos</TabsTrigger>
-            <TabsTrigger value="assinaturas" className="font-body text-xs gap-1.5"><Coffee className="w-3.5 h-3.5" /> Assinaturas</TabsTrigger>
+        <Tabs value={tab} onValueChange={(value) => setParams({ tab: value }, { replace: true })} className="space-y-6">
+          <TabsList className="h-auto w-full justify-start overflow-x-auto bg-secondary/50 p-1.5">
+            <TabsTrigger value="perfil" className="min-h-11 gap-1.5 font-body text-sm"><User className="w-3.5 h-3.5" /> Perfil</TabsTrigger>
+            <TabsTrigger value="pedidos" className="min-h-11 gap-1.5 font-body text-sm"><ShoppingBag className="w-3.5 h-3.5" /> Pedidos</TabsTrigger>
+            <TabsTrigger value="pontos" className="min-h-11 gap-1.5 font-body text-sm"><Award className="w-3.5 h-3.5" /> Pontos</TabsTrigger>
+            <TabsTrigger value="enderecos" className="min-h-11 gap-1.5 font-body text-sm"><MapPin className="w-3.5 h-3.5" /> Endereços</TabsTrigger>
+            <TabsTrigger value="favoritos" className="min-h-11 gap-1.5 font-body text-sm"><Heart className="w-3.5 h-3.5" /> Favoritos</TabsTrigger>
+            <TabsTrigger value="assinaturas" className="min-h-11 gap-1.5 font-body text-sm"><Coffee className="w-3.5 h-3.5" /> Assinaturas</TabsTrigger>
           </TabsList>
 
           {/* Profile Tab */}
@@ -289,13 +292,13 @@ const ContaPage = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div><Label className="font-body text-xs">Nome completo</Label><Input value={profile.full_name} onChange={(e) => setProfile((p) => ({ ...p, full_name: e.target.value }))} className="font-body" /></div>
                     <div><Label className="font-body text-xs">E-mail</Label><Input value={user?.email || ""} disabled className="font-body bg-muted/50" /></div>
-                    <div><Label className="font-body text-xs">Telefone</Label><Input value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))} className="font-body" placeholder="(00) 00000-0000" /></div>
-                    <div><Label className="font-body text-xs">CPF</Label><Input value={profile.cpf} onChange={(e) => setProfile((p) => ({ ...p, cpf: e.target.value }))} className="font-body" placeholder="000.000.000-00" /></div>
+                    <div><Label className="font-body text-xs">Telefone</Label><Input value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: maskPhone(e.target.value) }))} className="font-body" placeholder="(00) 00000-0000" /></div>
+                    <div><Label className="font-body text-xs">CPF</Label><Input value={profile.cpf} onChange={(e) => setProfile((p) => ({ ...p, cpf: maskCpf(e.target.value) }))} className="font-body" placeholder="000.000.000-00" /></div>
                     </div>
 
                   {/* Coffee Preferences */}
                   <div className="border-t border-border pt-6 mt-6">
-                    <h2 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">☕ Preferências de Café</h2>
+                    <h2 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">Preferências de café</h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <Label className="font-body text-xs">Torra preferida</Label>
@@ -329,7 +332,7 @@ const ContaPage = () => {
                     </div>
                   </div>
 
-                  <Button onClick={saveProfile} disabled={saving} className="font-body text-sm bg-gold text-primary-foreground hover:bg-gold-light rounded-full uppercase tracking-wider">{saving ? "Salvando..." : "Salvar Alterações"}</Button>
+                  <Button onClick={saveProfile} disabled={saving} className="font-body text-sm bg-gold text-brown-deep hover:bg-gold-light rounded-full uppercase tracking-wider">{saving ? "Salvando..." : "Salvar Alterações"}</Button>
 
                   {/* LGPD - Delete Account */}
                   <div className="border-t border-border pt-6 mt-6">
@@ -366,8 +369,9 @@ const ContaPage = () => {
                                 if (res.error) throw res.error;
                                 toast.success("Conta excluída com sucesso");
                                 navigate("/");
-                              } catch {
-                                toast.error("Erro ao excluir conta. Tente novamente.");
+                              } catch (cause: unknown) {
+                                console.error("[conta] exclusão", cause);
+                                toast.error(await serverReason(cause, "Não deu para excluir a conta agora. Tente de novo."));
                               }
                             }}
                           >
@@ -400,7 +404,7 @@ const ContaPage = () => {
                     <div className="flex items-center justify-between mb-3">
                       <div>
                         <p className="font-body text-xs text-muted-foreground">Pedido #{pedido.id.slice(0, 8).toUpperCase()}</p>
-                        <p className="font-body text-[10px] text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{new Date(pedido.created_at).toLocaleDateString("pt-BR")}</p>
+                        <p className="font-body text-xs text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{new Date(pedido.created_at).toLocaleDateString("pt-BR")}</p>
                       </div>
                       <Badge className={`${STATUS_COLORS[pedido.status]} font-body text-[10px]`}>{STATUS_LABELS[pedido.status] || pedido.status}</Badge>
                     </div>
@@ -420,13 +424,8 @@ const ContaPage = () => {
                     {pedido.codigo_rastreamento && (
                       <TrackingCode code={pedido.codigo_rastreamento} />
                     )}
-                    <div className="flex items-center justify-between">
-                      <div className="flex gap-2">
-                        {(pedido.itens_pedido || []).slice(0, 3).map((item: any) => (
-                          <div key={item.id} className="w-10 h-10 bg-secondary rounded flex items-center justify-center text-xs">☕</div>
-                        ))}
-                        {(pedido.itens_pedido || []).length > 3 && <div className="w-10 h-10 bg-muted rounded flex items-center justify-center text-xs font-body text-muted-foreground">+{pedido.itens_pedido.length - 3}</div>}
-                      </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="font-body text-sm text-muted-foreground">{(pedido.itens_pedido || []).map((item: any) => `${item.quantidade}x ${item.produtos?.nome ?? "Produto"}`).join(", ")}</p>
                       <div className="flex items-center gap-3">
                         {(["pendente","pago","confirmado","preparando","torrando","embalando"] as const).includes(pedido.status as any) && (
                           <AlertDialog>
@@ -472,7 +471,7 @@ const ContaPage = () => {
 
               {/* Redemption Options */}
               <div>
-                <h3 className="font-display text-lg font-semibold mb-3 flex items-center gap-2"><Gift className="w-4 h-4 text-gold" /> Trocar Pontos</h3>
+                <h3 className="font-display text-lg font-semibold mb-3 flex items-center gap-2"><Gift className="w-4 h-4 text-gold-ink" /> Trocar Pontos</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
                     { pontos: 100, desconto: 10 },
@@ -481,7 +480,7 @@ const ContaPage = () => {
                   ].map((opt) => (
                     <div key={opt.pontos} className="bg-card border border-border rounded-lg p-4 text-center">
                       <p className="font-display text-lg font-bold">{opt.pontos} pts</p>
-                      <p className="font-body text-sm text-gold font-medium">{formatBRL(opt.desconto)} de desconto</p>
+                      <p className="font-body text-sm text-gold-ink font-medium">{formatBRL(opt.desconto)} de desconto</p>
                       <Button
                         size="sm"
                         variant={(pontosData?.total || 0) >= opt.pontos ? "default" : "outline"}
@@ -505,7 +504,7 @@ const ContaPage = () => {
                       <div key={item.id} className="flex items-center justify-between bg-card border border-border rounded-lg px-4 py-3">
                         <div>
                           <p className="font-body text-sm">{item.descricao}</p>
-                          <p className="font-body text-[10px] text-muted-foreground">{new Date(item.created_at).toLocaleDateString("pt-BR")}</p>
+                          <p className="font-body text-xs text-muted-foreground">{new Date(item.created_at).toLocaleDateString("pt-BR")}</p>
                         </div>
                         <span className={`font-display font-bold text-sm ${item.pontos > 0 ? "text-green-600" : "text-destructive"}`}>
                           {item.pontos > 0 ? "+" : ""}{item.pontos} pts
@@ -541,7 +540,7 @@ const ContaPage = () => {
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <p className="font-body font-medium text-sm">{end.apelido || "Endereço"}</p>
-                        {end.principal && <Badge variant="secondary" className="font-body text-[10px]">Principal</Badge>}
+                        {end.principal && <Badge variant="secondary" className="font-body text-xs">Principal</Badge>}
                       </div>
                       <p className="font-body text-sm text-muted-foreground">{end.logradouro}, {end.numero}{end.complemento ? ` — ${end.complemento}` : ""}</p>
                       <p className="font-body text-sm text-muted-foreground">{end.bairro} · {end.cidade}/{end.estado} · CEP {end.cep}</p>
@@ -569,14 +568,14 @@ const ContaPage = () => {
                   {favoritos.map((fav: any) => {
                     const p = fav.produtos;
                     if (!p) return null;
-                    const img = p.produto_imagens?.find((i: any) => i.principal)?.url || p.produto_imagens?.[0]?.url;
+                    const img = mainPhoto(p.slug, p.produto_imagens);
                     return (
                       <div key={fav.id} className="bg-card border border-border rounded-lg p-4 flex gap-4">
                         <Link to={`/cafe/${p.slug}`} className="w-20 h-20 bg-secondary rounded flex items-center justify-center shrink-0">
-                          {img ? <img src={img} alt={p.nome} className="w-full h-full object-cover rounded" loading="lazy" /> : <span className="text-3xl">☕</span>}
+                          {img ? <img src={img} alt={p.nome} className="w-full h-full object-cover rounded" loading="lazy" /> : <Coffee className="h-6 w-6 text-gold-ink" aria-hidden="true" />}
                         </Link>
                         <div className="flex-1 min-w-0">
-                          <Link to={`/cafe/${p.slug}`} className="font-body font-medium text-sm hover:text-gold transition-colors duration-300">{p.nome}</Link>
+                          <Link to={`/cafe/${p.slug}`} className="font-body font-medium text-sm hover:text-gold-ink transition-colors duration-300">{p.nome}</Link>
                           <p className="font-body text-sm font-semibold mt-1">{formatBRL(p.preco)}</p>
                           <button onClick={() => removeFavorite(fav.id)} className="text-xs font-body text-destructive hover:underline mt-2">Remover</button>
                         </div>
@@ -611,19 +610,19 @@ const ContaPage = () => {
                     <div key={s.id} className="bg-card border border-border rounded-lg p-5">
                       <div className="flex items-start justify-between mb-2">
                         <div>
-                          <p className="font-display text-base font-semibold capitalize">{s.tipo}</p>
+                          <p className="font-display text-base font-semibold">{CLUB_PLANS.find((plan) => plan.tipo === s.tipo)?.label ?? s.tipo}</p>
                           <p className="font-body text-xs text-muted-foreground">
                             {s.cafe_surpresa ? "Café surpresa da curadoria" : s.produtos?.nome || "Café selecionado"}
-                            {s.moagem && ` · Moagem ${s.moagem}`}
+                            {s.moagem && `, ${GRIND_LABELS[s.moagem as keyof typeof GRIND_LABELS]?.toLowerCase()}`}
                           </p>
                         </div>
-                        <Badge className={`font-body text-[10px] capitalize ${s.status === "ativa" ? "bg-green-100 text-green-700" : s.status === "pausada" ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"}`}>
+                        <Badge className={`font-body text-xs capitalize ${s.status === "ativa" ? "bg-green-100 text-green-700" : s.status === "pausada" ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"}`}>
                           {s.status}
                         </Badge>
                       </div>
                       {s.endereco_entrega ? (
                         <div className="mt-3 pt-3 border-t border-border">
-                          <p className="font-body text-[10px] tracking-[0.2em] uppercase text-gold mb-1">Entrega</p>
+                          <p className="font-body text-sm font-semibold text-gold-ink mb-1">Entrega</p>
                           <p className="font-body text-xs text-muted-foreground">
                             {s.endereco_entrega.destinatario ? `${s.endereco_entrega.destinatario} · ` : ""}
                             {s.endereco_entrega.logradouro}, {s.endereco_entrega.numero}
@@ -641,7 +640,7 @@ const ContaPage = () => {
 
                       {(ciclos as any[]).filter((c) => c.assinatura_id === s.id).length > 0 && (
                         <div className="mt-3 pt-3 border-t border-border">
-                          <p className="font-body text-[10px] tracking-[0.2em] uppercase text-gold mb-2">Envios</p>
+                          <p className="font-body text-sm font-semibold text-gold-ink mb-2">Envios</p>
                           <ul className="space-y-1.5">
                             {(ciclos as any[]).filter((c) => c.assinatura_id === s.id).slice(0, 6).map((c) => (
                               <li key={c.id} className="flex items-center justify-between gap-3 font-body text-xs">
@@ -649,7 +648,7 @@ const ContaPage = () => {
                                   #{c.numero} · {new Date(c.created_at).toLocaleDateString("pt-BR")}
                                   {c.codigo_rastreio ? ` · ${c.transportadora || "Rastreio"} ${c.codigo_rastreio}` : ""}
                                 </span>
-                                <Badge className={`font-body text-[10px] ${
+                                <Badge className={`font-body text-xs ${
                                   c.status === "shipped" || c.status === "delivered" ? "bg-green-100 text-green-700"
                                   : c.status === "awaiting_address" ? "bg-red-100 text-red-700"
                                   : c.status === "problem" ? "bg-orange-100 text-orange-700"
@@ -673,7 +672,7 @@ const ContaPage = () => {
                     </div>
 
                   ))}
-                  <p className="font-body text-[11px] text-muted-foreground text-center">
+                  <p className="font-body text-xs text-muted-foreground text-center">
                     Para pausar, alterar cartão ou cancelar, use "Gerenciar pagamento e assinatura" acima — abre o portal seguro do Stripe.
                   </p>
                 </>

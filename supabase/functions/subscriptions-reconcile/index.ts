@@ -6,11 +6,15 @@ import { adminClient, notify, notifyAdmins } from "../_shared/notify.ts";
 import { planLabel, brl, createAddressLink, getCustomer, formatEndereco, formatDateBR, MOAGEM_LABELS, ensureCicloAndNotify } from "../_shared/subscriptions.ts";
 import { saoPauloDateString, formatShipBy } from "../_shared/businessDays.ts";
 
-/** Valor mensal (centavos) → tipo de plano do Clube. */
-const PLANO_POR_VALOR: Record<number, string> = {
-  5900: "mensal",
-  10900: "trimestral",
-  18900: "semestral",
+/**
+ * Preço cadastrado no Stripe → tipo de plano do Clube.
+ * WHY: a mesma conta do Stripe cobra outros produtos. Identificar pelo valor transformava qualquer
+ * assinatura ativa em cliente do Clube; só estes três preços são do Clube.
+ */
+const PLANO_POR_PRECO: Record<string, string> = {
+  price_1Ts5aMK7VFRW1YcZViWs8hXH: "mensal",
+  price_1Ts5aNK7VFRW1YcZiDHE58aM: "trimestral",
+  price_1Ts5aOK7VFRW1YcZarRopK2n: "semestral",
 };
 
 /**
@@ -34,6 +38,10 @@ async function importarOrfaosDoStripe(detalhes: string[]): Promise<number> {
   }
 
   for (const sub of subs.data) {
+    const item: any = sub.items.data[0];
+    const tipo = PLANO_POR_PRECO[item?.price?.id ?? ""];
+    if (!tipo) continue;
+
     const { data: existente } = await supabase
       .from("assinaturas")
       .select("id")
@@ -51,9 +59,7 @@ async function importarOrfaosDoStripe(detalhes: string[]): Promise<number> {
       continue;
     }
 
-    const item: any = sub.items.data[0];
     const valor = item?.price?.unit_amount ?? 0;
-    const tipo = PLANO_POR_VALOR[valor] || "mensal";
     const periodStart = item?.current_period_start ?? sub.start_date;
     const periodEnd = item?.current_period_end ?? null;
 

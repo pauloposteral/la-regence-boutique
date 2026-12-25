@@ -1,54 +1,23 @@
-import { motion } from "framer-motion";
-import { Coffee, Droplets, Flame, CupSoda, Bean } from "lucide-react";
+import { BREW_METHODS, GRIND_LABELS } from "@/lib/grind";
 
-const methods = [
-  { name: "V60", icon: Droplets, description: "Limpo e delicado" },
-  { name: "Aeropress", icon: CupSoda, description: "Corpo e intensidade" },
-  { name: "Italiana", icon: Flame, description: "Forte e encorpado" },
-  { name: "Coador", icon: Coffee, description: "Tradicional brasileiro" },
-  { name: "French Press", icon: Bean, description: "Textura aveludada" },
-];
-
-const BrewMethods = () => {
-  return (
-    <section className="py-24 lg:py-32 bg-white">
-      <div className="container mx-auto px-4 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <span className="text-[11px] font-body tracking-[0.3em] uppercase text-gold">Como Preparar</span>
-          <h2 className="font-display text-4xl lg:text-5xl font-bold mt-3 text-foreground">
-            Métodos de <span className="italic font-light">Preparo</span>
-          </h2>
-        </motion.div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-10">
-          {methods.map((method, i) => {
-            const Icon = method.icon;
-            return (
-              <motion.div
-                key={method.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                className="group text-center p-6 cursor-pointer"
-              >
-                <div className="w-14 h-14 mx-auto mb-4 rounded-full border border-border flex items-center justify-center group-hover:border-gold/40 group-hover:scale-110 transition-all duration-500">
-                  <Icon className="w-6 h-6 text-muted-foreground group-hover:text-gold transition-colors" />
-                </div>
-                <h3 className="font-display text-lg font-semibold text-foreground">{method.name}</h3>
-                <p className="text-xs text-muted-foreground font-body mt-1">{method.description}</p>
-              </motion.div>
-            );
-          })}
-        </div>
+const BrewMethods = () => (
+  <section className="bg-background py-16 lg:py-24">
+    <div className="container mx-auto grid gap-8 px-5 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-8">
+      <div>
+        <h2 className="font-display text-3xl font-semibold text-brown-dark lg:text-4xl">Qual moagem pedir?</h2>
+        <p className="mt-4 max-w-sm font-body text-base leading-relaxed text-brown">Depende de como você prepara. Escolha pelo seu método e a gente mói certo.</p>
       </div>
-    </section>
-  );
-};
+      <dl className="divide-y divide-cream-500 border-y border-cream-500">
+        {BREW_METHODS.map((method) => (
+          <div key={method.id} className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-4 sm:grid-cols-[14rem_7rem_1fr]">
+            <dt className="font-display text-lg font-semibold text-brown-dark">{method.label}</dt>
+            <dd className="font-body text-sm font-semibold text-gold-ink">{GRIND_LABELS[method.grind]}</dd>
+            <dd className="col-span-2 font-body text-[15px] text-muted-foreground sm:col-span-1">{method.tip}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+);
 
 export default BrewMethods;

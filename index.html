@@ -7,9 +7,9 @@
     <script>
       if (/^\/cestas?\/?$/i.test(location.pathname)) location.replace("https://pedir.cafelaregence.com.br/cesta" + location.search + location.hash);
     </script>
-    <title>La Régence — Cafés Especiais | Torrefação Artesanal desde 2005</title>
-    <meta name="description" content="Cafeteria e torrefação artesanal de cafés especiais desde 2005 em Andradina-SP. Grãos selecionados, pontuação SCA 80+, frete grátis acima de R$ 150.">
-    <meta name="author" content="La Régence" />
+    <title>Café especial em grãos ou moído | La Regence</title>
+    <meta name="description" content="Café especial torrado em Andradina, SP. Compre em grãos ou moído para o seu preparo, ou receba todo mês pelo clube de assinatura com frete incluído.">
+    <meta name="author" content="La Regence" />
     <meta name="theme-color" content="#FAF7F2" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
@@ -18,20 +18,23 @@
 
     <!-- Preconnect to image origin (saves DNS+TLS for LCP) -->
     <link rel="preconnect" href="https://uuuaylqjllxqjjmvdybm.supabase.co" crossorigin />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+    <!-- Fonts and first photo come from this domain: no extra connection before the first paint. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-display-latin-wght-normal.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/outfit-latin-wght-normal.woff2" crossorigin />
 
-    <!-- Preload LCP hero image (matches <img> in HeroSection — single fetch) -->
-    <link
-      rel="preload"
-      as="image"
-      href="https://uuuaylqjllxqjjmvdybm.supabase.co/storage/v1/render/image/public/public-assets/hero-coffee-1773501394497.png?width=1440&quality=75&format=webp"
-      imagesrcset="https://uuuaylqjllxqjjmvdybm.supabase.co/storage/v1/render/image/public/public-assets/hero-coffee-1773501394497.png?width=640&quality=70&format=webp 640w, https://uuuaylqjllxqjjmvdybm.supabase.co/storage/v1/render/image/public/public-assets/hero-coffee-1773501394497.png?width=1080&quality=72&format=webp 1080w, https://uuuaylqjllxqjjmvdybm.supabase.co/storage/v1/render/image/public/public-assets/hero-coffee-1773501394497.png?width=1920&quality=78&format=webp 1920w"
-      imagesizes="100vw"
-      fetchpriority="high"
-    />
+    <!-- First photo of the home, only there. Same sets as the <picture> of HeroSection, so it is one download. -->
+    <script>
+      if (location.pathname === "/") {
+        [["(min-width: 1024px)", "desktop", [1280, 1920, 2400]], ["(max-width: 1023.98px)", "mobile", [640, 960, 1290]]].forEach(function (set) {
+          var link = document.createElement("link");
+          link.rel = "preload"; link.as = "image"; link.type = "image/webp"; link.media = set[0]; link.fetchPriority = "high";
+          link.imageSizes = "100vw";
+          link.imageSrcset = set[2].map(function (w) { return "/images/loja/hero-" + set[1] + "-" + w + ".webp " + w + "w"; }).join(", ");
+          document.head.appendChild(link);
+        });
+      }
+    </script>
 
     <!-- Analytics (GA4 + Meta Pixel) initialized at runtime via src/lib/analytics.ts
          using VITE_GA_ID and VITE_META_PIXEL_ID env vars. -->
@@ -39,18 +42,18 @@
     
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:site_name" content="La Régence" />
+    <meta property="og:site_name" content="La Regence" />
 
     <meta name="twitter:card" content="summary_large_image" />
     
     
-    <meta property="og:title" content="La Régence — Cafés Especiais | Torrefação Artesanal desde 2005">
-  <meta name="twitter:title" content="La Régence — Cafés Especiais | Torrefação Artesanal desde 2005">
-  <meta property="og:description" content="Cafeteria e torrefação artesanal de cafés especiais desde 2005 em Andradina-SP. Grãos selecionados, pontuação SCA 80+, frete grátis acima de R$ 150.">
-  <meta name="twitter:description" content="Cafeteria e torrefação artesanal de cafés especiais desde 2005 em Andradina-SP. Grãos selecionados, pontuação SCA 80+, frete grátis acima de R$ 150.">
-  <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/10LTyAGJqxgl3CL0DajJHh1Q0wr2/social-images/social-1772587151706-OIP.webp">
-  <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/10LTyAGJqxgl3CL0DajJHh1Q0wr2/social-images/social-1772587151706-OIP.webp">
-</head>
+    <meta property="og:title" content="Café especial em grãos ou moído | La Regence" />
+    <meta property="og:description" content="Café especial torrado em Andradina, SP. Compre em grãos ou moído para o seu preparo, ou receba todo mês pelo clube de assinatura com frete incluído." />
+    <meta property="og:image" content="https://cafelaregence.com.br/og-image.jpg" />
+    <meta name="twitter:title" content="Café especial em grãos ou moído | La Regence" />
+    <meta name="twitter:description" content="Café especial torrado em Andradina, SP. Compre em grãos ou moído para o seu preparo, ou receba todo mês pelo clube de assinatura com frete incluído." />
+    <meta name="twitter:image" content="https://cafelaregence.com.br/og-image.jpg" />
+  </head>
 
   <body>
     <div id="root"></div>

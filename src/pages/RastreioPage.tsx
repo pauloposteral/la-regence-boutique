@@ -54,11 +54,11 @@ const RastreioPage = () => {
     <Layout>
       <SEOHead
         title="Rastrear Pedido"
-        description="Acompanhe o status do seu pedido La Régence com o número do pedido e o e-mail da compra."
+        description="Acompanhe o status do seu pedido La Regence com o número do pedido e o e-mail da compra."
       />
       <section className="py-12 lg:py-20 bg-background">
         <div className="container mx-auto px-4 lg:px-8 max-w-2xl">
-          <p className="font-body text-[11px] tracking-[0.3em] uppercase text-gold mb-3">Acompanhe sua entrega</p>
+          <p className="font-body text-xs tracking-[0.3em] uppercase text-gold-ink mb-3">Acompanhe sua entrega</p>
           <h1 className="font-display text-3xl lg:text-4xl font-semibold text-foreground mb-3">Rastrear Pedido</h1>
           <p className="font-body text-sm text-muted-foreground mb-8">
             Informe o número do pedido e o e-mail usado na compra. Não precisa ter conta.
@@ -89,7 +89,7 @@ const RastreioPage = () => {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-gold text-white hover:bg-gold-dark font-body text-xs tracking-[0.2em] uppercase"
+              className="w-full rounded-full bg-gold text-brown-deep hover:bg-gold-light font-body text-sm font-semibold"
             >
               <Search className="w-3.5 h-3.5 mr-2" />
               {loading ? "Procurando…" : "Rastrear"}
@@ -101,10 +101,10 @@ const RastreioPage = () => {
             <div className="mt-8 bg-card border border-border rounded-xl p-5 lg:p-6">
               <div className="flex items-center justify-between flex-wrap gap-2 mb-5">
                 <div>
-                  <p className="font-body text-[10px] tracking-[0.2em] uppercase text-muted-foreground">Pedido</p>
-                  <p className="font-mono text-lg text-gold">{resultado.pedido.numero}</p>
+                  <p className="font-body text-sm font-semibold text-muted-foreground">Pedido</p>
+                  <p className="font-mono text-lg text-gold-ink">{resultado.pedido.numero}</p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/10 text-gold-dark px-3 py-1 font-body text-xs">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/10 text-gold-ink px-3 py-1 font-body text-xs">
                   <Truck className="w-3.5 h-3.5" />
                   {STATUS_LABELS[resultado.pedido.status] || resultado.pedido.status}
                 </span>
@@ -112,7 +112,7 @@ const RastreioPage = () => {
 
               {resultado.pedido.codigoRastreamento && (
                 <div className="rounded-lg bg-muted/50 border border-border p-4 mb-5">
-                  <p className="font-body text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-1">
+                  <p className="font-body text-sm font-semibold text-muted-foreground mb-1">
                     Código de rastreio
                   </p>
                   <p className="font-mono text-sm text-foreground">{resultado.pedido.codigoRastreamento}</p>
@@ -120,27 +120,27 @@ const RastreioPage = () => {
                     href={`https://www.linkcorreios.com.br/?id=${encodeURIComponent(resultado.pedido.codigoRastreamento)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-body text-xs text-gold hover:underline mt-2 inline-block"
+                    className="font-body text-xs text-gold-ink hover:underline mt-2 inline-block"
                   >
                     Acompanhar na transportadora
                   </a>
                 </div>
               )}
 
-              <p className="font-body text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-3 flex items-center gap-1.5">
+              <p className="font-body text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-1.5">
                 <Clock className="w-3 h-3" /> Histórico
               </p>
               <div className="space-y-3 border-l-2 border-gold/20 pl-4 ml-1">
                 <div className="relative">
                   <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-gold border-2 border-background" />
                   <p className="font-body text-xs font-medium">Pedido recebido</p>
-                  <p className="font-body text-[10px] text-muted-foreground">{dataHora(resultado.pedido.criadoEm)}</p>
+                  <p className="font-body text-xs text-muted-foreground">{dataHora(resultado.pedido.criadoEm)}</p>
                 </div>
                 {resultado.historico.map((h, i) => (
                   <div key={i} className="relative">
                     <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-gold border-2 border-background" />
                     <p className="font-body text-xs font-medium">{STATUS_LABELS[h.status] || h.status}</p>
-                    <p className="font-body text-[10px] text-muted-foreground">{dataHora(h.em)}</p>
+                    <p className="font-body text-xs text-muted-foreground">{dataHora(h.em)}</p>
                   </div>
                 ))}
               </div>
@@ -149,14 +149,14 @@ const RastreioPage = () => {
                 {resultado.pedido.status === "entregue" ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
                 ) : (
-                  <Package className="w-3.5 h-3.5 text-gold" />
+                  <Package className="w-3.5 h-3.5 text-gold-ink" />
                 )}
                 Dúvidas? Fale com a gente pelo{" "}
                 <a
                   href="https://wa.me/5518996540883"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gold hover:underline"
+                  className="text-gold-ink hover:underline"
                 >
                   WhatsApp
                 </a>
@@ -167,7 +167,7 @@ const RastreioPage = () => {
 
           <p className="font-body text-xs text-muted-foreground mt-6">
             Tem conta na loja? Todos os seus pedidos estão na{" "}
-            <Link to="/conta" className="text-gold hover:underline">
+            <Link to="/conta" className="text-gold-ink hover:underline">
               área do cliente
             </Link>
             .

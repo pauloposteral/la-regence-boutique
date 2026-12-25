@@ -5,17 +5,18 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, User, ShoppingBag, Menu, X, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useDebounce } from "@/hooks/useDebounce";
+import { mainPhoto } from "@/lib/productPhotos";
+import PhotoPlaceholder from "@/components/ui/photo-placeholder";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 
 const navLinks = [
   { label: "Cafés", href: "/cafes" },
-  { label: "Assinatura", href: "/assinatura" },
-  { label: "Sobre", href: "/sobre" },
+  { label: "Clube", href: "/assinatura" },
+  { label: "Nossa história", href: "/sobre" },
   { label: "Blog", href: "/blog" },
 ];
 
@@ -49,13 +50,13 @@ const Header = () => {
       if (safe.length < 2) return [];
       const { data } = await supabase
         .from("produtos")
-        .select("nome, slug, preco, preco_promocional, notas_sensoriais, categorias(nome), produto_imagens(url, principal)")
+        .select("nome, slug, preco, preco_promocional, notas_sensoriais, categorias(nome), produto_imagens(url, alt_text, principal)")
         .eq("ativo", true)
         .or(`nome.ilike.%${safe}%,origem.ilike.%${safe}%`)
         .limit(6);
       return (data || []).map((p: any) => ({
         ...p,
-        img: p.produto_imagens?.find((i: any) => i.principal)?.url || p.produto_imagens?.[0]?.url,
+        img: mainPhoto(p.slug, p.produto_imagens),
         categoria: p.categorias?.nome,
       }));
     },
@@ -110,7 +111,7 @@ const Header = () => {
                   <Link
                     key={link.href}
                     to={link.href}
-                    className="text-[13px] font-body font-medium tracking-[0.05em] uppercase text-brown hover:text-gold transition-colors duration-300 relative group"
+                    className="text-[15px] font-body font-medium text-brown hover:text-gold-ink transition-colors duration-300 relative group"
                   >
                     {link.label}
                     <span className="absolute -bottom-1 left-0 w-0 h-px bg-gold transition-all duration-300 group-hover:w-full" />
@@ -123,7 +124,7 @@ const Header = () => {
             <Link to="/" className="flex items-center justify-center group">
               <img
                 src="/images/logo-laregence-480.webp"
-                alt="Café La Régence — Cafés Especiais"
+                alt="Café La Regence, página inicial"
                 className="h-10 lg:h-14 w-auto object-contain transition-opacity duration-300 group-hover:opacity-80"
               />
             </Link>
@@ -141,21 +142,21 @@ const Header = () => {
                 size="icon"
                 onClick={() => { setSearchOpen(!searchOpen); setSearchQuery(""); }}
                 aria-label="Buscar" aria-expanded={searchOpen} aria-controls="header-search"
-                className="text-brown hover:text-gold hover:bg-gold/5 transition-all duration-300"
+                className="text-brown hover:text-gold-ink hover:bg-gold/5 transition-all duration-300"
               >
                 <Search className="w-4 h-4" />
               </Button>
               {user && (
-                <Button variant="ghost" size="icon" className="relative hidden sm:inline-flex text-brown hover:text-gold hover:bg-gold/5 transition-all duration-300" asChild aria-label="Favoritos">
+                <Button variant="ghost" size="icon" className="relative hidden sm:inline-flex text-brown hover:text-gold-ink hover:bg-gold/5 transition-all duration-300" asChild aria-label="Favoritos">
                   <Link to="/favoritos">
                     <Heart className="w-4 h-4" />
                     {favCount > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-foreground text-[10px] font-bold rounded-full flex items-center justify-center">{favCount}</span>
+                      <span className="absolute right-0.5 top-0.5 h-5 w-5 bg-gold text-foreground text-xs font-bold rounded-full flex items-center justify-center">{favCount}</span>
                     )}
                   </Link>
                 </Button>
               )}
-              <Button variant="ghost" size="icon" asChild aria-label="Minha conta" className="text-brown hover:text-gold hover:bg-gold/5 transition-all duration-300">
+              <Button variant="ghost" size="icon" asChild aria-label="Minha conta" className="text-brown hover:text-gold-ink hover:bg-gold/5 transition-all duration-300">
                 <Link to={user ? "/conta" : "/auth"}>
                   <User className="w-4 h-4" />
                 </Link>
@@ -163,20 +164,18 @@ const Header = () => {
               <Button
                 variant="ghost"
                 size="icon"
-                className="relative text-brown hover:text-gold hover:bg-gold/5 transition-all duration-300"
+                className="relative text-brown hover:text-gold-ink hover:bg-gold/5 transition-all duration-300"
                 aria-label="Carrinho"
                 onClick={openCart}
               >
                 <ShoppingBag className="w-4 h-4" />
                 {totalItems > 0 && (
-                  <motion.span
+                  <span
                     key={totalItems}
-                    initial={{ scale: 0.5 }}
-                    animate={{ scale: 1 }}
-                    className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gold text-foreground text-[10px] font-bold rounded-full flex items-center justify-center badge-bounce"
+                    className="absolute right-0.5 top-0.5 h-5 w-5 bg-gold text-foreground text-xs font-bold rounded-full flex items-center justify-center badge-bounce"
                   >
                     {formatItemCount(totalItems)}
-                  </motion.span>
+                  </span>
                 )}
               </Button>
             </div>
@@ -184,14 +183,10 @@ const Header = () => {
         </div>
 
         {/* Search bar with autocomplete */}
-        <AnimatePresence>
           {searchOpen && (
-            <motion.div
+            <div
               id="header-search" ref={searchRef} onKeyDown={(e) => { if (e.key === "Escape") setSearchOpen(false); }}
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="border-t border-cream-400 overflow-visible relative"
+              className="relative overflow-visible border-t border-cream-400 motion-safe:animate-in motion-safe:fade-in"
             >
               <div className="container mx-auto px-4 py-3">
                 <form onSubmit={handleSearch} className="flex items-center gap-3">
@@ -217,16 +212,16 @@ const Header = () => {
                         onClick={() => { setSearchOpen(false); setSearchQuery(""); }}
                       >
                         <div className="w-10 h-10 rounded-lg bg-cream-200 overflow-hidden shrink-0 border border-cream-400">
-                          {r.img ? <img src={r.img} alt="" className="w-full h-full object-cover" /> : <span className="flex w-full h-full items-center justify-center text-lg">☕</span>}
+                          {r.img ? <img src={r.img} alt="" className="w-full h-full object-cover" /> : <PhotoPlaceholder label={r.nome} className="p-1 [&>span]:hidden" />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="font-body text-sm font-medium truncate text-brown-dark">{r.nome}</p>
-                          {r.categoria && <p className="font-body text-[10px] text-muted-foreground">{r.categoria}</p>}
+                          {r.categoria && <p className="font-body text-xs text-muted-foreground">{r.categoria}</p>}
                         </div>
                         <div className="text-right shrink-0">
                           {r.preco_promocional ? (
                             <>
-                              <span className="font-mono text-[10px] text-muted-foreground line-through block">{formatBRL(r.preco)}</span>
+                              <span className="font-mono text-xs text-muted-foreground line-through block">{formatBRL(r.preco)}</span>
                               <span className="font-mono text-sm font-semibold text-gold-ink">{formatBRL(r.preco_promocional)}</span>
                             </>
                           ) : (
@@ -245,25 +240,20 @@ const Header = () => {
                   </div>
                 </div>
               )}
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
 
         {/* Mobile nav */}
-        <AnimatePresence>
           {mobileOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              id="mobile-menu" onKeyDown={(e) => { if (e.key === "Escape") setMobileOpen(false); }} className="lg:hidden border-t border-cream-400 overflow-hidden backdrop-blur-xl bg-cream-50/98"
+            <div
+              id="mobile-menu" onKeyDown={(e) => { if (e.key === "Escape") setMobileOpen(false); }} className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-cream-400 bg-cream-50 motion-safe:animate-in motion-safe:fade-in lg:hidden"
             >
               <nav className="container mx-auto px-4 py-6 flex flex-col gap-1">
                 {navLinks.map((link) => (
                   <Link
                     key={link.href}
                     to={link.href}
-                    className="text-sm font-body font-medium tracking-wide uppercase text-brown hover:text-gold py-3 border-b border-cream-400/30 last:border-0 transition-colors"
+                    className="font-display text-xl font-semibold text-brown-dark hover:text-gold-ink py-3 border-b border-cream-400/60 last:border-0 transition-colors"
                     onClick={() => setMobileOpen(false)}
                   >
                     {link.label}
@@ -277,15 +267,14 @@ const Header = () => {
                 </a>
                 <Link
                   to="/assinatura"
-                  className="mt-4 inline-flex items-center justify-center bg-gold text-foreground rounded-full px-6 py-3 font-body text-sm font-medium tracking-wider uppercase border-2 border-gold hover:bg-gold-dark transition-all duration-300"
+                  className="order-first mb-3 inline-flex min-h-12 items-center justify-center bg-gold text-brown-deep rounded-full px-6 py-3 font-body text-base font-semibold hover:bg-gold-light transition-colors duration-300"
                   onClick={() => setMobileOpen(false)}
                 >
-                  Assinar Café
+                  Receber café todo mês
                 </Link>
               </nav>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
 
         {/* Bottom gold line — visible when scrolled */}
         <div className={`h-px transition-opacity duration-500 bg-gradient-to-r from-transparent via-gold/15 to-transparent ${scrolled ? 'opacity-100' : 'opacity-0'}`} />

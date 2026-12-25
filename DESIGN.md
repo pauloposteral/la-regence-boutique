@@ -12,8 +12,6 @@ typography:
     fontFamily: "Playfair Display, serif"
   body:
     fontFamily: "Outfit, sans-serif"
-  accent:
-    fontFamily: "Cormorant Garamond, serif"
 rounded:
   button: "9999px"
   card: "12px"
@@ -21,7 +19,7 @@ rounded:
 ---
 
 ## Overview
-La Régence is a coffee boutique and roastery. Preserve its warm coffee/gold identity.
+La Regence (no accent, as printed on the packs) is a coffee boutique and roastery. Preserve its warm coffee/gold identity.
 The existing runtime tokens in `src/index.css` and `tailwind.config.ts` are canonical.
 This document records those tokens rather than introducing a rebrand. The older Lovable
 knowledge mentions DM Sans, but the current runtime uses Outfit; the TV feature follows
@@ -60,3 +58,9 @@ Autoplay starts muted. Native fullscreen requires a user gesture in standard bro
 the canvas fills the viewport immediately and offers a remote-friendly fullscreen button.
 Honor reduced motion for chrome; the requested TV videos themselves continue playing.
 Existing app-wide UX/lint debt is outside this feature's scope.
+
+## Store
+Photos live in `public/images/loja` in three widths; the facts of the store in `src/lib/storeInfo.ts`.
+Text on gold is `brown-deep`; gold text on a light background is `gold-ink`. Body text is 15px or more.
+Fonts are served from `public/fonts`. The Tião (`public/tiao`) is the mascot: he guides, never blocks the
+screen, and does not appear at the checkout, sign-in, admin or TV. No countdown, no invented scarcity.

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Calendar } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import SEOHead from "@/components/SEOHead";
+import { articlePhoto } from "@/lib/articlePhoto";
 import DOMPurify from "dompurify";
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
@@ -26,7 +27,7 @@ const BlogPostPage = () => {
 
   return (
     <Layout>
-      {post && <SEOHead title={post.titulo} description={post.resumo || `${post.titulo} — Blog La Régence`} image={post.imagem_url || undefined} type="article" />}
+      {post && <SEOHead title={post.titulo} description={post.resumo || `${post.titulo}, no blog da La Regence`} image={articlePhoto(post)} type="article" />}
       <section className="py-12 lg:py-20 bg-background">
         <div className="container mx-auto px-4 lg:px-8 max-w-3xl">
           <Breadcrumb className="mb-6">
@@ -49,9 +50,9 @@ const BlogPostPage = () => {
             <p className="font-body text-muted-foreground text-center py-20">Artigo não encontrado.</p>
           ) : (
             <article>
-              {post.imagem_url && (
+              {articlePhoto(post) && (
                 <div className="aspect-video rounded-lg overflow-hidden mb-8">
-                  <img src={post.imagem_url} alt={post.titulo} className="w-full h-full object-cover" loading="lazy" />
+                  <img src={articlePhoto(post)} alt={post.titulo} className="w-full h-full object-cover" loading="lazy" />
                 </div>
               )}
               <div className="flex items-center gap-2 mb-4">
@@ -63,7 +64,7 @@ const BlogPostPage = () => {
               {post.tags?.length > 0 && (
                 <div className="flex gap-2 mb-4">
                   {post.tags.map((tag: string) => (
-                    <span key={tag} className="text-xs font-body bg-gold/10 text-gold px-2.5 py-1 rounded-sm">{tag}</span>
+                    <span key={tag} className="text-xs font-body bg-gold/10 text-gold-ink px-2.5 py-1 rounded-sm">{tag}</span>
                   ))}
                 </div>
               )}

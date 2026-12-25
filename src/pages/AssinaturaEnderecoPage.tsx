@@ -68,7 +68,7 @@ const AssinaturaEnderecoPage = () => {
         <div className="bg-card border border-cream-500 rounded-xl p-8 lg:p-10">
           {screen === "loading" && (
             <div className="text-center py-16">
-              <Loader2 className="w-8 h-8 animate-spin text-gold mx-auto mb-4" />
+              <Loader2 className="w-8 h-8 animate-spin text-gold-ink mx-auto mb-4" />
               <p className="font-body text-sm text-muted-foreground">Abrindo seu link…</p>
             </div>
           )}
@@ -80,7 +80,7 @@ const AssinaturaEnderecoPage = () => {
               <p className="font-body text-sm text-muted-foreground mb-8">
                 Fale com a gente em contato@cafelaregence.com.br que resolvemos em minutos.
               </p>
-              <Button asChild variant="outline" className="rounded-full font-body text-xs tracking-[0.2em] uppercase">
+              <Button asChild variant="outline" className="rounded-full font-body text-sm font-semibold">
                 <Link to="/conta">Ir para minha conta</Link>
               </Button>
             </div>
@@ -88,7 +88,7 @@ const AssinaturaEnderecoPage = () => {
 
           {screen === "form" && (
             <>
-              <span className="font-body text-[11px] tracking-[0.3em] uppercase text-gold">Clube La Régence</span>
+              <span className="font-body text-xs tracking-[0.3em] uppercase text-gold-ink">Clube La Regence</span>
               <h1 className="font-display text-3xl text-brown-dark mt-2 mb-3">
                 {nome ? `${nome}, falta só o endereço` : "Falta só o endereço"}
               </h1>
@@ -98,7 +98,7 @@ const AssinaturaEnderecoPage = () => {
               </p>
               <AddressForm value={endereco} onChange={setEndereco} disabled={saving} />
               <Button
-                className="rounded-full bg-gold text-white hover:bg-gold-dark font-body text-xs tracking-[0.2em] uppercase px-8 mt-8 w-full sm:w-auto"
+                className="rounded-full bg-gold text-brown-deep hover:bg-gold-light font-body text-sm font-semibold px-8 mt-8 w-full sm:w-auto"
                 onClick={salvar} disabled={saving}>
                 {saving ? "Salvando…" : "Confirmar endereço"}
               </Button>
@@ -107,13 +107,13 @@ const AssinaturaEnderecoPage = () => {
 
           {screen === "done" && (
             <div className="text-center py-10">
-              <CheckCircle2 className="w-12 h-12 text-gold mx-auto mb-5" />
+              <CheckCircle2 className="w-12 h-12 text-gold-ink mx-auto mb-5" />
               <h1 className="font-display text-3xl text-brown-dark mb-3">Endereço recebido</h1>
               <p className="font-body text-sm text-muted-foreground leading-relaxed mb-8">
                 Seu café já entrou na fila de torra{despacharAte ? <> e sai daqui até <strong className="text-brown-dark">{despacharAte}</strong></> : null},
                 com código de rastreio por e-mail.
               </p>
-              <Button asChild className="rounded-full bg-gold text-white hover:bg-gold-dark font-body text-xs tracking-[0.2em] uppercase px-8">
+              <Button asChild className="rounded-full bg-gold text-brown-deep hover:bg-gold-light font-body text-sm font-semibold px-8">
                 <Link to="/conta?tab=assinatura">Minha assinatura</Link>
               </Button>
             </div>

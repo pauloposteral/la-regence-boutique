@@ -23,10 +23,12 @@ serve(async (req) => {
   const staticPages = [
     { loc: "/", priority: "1.0", changefreq: "daily" },
     { loc: "/cafes", priority: "0.9", changefreq: "daily" },
-    { loc: "/assinatura", priority: "0.8", changefreq: "monthly" },
+    { loc: "/assinatura", priority: "0.9", changefreq: "weekly" },
     { loc: "/sobre", priority: "0.6", changefreq: "monthly" },
     { loc: "/blog", priority: "0.7", changefreq: "weekly" },
-    { loc: "/quiz", priority: "0.5", changefreq: "monthly" },
+    { loc: "/faq", priority: "0.6", changefreq: "monthly" },
+    { loc: "/frete", priority: "0.4", changefreq: "monthly" },
+    { loc: "/trocas", priority: "0.4", changefreq: "yearly" },
     { loc: "/contato", priority: "0.5", changefreq: "monthly" },
   ];
 
@@ -41,12 +43,6 @@ serve(async (req) => {
     .from("blog_posts")
     .select("slug, updated_at")
     .eq("publicado", true);
-
-  // Categories
-  const { data: categorias } = await supabase
-    .from("categorias")
-    .select("slug, updated_at")
-    .eq("ativo", true);
 
   let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
@@ -80,17 +76,6 @@ serve(async (req) => {
     <loc>${baseUrl}/blog/${post.slug}</loc>
     <lastmod>${post.updated_at?.split("T")[0] || now}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>`;
-  }
-
-  // Categories
-  for (const c of categorias || []) {
-    xml += `
-  <url>
-    <loc>${baseUrl}/cafes?categoria=${c.slug}</loc>
-    <lastmod>${c.updated_at?.split("T")[0] || now}</lastmod>
-    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`;
   }

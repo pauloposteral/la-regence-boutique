@@ -15,10 +15,11 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+        display: ['"Playfair Display"', 'Georgia', 'serif'],
         body: ['"Outfit"', 'system-ui', 'sans-serif'],
-        accent: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        accent: ['"Playfair Display"', 'Georgia', 'serif'],
+        // WHY: prices use the text face with tabular figures; a code font made them look like a receipt.
+        mono: ['"Outfit"', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

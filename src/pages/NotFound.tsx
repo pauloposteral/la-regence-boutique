@@ -29,12 +29,12 @@ const NotFound = () => {
         {/* Logo */}
         <img
           src="/images/logo-laregence-480.webp"
-          alt="La Régence"
+          alt="La Regence"
           className="h-16 w-auto mx-auto mb-8 object-contain"
         />
 
         <div className="w-20 h-20 mx-auto mb-6 rounded-full border border-gold/25 flex items-center justify-center bg-gold/[0.03]">
-          <Coffee className="w-8 h-8 text-gold" />
+          <Coffee className="w-8 h-8 text-gold-ink" />
         </div>
         <h1 className="font-display text-6xl font-bold text-gradient-gold mb-4">404</h1>
         <p className="font-display text-xl text-foreground mb-2">Página não encontrada</p>
@@ -53,14 +53,14 @@ const NotFound = () => {
               className="pl-10 font-body rounded-lg"
             />
           </div>
-          <Button type="submit" size="default" className="font-body text-sm rounded-full bg-gold text-primary-foreground hover:bg-gold-light">Buscar</Button>
+          <Button type="submit" size="default" className="font-body text-sm rounded-full bg-gold text-brown-deep hover:bg-gold-light">Buscar</Button>
         </form>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Button asChild className="font-body text-sm gap-2 rounded-full bg-gold text-primary-foreground hover:bg-gold-light">
+          <Button asChild className="font-body text-sm gap-2 rounded-full bg-gold text-brown-deep hover:bg-gold-light">
             <Link to="/"><Home className="w-4 h-4" /> Voltar ao Início</Link>
           </Button>
-          <Button asChild variant="outline" className="font-body text-sm gap-2 rounded-full border-gold text-gold hover:bg-gold hover:text-primary-foreground">
+          <Button asChild variant="outline" className="font-body text-sm gap-2 rounded-full border-gold text-gold-ink hover:bg-gold hover:text-brown-deep">
             <Link to="/cafes">Explorar Cafés <ArrowRight className="w-4 h-4" /></Link>
           </Button>
         </div>

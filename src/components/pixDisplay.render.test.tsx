@@ -7,9 +7,10 @@ import { cartPixTotal, pixPrice as calculatePixPrice, safePixPrice } from "@/lib
 const cart = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/contexts/CartContext", () => ({ useCart: () => cart.value }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn(), from: vi.fn() } }));
+vi.mock("@/hooks/useProdutoRatings", () => ({ useProdutoRatings: () => ({ data: {} }) }));
 vi.mock("@/components/cart/CrossSellProducts", () => ({ default: () => null }));
 
-import QuickViewModal from "@/components/product/QuickViewModal";
+import CoffeeCard from "@/components/product/CoffeeCard";
 import CartDrawer from "@/components/cart/CartDrawer";
 
 const base = { isOpen: true, closeCart: vi.fn(), removeItem: vi.fn(), updateQuantity: vi.fn(), addItem: vi.fn(), openCart: vi.fn(),
@@ -24,10 +25,8 @@ describe("Pix display uses the shared cent rule", () => {
     expect(safePixPrice("bad")).toBeNaN();
   });
 
-  it("product preview card shows R$ 21,28 for R$ 23,65", () => {
-    cart.value = base;
-    render(<MemoryRouter><QuickViewModal open onOpenChange={() => {}}
-      produto={{ id: "p1", nome: "Café Teste", slug: "cafe-teste", preco: 23.65, preco_promocional: null, imagens: [] } as never} /></MemoryRouter>);
+  it("product card shows R$ 21,28 for R$ 23,65", () => {
+    render(<MemoryRouter><CoffeeCard product={{ id: "p1", nome: "Café Teste", slug: "cafe-teste", preco: 23.65, preco_promocional: null, estoque: 3, imagens: [] } as never} /></MemoryRouter>);
     expect(screen.getByText(/21,28 no Pix/)).toBeInTheDocument();
     expect(screen.queryByText(/21,29/)).toBeNull();
   });

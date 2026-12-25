@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
+import { localSrcSet } from "@/lib/productPhotos";
+import PhotoPlaceholder from "@/components/ui/photo-placeholder";
 
 interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   /** Original image URL */
@@ -70,7 +72,7 @@ const OptimizedImage = ({
     const isSupabase = src?.includes("/storage/v1/object/public/");
     return {
       fallbackSrc: isSupabase ? transformSupabase(src, 800, "webp") : src,
-      srcSetWebp: isSupabase ? buildSrcSet(src, DEFAULT_WIDTHS, "webp") : undefined,
+      srcSetWebp: isSupabase ? buildSrcSet(src, DEFAULT_WIDTHS, "webp") : localSrcSet(src),
     };
   }, [src]);
 
@@ -94,14 +96,14 @@ const OptimizedImage = ({
 
   if (error) {
     return (
-      <div className={cn("flex items-center justify-center bg-cream-200", aspectRatio, wrapperClassName)}>
-        <span className="text-4xl">☕</span>
+      <div className={cn("h-full w-full", aspectRatio, wrapperClassName)}>
+        <PhotoPlaceholder label={alt} />
       </div>
     );
   }
 
   return (
-    <div className={cn("relative overflow-hidden bg-cream-100", aspectRatio, wrapperClassName)}>
+    <div className={cn("relative h-full w-full overflow-hidden bg-cream-100", aspectRatio, wrapperClassName)}>
       {showSkeleton && !loaded && (
         <div
           className="absolute inset-0 bg-gradient-to-br from-cream-100 via-cream-200 to-cream-100 bg-[length:200%_100%] animate-[shimmer_1.6s_ease-in-out_infinite]"

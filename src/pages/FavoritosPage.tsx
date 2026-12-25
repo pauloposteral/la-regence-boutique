@@ -1,3 +1,5 @@
+import PhotoPlaceholder from "@/components/ui/photo-placeholder";
+import { mainPhoto } from "@/lib/productPhotos";
 import { formatBRL } from "@/lib/money";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,7 +54,7 @@ const FavoritosPage = () => {
 
   return (
     <Layout>
-      <SEOHead title="Meus Favoritos" description="Seus cafés favoritos salvos na La Régence." />
+      <SEOHead title="Meus Favoritos" description="Seus cafés favoritos salvos na La Regence." />
       <div className="container mx-auto px-4 lg:px-8 py-10">
         <Breadcrumb className="mb-6">
           <BreadcrumbList>
@@ -84,29 +86,21 @@ const FavoritosPage = () => {
             {favoritos.map((fav: any) => {
               const p = fav.produtos;
               if (!p) return null;
-              const img = p.produto_imagens?.find((i: any) => i.principal)?.url || p.produto_imagens?.[0]?.url;
+              const img = mainPhoto(p.slug, p.produto_imagens);
               return (
                 <div key={fav.id} className="bg-card rounded-lg border border-border overflow-hidden">
                   <Link to={`/cafe/${p.slug}`} className="block aspect-square bg-secondary relative">
-                    {img ? <img src={img} alt={p.nome} className="w-full h-full object-cover" loading="lazy" /> : <span className="flex w-full h-full items-center justify-center text-5xl">☕</span>}
+                    {img ? <img src={img} alt={p.nome} className="w-full h-full object-cover" loading="lazy" /> : <PhotoPlaceholder label={p.nome} />}
                   </Link>
                   <div className="p-4">
-                    <Link to={`/cafe/${p.slug}`} className="font-display text-lg font-semibold hover:text-gold transition-colors duration-300">{p.nome}</Link>
-                    <p className="font-mono font-bold text-foreground mt-1">{formatBRL(p.preco_promocional ?? p.preco)}</p>
-                    <div className="flex gap-2 mt-3">
-                      <Button
-                        size="sm"
-                        className="flex-1 font-body text-xs bg-gold text-primary-foreground hover:bg-gold-dark rounded-full uppercase tracking-wide"
-                        disabled={p.estoque === 0}
-                        onClick={() => {
-                          addItem({ produtoId: p.id, nome: p.nome, preco: p.preco, precoPromocional: p.preco_promocional ?? undefined, quantidade: 1, imagemUrl: img, slug: p.slug });
-                          toast.success(`${p.nome} adicionado ao carrinho!`);
-                        }}
-                      >
-                        <ShoppingBag className="w-3 h-3 mr-1" /> {p.estoque === 0 ? "Indisponível" : "Comprar"}
+                    <Link to={`/cafe/${p.slug}`} className="font-display text-lg font-semibold hover:text-gold-ink transition-colors duration-300">{p.nome}</Link>
+                    <p className="font-mono font-bold text-brown-deep mt-1">{formatBRL(p.preco_promocional ?? p.preco)}</p>
+                    <div className="mt-3 flex gap-2">
+                      <Button asChild className="min-h-11 flex-1 bg-gold font-semibold text-brown-deep hover:bg-gold-light">
+                        <Link to={`/cafe/${p.slug}`}>{p.estoque === 0 ? "Avise-me" : "Comprar"}</Link>
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => removeFavorite(fav.id)}>
-                        <Trash2 className="w-3.5 h-3.5" />
+                      <Button variant="ghost" size="icon" aria-label={`Tirar ${p.nome} dos favoritos`} className="text-destructive" onClick={() => removeFavorite(fav.id)}>
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>

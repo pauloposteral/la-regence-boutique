@@ -1,58 +1,48 @@
 import { Helmet } from "react-helmet-async";
+import { useLocation } from "react-router-dom";
+import { STORE, absoluteUrl } from "@/lib/storeInfo";
 
 interface SEOHeadProps {
   title?: string;
   description?: string;
   image?: string;
+  /** Canonical address; the current path, without the query, when omitted. */
   url?: string;
   type?: "website" | "article" | "product";
-  jsonLd?: Record<string, any>;
+  jsonLd?: Record<string, unknown>;
   noIndex?: boolean;
 }
 
-const SITE_NAME = "La Régence — Cafés Especiais";
-const DEFAULT_DESC = "Cafeteria e torrefação artesanal de cafés especiais desde 2005 em Andradina-SP. Grãos selecionados, torrefação sob demanda e entrega em todo o Brasil.";
-const DEFAULT_IMAGE = "/og-image.png";
+const SITE_TITLE = `${STORE.name}, cafés especiais`;
+const DEFAULT_DESC = `Cafés especiais torrados em ${STORE.city}, ${STORE.state}. Compre em grãos ou moído, ou receba todo mês pelo clube de assinatura.`;
+const DEFAULT_IMAGE = "/og-image.jpg";
 
-const SEOHead = ({
-  title,
-  description = DEFAULT_DESC,
-  image = DEFAULT_IMAGE,
-  url,
-  type = "website",
-  jsonLd,
-  noIndex = false,
-}: SEOHeadProps) => {
-  const fullTitle = title ? `${title} | La Régence` : SITE_NAME;
+const SEOHead = ({ title, description = DEFAULT_DESC, image = DEFAULT_IMAGE, url, type = "website", jsonLd, noIndex = false }: SEOHeadProps) => {
+  const { pathname } = useLocation();
+  const fullTitle = title ? `${title} | ${STORE.name}` : SITE_TITLE;
+  const canonical = url ?? absoluteUrl(pathname === "/" ? "/" : pathname.replace(/\/+$/, ""));
+  const picture = absoluteUrl(image);
 
   return (
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      {noIndex && <meta name="robots" content="noindex, nofollow" />}
+      {noIndex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
 
-      {/* Open Graph */}
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content={type} />
-      <meta property="og:image" content={image} />
-      {url && <meta property="og:url" content={url} />}
-      <meta property="og:site_name" content="La Régence" />
+      <meta property="og:image" content={picture} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:site_name" content={STORE.name} />
       <meta property="og:locale" content="pt_BR" />
 
-      {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image" content={picture} />
 
-      {/* Canonical */}
-      {url && <link rel="canonical" href={url} />}
-
-      {/* JSON-LD */}
-      {jsonLd && (
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      )}
+      {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
     </Helmet>
   );
 };

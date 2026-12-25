@@ -35,8 +35,26 @@ Deno.serve(async (req) => {
     // Use service role to delete user data and account
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
-    // Delete user data from all tables (order matters for FK constraints)
     const userId = user.id;
+
+    // An active plan keeps charging at Stripe after the account is gone, and an order on its way still
+    // needs its address: both have to end before the data can be erased.
+    const { count: activePlans, error: planError } = await adminClient.from("assinaturas")
+      .select("id", { count: "exact", head: true }).eq("user_id", userId).neq("status", "cancelada");
+    if (planError) throw planError;
+    if (activePlans) throw new Error("Você tem uma assinatura ativa. Cancele em Assinaturas antes de excluir a conta.");
+    const { count: openOrders, error: orderError } = await adminClient.from("pedidos")
+      .select("id", { count: "exact", head: true }).eq("user_id", userId)
+      .in("status", ["pago", "confirmado", "preparando", "torrando", "embalando", "enviado", "saiu_para_entrega"]);
+    if (orderError) throw orderError;
+    if (openOrders) throw new Error("Você tem um pedido em andamento. Espere a entrega para excluir a conta.");
+
+    // Past orders stay for accounting, without who received them.
+    const { error: scrubError } = await adminClient.from("pedidos")
+      .update({ endereco_entrega: null, email_visitante: null, mensagem_presente: null }).eq("user_id", userId);
+    if (scrubError) throw scrubError;
+
+    // Delete user data from all tables (order matters for FK constraints)
     await adminClient.from("favoritos").delete().eq("user_id", userId);
     await adminClient.from("avaliacoes").delete().eq("user_id", userId);
     await adminClient.from("enderecos").delete().eq("user_id", userId);
@@ -52,7 +70,9 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    console.error("[delete-account]", error);
+    const message = (error as { message?: unknown } | null)?.message;
+    return new Response(JSON.stringify({ error: typeof message === "string" ? message : "Erro ao excluir a conta" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
