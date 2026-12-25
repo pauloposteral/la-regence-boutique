@@ -8,14 +8,15 @@ export interface Email { subject: string; html: string }
 const SITE = "https://cafelaregence.com.br";
 const WHATSAPP = "https://wa.me/5518996540883";
 const LOGO = { url: `${SITE}/images/logo-laregence-email.png`, width: 104, height: 91 };
-const INK = "#382016";
-const TEXT = "#5b3d2b";
-const RULE = "#d9c9b3";
-const PAPER = "#fcf6ec";
-const BRONZE = "#845127";
-const BUTTON = "#2b1a12";
-const SERIF = "Fraunces,Georgia,'Times New Roman',serif";
-const SANS = "'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
+const INK = "#32251c";
+const TEXT = "#504036";
+const RULE = "#e9e2d8";
+const PAPER = "#faf8f5";
+const BRONZE = "#6d4e27";
+const BUTTON = "#c4a164";
+const ON_BUTTON = "#201710";
+const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif";
+const SANS = "Outfit,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
 
 const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const escape = (value: string) => value.replace(/[&<>"']/g, (char) => ENTITIES[char]);
@@ -33,7 +34,7 @@ const h1 = (content: string) => `<h1 style="margin:0;font:400 34px/1.08 ${SERIF}
 const p = (content: string) => `<p style="margin:14px 0 0;font:400 17px/1.5 ${SANS};color:${TEXT}">${content}</p>`;
 const strong = (content: string) => `<strong style="font-weight:600;color:${INK}">${content}</strong>`;
 const button = (href: string, label: string) =>
-  `<p style="margin:26px 0 0"><a href="${href}" style="display:inline-block;background:${BUTTON};color:${PAPER};text-decoration:none;padding:15px 30px;border-radius:999px;font:600 16px/1.3 ${SANS}">${label}</a></p>`;
+  `<p style="margin:26px 0 0"><a href="${href}" style="display:inline-block;background:${BUTTON};color:${ON_BUTTON};text-decoration:none;padding:15px 30px;border-radius:999px;font:600 16px/1.3 ${SANS}">${label}</a></p>`;
 
 /** Name and value, one pair per line. Pairs without a value are left out. */
 function facts(pairs: [string, string][]): string {

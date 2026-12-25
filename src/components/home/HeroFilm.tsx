@@ -47,11 +47,11 @@ const HeroFilm = () => {
           className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-700 ${visible ? "opacity-100" : "opacity-0"}`}
         />
       )}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96)_10%,hsl(var(--scrim)/0.74)_52%,hsl(var(--scrim)/0.1)_78%)] lg:bg-[linear-gradient(to_right,hsl(var(--scrim)/0.92)_6%,hsl(var(--scrim)/0.55)_42%,hsl(var(--scrim)/0)_72%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96)_10%,hsl(var(--scrim)/0.78)_60%,hsl(var(--scrim)/0.1)_88%)] lg:bg-[linear-gradient(to_right,hsl(var(--scrim)/0.92)_6%,hsl(var(--scrim)/0.55)_42%,hsl(var(--scrim)/0)_72%)]" />
 
       <div className="mx-auto w-full max-w-[90rem] px-5 pb-6 text-cream-100 lg:px-[4.5vw] lg:pb-0">
         <p className="font-body text-sm font-medium text-gold-light lg:text-lg">Torrefação artesanal desde {STORE.foundedYear}</p>
-        <h1 className="mt-2 max-w-[13ch] font-display text-[clamp(2.75rem,12.6vw,4rem)] leading-[1.02] text-white lg:mt-5 lg:text-[clamp(4rem,6.4vw,7rem)]">
+        <h1 className="mt-2 max-w-[13ch] font-display text-[clamp(2.35rem,12.2vw,4rem)] leading-[1.02] text-white lg:mt-5 lg:text-[clamp(4rem,6.4vw,7rem)]">
           Cada xícara, <em className="block font-medium text-gold-light">uma experiência</em>
         </h1>
         <p className="mt-3 max-w-[34ch] font-body text-[17px] leading-snug text-cream-200 lg:mt-6 lg:text-xl lg:leading-relaxed">
