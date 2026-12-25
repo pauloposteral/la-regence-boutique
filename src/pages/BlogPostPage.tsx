@@ -1,83 +1,51 @@
-import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Calendar } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import AlbumFrame from "@/components/album/AlbumFrame";
+import AlbumPhoto from "@/components/album/AlbumPhoto";
+import ArticleBody from "@/components/ArticleBody";
 import Layout from "@/components/layout/Layout";
+import Notice from "@/components/Notice";
 import SEOHead from "@/components/SEOHead";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import { articlePhoto } from "@/lib/articlePhoto";
-import DOMPurify from "dompurify";
-import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { CLUB_PHOTO } from "@/lib/productPhotos";
+
+async function loadArticle(slug: string) {
+  const { data, error } = await supabase.from("blog_posts").select("titulo, slug, resumo, conteudo, imagem_url").eq("slug", slug).eq("publicado", true).maybeSingle();
+  if (error) throw error;
+  return data;
+}
 
 const BlogPostPage = () => {
-  const { slug } = useParams();
+  const { slug = "" } = useParams();
+  const { data: article, isLoading, isError } = useQuery({ queryKey: ["blog-post", slug], queryFn: () => loadArticle(slug) });
 
-  const { data: post, isLoading } = useQuery({
-    queryKey: ["blog-post", slug],
-    queryFn: async () => {
-      const { data } = await supabase.from("blog_posts").select("*").eq("slug", slug!).eq("publicado", true).maybeSingle();
-      return data;
-    },
-  });
+  if (isLoading) return <Layout><Notice pose="preparo" title="Abrindo o guia…" /></Layout>;
+  if (!article) {
+    return (
+      <Layout>
+        <SEOHead title="Guia não encontrado" noIndex />
+        <Notice pose="atencao" title={isError ? "O guia não carregou" : "Este guia não existe"} actions={<Button asChild size="lg"><Link to="/blog">Ver todos os guias</Link></Button>}>
+          <p>{isError ? "Confira a internet e abra a página de novo." : "O endereço mudou ou foi digitado com algum erro."}</p>
+        </Notice>
+      </Layout>
+    );
+  }
 
-  // Simple markdown-like rendering (bold, italic, headings, lists)
-  const renderContent = (content: string) => {
-    const sanitized = DOMPurify.sanitize(content);
-    return sanitized;
-  };
-
+  const photo = articlePhoto(article);
   return (
-    <Layout>
-      {post && <SEOHead title={post.titulo} description={post.resumo || `${post.titulo}, no blog da La Regence`} image={articlePhoto(post)} type="article" />}
-      <section className="py-12 lg:py-20 bg-background">
-        <div className="container mx-auto px-4 lg:px-8 max-w-3xl">
-          <Breadcrumb className="mb-6">
-            <BreadcrumbList>
-              <BreadcrumbItem><BreadcrumbLink asChild><Link to="/">Início</Link></BreadcrumbLink></BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem><BreadcrumbLink asChild><Link to="/blog">Blog</Link></BreadcrumbLink></BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem><BreadcrumbPage>{post?.titulo || "Artigo"}</BreadcrumbPage></BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-
-          {isLoading ? (
-            <div className="animate-pulse space-y-4">
-              <div className="h-8 bg-muted rounded w-3/4" />
-              <div className="h-4 bg-muted rounded w-1/4" />
-              <div className="h-64 bg-muted rounded" />
-            </div>
-          ) : !post ? (
-            <p className="font-body text-muted-foreground text-center py-20">Artigo não encontrado.</p>
-          ) : (
-            <article>
-              {articlePhoto(post) && (
-                <div className="aspect-video rounded-lg overflow-hidden mb-8">
-                  <img src={articlePhoto(post)} alt={post.titulo} className="w-full h-full object-cover" loading="lazy" />
-                </div>
-              )}
-              <div className="flex items-center gap-2 mb-4">
-                <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                <span className="font-body text-xs text-muted-foreground">
-                  {new Date(post.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
-                </span>
-              </div>
-              {post.tags?.length > 0 && (
-                <div className="flex gap-2 mb-4">
-                  {post.tags.map((tag: string) => (
-                    <span key={tag} className="text-xs font-body bg-gold/10 text-gold-ink px-2.5 py-1 rounded-sm">{tag}</span>
-                  ))}
-                </div>
-              )}
-              <h1 className="font-display text-3xl lg:text-4xl font-semibold mb-6">{post.titulo}</h1>
-              {post.resumo && <p className="font-body text-lg text-muted-foreground mb-8 leading-relaxed">{post.resumo}</p>}
-              <div
-                className="prose prose-sm max-w-none font-body text-foreground leading-relaxed whitespace-pre-wrap"
-                dangerouslySetInnerHTML={{ __html: renderContent(post.conteudo || "") }}
-              />
-            </article>
-          )}
-        </div>
-      </section>
+    <Layout overPhoto>
+      <SEOHead title={article.titulo} description={article.resumo || `${article.titulo}, nos guias da La Regence`} image={photo} type="article" />
+      <AlbumFrame photo={<AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager />}>
+        <article>
+          <Link to="/blog" className="inline-flex min-h-8 items-center font-body text-sm font-semibold text-gold-ink underline-offset-4 hover:underline lg:text-base">Guias de café</Link>
+          <h1 className="mt-1 font-display text-[clamp(2.25rem,10vw,3.5rem)] leading-none text-brown-dark lg:text-[clamp(3rem,4.4vw,4.75rem)]">{article.titulo}</h1>
+          {article.resumo && <p className="mt-3 font-body text-lg leading-snug text-brown lg:mt-5 lg:text-xl">{article.resumo}</p>}
+          <div className="mt-8"><ArticleBody text={article.conteudo ?? ""} /></div>
+        </article>
+        <Button asChild size="lg" className="mt-9"><Link to="/cafes">Ver os cafés</Link></Button>
+      </AlbumFrame>
     </Layout>
   );
 };

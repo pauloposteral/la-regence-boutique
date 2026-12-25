@@ -74,7 +74,7 @@ const ShippingCalculator = ({ produtoId, varianteId, quantidade, precoUnitario }
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-muted-foreground">Grátis acima de {formatBRL(FREE_SHIPPING.saoPaulo)} em SP e de {formatBRL(FREE_SHIPPING.brazil)} no resto do Brasil.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Grátis a partir de {formatBRL(FREE_SHIPPING.saoPaulo)} em SP e de {formatBRL(FREE_SHIPPING.brazil)} no resto do Brasil.</p>
       )}
     </section>
   );

@@ -10,6 +10,7 @@ import { useCart, type CartItem } from "@/contexts/CartContext";
 import { supabase } from "@/integrations/supabase/client";
 import { GRIND_LABELS, grindFromParam, weightLabel } from "@/lib/grind";
 import { cartPixTotal, formatBRL, moneyValue } from "@/lib/money";
+import { thumbnail } from "@/lib/productPhotos";
 import { FREE_SHIPPING } from "@/lib/storeInfo";
 import CrossSellProducts from "./CrossSellProducts";
 
@@ -30,13 +31,13 @@ const CartLine = ({ item, onClose }: { item: CartItem; onClose: () => void }) =>
 
   return (
     <li className="flex gap-4 py-5">
-      <Link to={`/cafe/${item.slug}`} onClick={onClose} className="h-[100px] w-20 shrink-0 overflow-hidden rounded-xl bg-cream-300">
-        {item.imagemUrl && <img src={item.imagemUrl} alt="" width={80} height={100} loading="lazy" className="h-full w-full object-cover" />}
+      <Link to={`/cafe/${item.slug}`} onClick={onClose} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-photo">
+        {item.imagemUrl && <img src={thumbnail(item.imagemUrl)} alt="" width={96} height={96} loading="lazy" className="h-full w-full object-cover object-[50%_80%]" />}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col font-body">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 leading-snug">
-            <Link to={`/cafe/${item.slug}`} onClick={onClose} className="font-display text-lg font-semibold text-brown-dark hover:underline">{item.nome}</Link>
+            <Link to={`/cafe/${item.slug}`} onClick={onClose} className="text-balance font-display text-xl leading-tight text-brown-dark hover:underline">{item.nome}</Link>
             {details && <p className="text-sm text-muted-foreground">{details}</p>}
           </div>
           <button type="button" aria-label={`Remover ${item.nome}`} onClick={() => { removeItem(item.produtoId, item.varianteId); toast.success(`${item.nome} saiu do carrinho`); }} className={`${iconButton} -mr-2 -mt-2 hover:text-destructive`}>
@@ -112,25 +113,25 @@ const CartDrawer = () => {
   return (
     <Sheet open={isOpen} onOpenChange={(open) => { if (!open) closeCart(); }}>
       {isOpen && (
-        <SheetContent aria-describedby={undefined} className="flex w-full max-w-md flex-col gap-0 bg-cream-50 p-0 sm:max-w-md [&>button]:hidden">
-          <div className="flex items-center justify-between border-b border-cream-400 py-3 pl-5 pr-3">
-            <SheetTitle className="font-display text-2xl font-semibold text-brown-dark">Seu carrinho</SheetTitle>
+        <SheetContent aria-describedby={undefined} className="flex w-full max-w-md flex-col gap-0 bg-background p-0 sm:max-w-md [&>button]:hidden">
+          <div className="flex items-center justify-between border-b border-cream-500 py-3 pl-5 pr-3">
+            <SheetTitle className="font-display text-3xl text-brown-dark">Seu carrinho</SheetTitle>
             <button type="button" aria-label="Fechar carrinho" onClick={closeCart} className={iconButton}><X className="h-5 w-5" /></button>
           </div>
 
           {items.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
               <TiaoPose pose="ouvir" size={136} />
-              <p className="mt-4 font-display text-2xl font-semibold text-brown-dark">Ainda não tem café aqui</p>
+              <p className="mt-4 font-display text-3xl text-brown-dark">Ainda não tem café aqui</p>
               <p className="mt-1 font-body text-base text-brown">Escolha um para começar, ou receba todo mês pelo Clube.</p>
               <div className="mt-7 flex w-full flex-col gap-3">
-                <Button asChild onClick={closeCart} className="min-h-[3.25rem] bg-gold text-base font-semibold text-brown-deep hover:bg-gold-light"><Link to="/cafes">Ver os cafés</Link></Button>
-                <Button asChild variant="outline" onClick={closeCart} className="min-h-[3.25rem] text-base"><Link to="/assinatura">Conhecer o Clube</Link></Button>
+                <Button asChild size="lg" onClick={closeCart}><Link to="/cafes">Ver os cafés</Link></Button>
+                <Button asChild variant="outline" size="lg" onClick={closeCart}><Link to="/assinatura">Conhecer o Clube</Link></Button>
               </div>
             </div>
           ) : (
             <>
-              <div className="border-b border-cream-400 bg-cream-200 px-5 py-3 font-body text-[15px] text-brown">
+              <div className="border-b border-cream-500 bg-cream-200 px-5 py-3 font-body text-[15px] text-brown">
                 {freeShipping
                   ? <p className="font-medium text-brown-dark">Seu frete é grátis.</p>
                   : <p>Faltam <strong className="font-semibold text-brown-dark">{formatBRL(missing)}</strong> para o frete grátis{total >= FREE_SHIPPING.saoPaulo ? ". Em SP já é grátis." : `. Em SP, a partir de ${formatBRL(FREE_SHIPPING.saoPaulo)}.`}</p>}
@@ -140,20 +141,20 @@ const CartDrawer = () => {
               </div>
 
               <div className="flex-1 overflow-y-auto overscroll-contain px-5">
-                <ul className="divide-y divide-cream-400">
+                <ul className="divide-y divide-cream-500">
                   {items.map((item) => <CartLine key={`${item.produtoId}-${item.varianteId}`} item={item} onClose={closeCart} />)}
                 </ul>
                 <CrossSellProducts />
               </div>
 
-              <div className="space-y-3 border-t border-cream-400 bg-cream-50 px-5 pb-safe pt-4 shadow-[0_-12px_32px_-20px_rgba(60,40,20,0.35)]">
+              <div className="space-y-3 border-t border-cream-500 bg-background px-5 pb-safe pt-4">
                 <CouponField />
                 <div className="font-body leading-snug text-brown">
                   {desconto > 0 && <p className="flex justify-between text-[15px]"><span>Desconto do cupom</span><span className="tabular-nums">-{formatBRL(desconto)}</span></p>}
-                  <p className="flex items-baseline justify-between text-brown-dark"><span className="text-base">Total dos produtos</span><strong className="text-2xl font-semibold tabular-nums">{formatBRL(total)}</strong></p>
+                  <p className="flex items-baseline justify-between text-brown-dark"><span className="text-base">Total dos produtos</span><strong className="font-display text-3xl font-normal tabular-nums">{formatBRL(total)}</strong></p>
                   <p className="text-right text-[15px] text-gold-ink">{formatBRL(cartPixTotal(subtotal, desconto))} no Pix</p>
                 </div>
-                <Button asChild size="lg" onClick={closeCart} className="mb-4 min-h-[3.5rem] w-full bg-gold text-base font-semibold text-brown-deep hover:bg-gold-light">
+                <Button asChild size="lg" onClick={closeCart} className="mb-3 w-full">
                   <Link to="/checkout">Finalizar compra <ArrowRight /></Link>
                 </Button>
               </div>

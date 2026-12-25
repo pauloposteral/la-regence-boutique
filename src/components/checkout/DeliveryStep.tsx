@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { CEP_MESSAGES, useCepLookup } from "@/hooks/useCepLookup";
 import type { ShippingQuote } from "@/hooks/useShippingQuote";
 import { maskCep } from "@/lib/masks";
+import { choiceRow } from "@/lib/choice";
 import { formatBRL } from "@/lib/money";
-import { cn } from "@/lib/utils";
 import Field from "./Field";
 import { deliveryTime, shippingSelection, type StepProps } from "./types";
 
@@ -13,7 +13,7 @@ const DeliveryStep = ({ form, errors, update, quote }: StepProps & { quote: Ship
 
   return (
     <div className="space-y-5">
-      <h2 className="font-display text-2xl font-semibold text-brown-dark">Para onde vai o café?</h2>
+      <h2 className="font-display text-[1.75rem] leading-tight text-brown-dark lg:text-4xl">Para onde vai o café?</h2>
       <Field id="checkout-cep" label="CEP" inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" wrapperClassName="sm:max-w-xs"
         value={form.cep} error={errors.cep} hint={CEP_MESSAGES[cepStatus]} onChange={(value) => update({ cep: maskCep(value) })} />
       <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
@@ -29,9 +29,9 @@ const DeliveryStep = ({ form, errors, update, quote }: StepProps & { quote: Ship
         <Field id="checkout-estado" label="UF" autoComplete="address-level1" maxLength={2} value={form.estado} error={errors.estado} onChange={(value) => update({ estado: value.toUpperCase() })} />
       </div>
 
-      <fieldset className="border-t border-cream-400 pt-6" aria-busy={quote.loading}>
+      <fieldset className="border-t border-cream-500 pt-6" aria-busy={quote.loading}>
         <legend className="sr-only">Forma de envio</legend>
-        <h3 className="mb-3 font-display text-xl font-semibold text-brown-dark lg:text-xl">Forma de envio</h3>
+        <h3 className="mb-3 font-display text-xl text-brown-dark lg:text-xl">Forma de envio</h3>
         {quote.loading ? (
           <p className="flex items-center gap-3 py-4 font-body text-base text-brown" role="status"><Loader2 className="h-5 w-5 animate-spin text-gold-ink" aria-hidden="true" /> Calculando o frete…</p>
         ) : quote.error ? (
@@ -44,10 +44,10 @@ const DeliveryStep = ({ form, errors, update, quote }: StepProps & { quote: Ship
             {quote.options.map((option) => {
               const selected = form.frete === String(option.id);
               return (
-                <label key={option.id} className={cn("flex min-h-16 cursor-pointer items-center gap-4 rounded-xl border-2 px-4 py-3 font-body transition-colors", selected ? "border-gold bg-gold/10" : "border-cream-400 bg-background hover:border-gold/50")}>
-                  <input type="radio" name="shipping" aria-label={`${option.company} · ${option.name}`} checked={selected} onChange={() => update(shippingSelection(option))} className="h-5 w-5 shrink-0 accent-gold" />
+                <label key={option.id} className={choiceRow(selected, "flex min-h-16 items-center gap-4 px-4 py-3")}>
+                  <input type="radio" name="shipping" aria-label={`${option.company} · ${option.name}`} checked={selected} onChange={() => update(shippingSelection(option))} className="h-5 w-5 shrink-0 accent-[hsl(var(--primary))]" />
                   <span className="flex-1 leading-snug">
-                    <span className="block text-base font-medium text-brown-dark">{option.company} {option.name}</span>
+                    <span className="block text-base font-semibold text-brown-dark">{option.company} {option.name}</span>
                     <span className="text-sm text-muted-foreground">{deliveryTime(option)}</span>
                   </span>
                   <span className="text-base font-semibold tabular-nums text-brown-dark">{option.price === 0 ? "Grátis" : formatBRL(option.price)}</span>
@@ -60,9 +60,9 @@ const DeliveryStep = ({ form, errors, update, quote }: StepProps & { quote: Ship
         )}
       </fieldset>
 
-      <div className="border-t border-cream-400 pt-5">
+      <div className="border-t border-cream-500 pt-5">
         <label className="flex min-h-11 cursor-pointer items-center gap-3 font-body text-base text-brown-dark">
-          <input type="checkbox" checked={form.presente} onChange={(e) => update({ presente: e.target.checked })} className="h-5 w-5 accent-gold" />
+          <input type="checkbox" checked={form.presente} onChange={(e) => update({ presente: e.target.checked })} className="h-5 w-5 accent-[hsl(var(--primary))]" />
           É um presente
         </label>
         {form.presente && (

@@ -2,6 +2,7 @@
 // Não expõe dados sensíveis — só status, datas e código de rastreio.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { adminClient } from "../_shared/notify.ts";
+import { orderIdRange } from "../_shared/orderCode.ts";
 import { checkRateLimit, callerKey } from "../_shared/rateLimit.ts";
 
 const corsHeaders = {
@@ -42,12 +43,15 @@ serve(async (req) => {
         .maybeSingle();
       pedido = data;
     }
-    if (!pedido) {
-      const { data } = await supabase
+    const range = pedido ? null : orderIdRange(pedidoRaw);
+    if (range) {
+      const { data, error } = await supabase
         .from("pedidos")
         .select("id, order_number, status, created_at, updated_at, total, codigo_rastreamento, user_id, email_visitante")
-        .ilike("id", `${pedidoRaw}%`)
+        .gte("id", range.first)
+        .lte("id", range.last)
         .limit(2);
+      if (error) throw error;
       if (data && data.length === 1) pedido = data[0];
     }
 
@@ -82,6 +86,6 @@ serve(async (req) => {
     });
   } catch (e) {
     console.error("order-track error", e);
-    return json({ error: e instanceof Error ? e.message : "Erro" }, 500);
+    return json({ error: "Não deu para consultar agora. Tente de novo em alguns minutos." }, 500);
   }
 });

@@ -79,9 +79,9 @@ const AdminBlog = () => {
   // Simple markdown to HTML for preview
   const markdownPreview = (text: string) => {
     return text
-      .replace(/^### (.*$)/gm, '<h3 class="font-display text-lg font-semibold mt-4 mb-2">$1</h3>')
-      .replace(/^## (.*$)/gm, '<h2 class="font-display text-xl font-semibold mt-6 mb-2">$1</h2>')
-      .replace(/^# (.*$)/gm, '<h1 class="font-display text-2xl font-bold mt-6 mb-3">$1</h1>')
+      .replace(/^### (.*$)/gm, '<h3 class="font-display text-lg mt-4 mb-2">$1</h3>')
+      .replace(/^## (.*$)/gm, '<h2 class="font-display text-xl mt-6 mb-2">$1</h2>')
+      .replace(/^# (.*$)/gm, '<h1 class="font-display text-2xl mt-6 mb-3">$1</h1>')
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
       .replace(/^- (.*$)/gm, '<li class="ml-4">$1</li>')
@@ -93,7 +93,7 @@ const AdminBlog = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Blog</h1>
+        <h1 className="font-display text-2xl">Blog</h1>
         <Button size="sm" className="gap-1.5 font-body text-xs" onClick={openCreate}><Plus className="w-4 h-4" /> Novo Post</Button>
       </div>
 

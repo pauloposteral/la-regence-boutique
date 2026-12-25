@@ -38,7 +38,7 @@ serve(async (req) => {
       if (!inStock) continue;
 
       try {
-        await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-email`, {
+        const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-email`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -50,6 +50,7 @@ serve(async (req) => {
             data: { produtoNome: prod.nome, slug: prod.slug },
           }),
         });
+        if (!res.ok) throw new Error(`send-email ${res.status}`);
         await admin
           .from("notify_restock")
           .update({ notified_at: new Date().toISOString() })

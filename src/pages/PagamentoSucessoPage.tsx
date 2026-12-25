@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CheckCircle, ShoppingBag, Home } from "lucide-react";
-import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Layout from "@/components/layout/Layout";
+import Notice from "@/components/Notice";
+import SEOHead from "@/components/SEOHead";
 import { useCart } from "@/contexts/CartContext";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPurchase } from "@/lib/analytics";
@@ -32,7 +32,7 @@ const PagamentoSucessoPage = () => {
         .eq("id", pedidoId)
         .maybeSingle();
       if (!pedido) return;
-      const items = (pedido.itens_pedido || []).map((it: any) => ({
+      const items = (pedido.itens_pedido || []).map((it) => ({
         id: it.produto_id,
         name: it.produtos?.nome || "Produto",
         price: Number(it.preco_unitario),
@@ -45,37 +45,20 @@ const PagamentoSucessoPage = () => {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-20 max-w-lg text-center">
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", stiffness: 200, damping: 15 }}
-          className="w-20 h-20 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-6"
-        >
-          <CheckCircle className="w-10 h-10 text-gold-ink" />
-        </motion.div>
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <h1 className="font-display text-3xl font-bold mb-3">Pedido recebido</h1>
-          <p className="font-body text-muted-foreground mb-2">
-            Obrigado pela compra. Assim que o pagamento cair, a confirmação chega no seu e-mail, e o código de rastreio vai no dia do envio.
-          </p>
-          {pedidoId && (
-            <p className="font-body text-xs text-muted-foreground mb-8">
-              Código do pedido: <span className="font-mono text-gold-ink">{pedidoId.slice(0, 8)}</span>
-            </p>
-          )}
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button asChild variant="outline" className="font-body rounded-full">
-              <Link to="/"><Home className="w-4 h-4 mr-2" /> Voltar ao Início</Link>
-            </Button>
-            <Button asChild className="font-body bg-gold text-brown-deep hover:bg-gold-light rounded-full uppercase tracking-wider">
-              <Link to="/cafes"><ShoppingBag className="w-4 h-4 mr-2" /> Continuar Comprando</Link>
-            </Button>
-          </div>
-        </motion.div>
-      </div>
+      <SEOHead title="Pedido recebido" noIndex />
+      <Notice
+        pose="festa"
+        title="Pedido recebido"
+        actions={
+          <>
+            <Button asChild size="lg"><Link to={pedidoId ? `/rastreio?pedido=${pedidoId.slice(0, 8).toUpperCase()}` : "/rastreio"}>Acompanhar o pedido</Link></Button>
+            <Button asChild size="lg" variant="outline"><Link to="/assinatura">Receber todo mês</Link></Button>
+          </>
+        }
+      >
+        <p>Obrigado pela compra. Quando o pagamento cair, a confirmação chega no seu e-mail. O código de rastreio vai no dia do envio.</p>
+        {pedidoId && <p className="text-base">Código do pedido: <strong className="font-semibold text-brown-dark">{pedidoId.slice(0, 8).toUpperCase()}</strong></p>}
+      </Notice>
     </Layout>
   );
 };

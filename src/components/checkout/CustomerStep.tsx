@@ -6,9 +6,9 @@ import type { StepProps } from "./types";
 const CustomerStep = ({ form, errors, update, signedIn }: StepProps & { signedIn: boolean }) => (
   <div className="space-y-5">
     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-      <h2 className="font-display text-2xl font-semibold text-brown-dark">Seus dados</h2>
+      <h2 className="font-display text-[1.75rem] leading-tight text-brown-dark lg:text-4xl">Seus dados</h2>
       {!signedIn && (
-        <p className="font-body text-sm text-brown">
+        <p className="font-body text-base text-brown">
           Já tem conta? <Link to="/auth?next=%2Fcheckout" className="font-semibold text-gold-ink underline underline-offset-4">Entrar</Link>
         </p>
       )}

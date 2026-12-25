@@ -1,7 +1,6 @@
-/* Brand fonts served by the store itself: no third-party request before the first text. */
-@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("/fonts/playfair-display-latin-wght-normal.woff2") format("woff2"); }
-@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("/fonts/playfair-display-latin-wght-italic.woff2") format("woff2"); }
-@font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2"); }
+/* Brand fonts, the same two files as the La Regence cakes catalogue inside Caféria. Served here: no third-party request. */
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/fraunces-latin-wght.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap; src: url("/fonts/dm-sans-latin-wght.woff2") format("woff2"); }
 
 @tailwind base;
 @tailwind components;
@@ -9,62 +8,63 @@
 
 @layer base {
   :root {
-    /* La Régence — Warm Gold + Brown palette (refined) */
-    --background: 37 33% 97%;
-    --foreground: 30 28% 15%;
+    /* The album: warm paper, roasted ink, a thin rule and bronze. Gold marks what is chosen, never a button. */
+    --background: 38 73% 96%;
+    --foreground: 18 44% 15%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 30 28% 15%;
+    --card: 40 100% 98%;
+    --card-foreground: 18 44% 15%;
 
-    --popover: 36 30% 99%;
-    --popover-foreground: 30 28% 15%;
+    --popover: 40 100% 98%;
+    --popover-foreground: 18 44% 15%;
 
-    --primary: 38 42% 58%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 19 41% 12%;
+    --primary-foreground: 40 60% 95%;
 
-    --secondary: 37 28% 93%;
-    --secondary-foreground: 32 29% 28%;
+    --secondary: 37 48% 90%;
+    --secondary-foreground: 20 34% 24%;
 
-    --muted: 37 25% 92%;
-    --muted-foreground: 30 16% 46%;
+    --muted: 37 48% 91%;
+    --muted-foreground: 23 28% 35%;
 
-    --accent: 38 42% 58%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 39 58% 59%;
+    --accent-foreground: 18 44% 15%;
 
-    --destructive: 0 62% 50%;
+    --destructive: 6 62% 42%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 36 26% 92%;
-    --input: 36 26% 88%;
-    --ring: 38 42% 58%;
+    --border: 35 38% 84%;
+    --input: 34 28% 70%;
+    --ring: 27 54% 34%;
 
     --radius: 0.5rem;
 
     /* Custom tokens */
-    --bottom-nav: calc(3.5rem + max(env(safe-area-inset-bottom, 0px), 1rem));
-    --gold: 38 42% 58%;
-    --gold-light: 39 50% 65%;
-    --gold-dark: 37 38% 50%;
-    --gold-ink: 34 43% 31%;
-    --focus: 30 32% 20%;
-    --scrim: 30 35% 10%;
-    --cream: 37 33% 97%;
-    --cream-dark: 33 22% 78%;
-    --espresso: 30 35% 10%;
-    --espresso-light: 30 30% 17%;
-    --mocha: 30 24% 38%;
-    --latte: 30 20% 55%;
-    --success: 142 50% 38%;
+    --bottom-nav: calc(3.75rem + max(env(safe-area-inset-bottom, 0px), 0.5rem));
+    --gold: 39 58% 59%;
+    --gold-light: 40 70% 74%;
+    --gold-dark: 36 55% 44%;
+    --gold-ink: 27 54% 32%;
+    --focus: 25 72% 27%;
+    --scrim: 19 41% 9%;
+    --cream: 38 73% 96%;
+    --cream-dark: 35 33% 77%;
+    --photo: 37 51% 83%;
+    --espresso: 19 41% 12%;
+    --espresso-light: 19 34% 19%;
+    --mocha: 22 30% 34%;
+    --latte: 27 24% 50%;
+    --success: 142 50% 30%;
     --success-foreground: 0 0% 100%;
 
-    --sidebar-background: 30 35% 10%;
-    --sidebar-foreground: 37 33% 96%;
-    --sidebar-primary: 38 42% 58%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 30 30% 17%;
-    --sidebar-accent-foreground: 37 33% 96%;
-    --sidebar-border: 30 30% 17%;
-    --sidebar-ring: 38 42% 58%;
+    --sidebar-background: 19 41% 12%;
+    --sidebar-foreground: 40 60% 95%;
+    --sidebar-primary: 39 58% 59%;
+    --sidebar-primary-foreground: 18 44% 15%;
+    --sidebar-accent: 19 34% 19%;
+    --sidebar-accent-foreground: 40 60% 95%;
+    --sidebar-border: 19 34% 19%;
+    --sidebar-ring: 39 58% 59%;
   }
 
 }
@@ -93,18 +93,20 @@
     @apply font-display;
     overflow-wrap: anywhere;
     text-wrap: balance;
-    letter-spacing: 0;
+    font-weight: 480;
+    letter-spacing: -0.035em;
   }
+  :is(h1, h2, h3, h4, h5, h6):is(.font-body, :has(> .font-body)) { letter-spacing: 0; }
   .font-mono { letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
   /* Responsive typography */
-  h1 { font-size: 1.875rem; }
-  h2 { font-size: 1.5rem; }
-  h3 { font-size: 1.125rem; }
+  h1 { font-size: 2.25rem; line-height: 1.02; }
+  h2 { font-size: 1.75rem; line-height: 1.08; }
+  h3 { font-size: 1.25rem; line-height: 1.15; }
   @media (min-width: 1024px) {
-    h1 { font-size: 4rem; }
-    h2 { font-size: 3rem; }
-    h3 { font-size: 1.75rem; }
+    h1 { font-size: 3.5rem; }
+    h2 { font-size: 2.5rem; }
+    h3 { font-size: 1.5rem; }
   }
 
   /* Skip to content */
@@ -232,17 +234,12 @@
 
   /* Safe area for bottom nav on mobile */
   .pb-safe {
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem);
   }
 
-  /* Bottom nav spacer: 3.5rem of icons plus the padding of .pb-safe. */
-  .mb-bottom-nav {
-    margin-bottom: var(--bottom-nav);
-  }
-  @media (min-width: 1024px) {
-    .mb-bottom-nav {
-      margin-bottom: 0;
-    }
+  /* The bar of the page is a little taller than the store menu it replaces. */
+  .with-action-bar {
+    --bottom-nav: calc(4.25rem + max(env(safe-area-inset-bottom, 0px), 0.5rem));
   }
 
   /* Gold glow effect */
@@ -284,6 +281,9 @@
 }
 
 @layer components {
+  /* Fraunces in one voice: the size gives the hierarchy, not the weight. */
+  .font-display { font-weight: 480; letter-spacing: -0.035em; }
+
   /* Loading spinner for buttons */
   .btn-spinner {
     @apply inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin;

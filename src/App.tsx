@@ -54,7 +54,7 @@ const LazyPolitica = lazy(() => import("./pages/InstitucionalPages").then(m => (
 const LazyTermos = lazy(() => import("./pages/InstitucionalPages").then(m => ({ default: m.TermosPage })));
 const LazyFrete = lazy(() => import("./pages/InstitucionalPages").then(m => ({ default: m.FretePage })));
 const LazyTrocas = lazy(() => import("./pages/InstitucionalPages").then(m => ({ default: m.TrocasPage })));
-const LazyContato = lazy(() => import("./pages/InstitucionalPages").then(m => ({ default: m.ContatoPage })));
+const LazyContato = lazy(() => import("./pages/ContatoPage"));
 
 
 const queryClient = new QueryClient({

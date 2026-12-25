@@ -10,7 +10,7 @@
     <title>Café especial em grãos ou moído | La Regence</title>
     <meta name="description" content="Café especial torrado em Andradina, SP. Compre em grãos ou moído para o seu preparo, ou receba todo mês pelo clube de assinatura com frete incluído.">
     <meta name="author" content="La Regence" />
-    <meta name="theme-color" content="#FAF7F2" />
+    <meta name="theme-color" content="#FCF6EC" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
@@ -20,20 +20,20 @@
     <link rel="preconnect" href="https://uuuaylqjllxqjjmvdybm.supabase.co" crossorigin />
 
     <!-- Fonts and first photo come from this domain: no extra connection before the first paint. -->
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-display-latin-wght-normal.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/outfit-latin-wght-normal.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/fraunces-latin-wght.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans-latin-wght.woff2" crossorigin />
 
-    <!-- First photo of the home, only there. Same sets as the <picture> of HeroSection, so it is one download. -->
+    <!-- The photo that opens each page of the album, known from the address. Same set and sizes as AlbumPhoto, so it is one download. -->
     <script>
-      if (location.pathname === "/") {
-        [["(min-width: 1024px)", "desktop", [1280, 1920, 2400]], ["(max-width: 1023.98px)", "mobile", [640, 960, 1290]]].forEach(function (set) {
-          var link = document.createElement("link");
-          link.rel = "preload"; link.as = "image"; link.type = "image/webp"; link.media = set[0]; link.fetchPriority = "high";
-          link.imageSizes = "100vw";
-          link.imageSrcset = set[2].map(function (w) { return "/images/loja/hero-" + set[1] + "-" + w + ".webp " + w + "w"; }).join(", ");
-          document.head.appendChild(link);
-        });
-      }
+      (function () {
+        var photo = { "/": "clube-mesa", "/assinatura": "clube-mesa", "/cafe/lr-mel-500g": "mel-500g-mesa", "/cafe/lr-caramelo-250g": "caramelo-250g-mesa" }[location.pathname.replace(/(.)\/$/, "$1")];
+        if (!photo) return;
+        var link = document.createElement("link");
+        link.rel = "preload"; link.as = "image"; link.type = "image/webp"; link.fetchPriority = "high";
+        link.imageSizes = "(min-width: 1024px) 52vw, 100vw";
+        link.imageSrcset = [240, 480, 800, 1200, 1600].map(function (w) { return "/images/loja/" + photo + "-" + w + ".webp " + w + "w"; }).join(", ");
+        document.head.appendChild(link);
+      })();
     </script>
 
     <!-- Analytics (GA4 + Meta Pixel) initialized at runtime via src/lib/analytics.ts

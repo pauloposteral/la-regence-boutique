@@ -1,67 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
+import RowLink from "@/components/RowLink";
 import { supabase } from "@/integrations/supabase/client";
-import { Link } from "react-router-dom";
 import { isDeadPhoto } from "@/lib/productPhotos";
 
+const MAX_BANNERS = 3;
+
+async function loadBanners() {
+  const { data, error } = await supabase.from("banners").select("id, titulo, subtitulo, link, imagem_url").eq("ativo", true).order("ordem");
+  if (error) throw error;
+  return data.filter((banner) => banner.link && !isDeadPhoto(banner.imagem_url)).slice(0, MAX_BANNERS);
+}
+
+/** What the team highlights in the admin, as lines of the album. */
 const DynamicBanners = () => {
-  const { data: banners = [] } = useQuery({
-    queryKey: ["banners"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("banners")
-        .select("*")
-        .eq("ativo", true)
-        .order("ordem");
-      return (data || []).filter((banner) => !isDeadPhoto(banner.imagem_url));
-    },
-  });
-
+  const { data: banners = [] } = useQuery({ queryKey: ["banners"], queryFn: loadBanners });
   if (banners.length === 0) return null;
-
   return (
-    <section className="py-12 bg-background">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {banners.slice(0, 3).map((banner) => (
-            <div
-              key={banner.id}
-            >
-              {banner.link ? (
-                <Link to={banner.link} className="block group">
-                  <BannerCard banner={banner} />
-                </Link>
-              ) : (
-                <BannerCard banner={banner} />
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+    <section aria-label="Destaques" className="mx-auto max-w-[76rem] divide-y divide-cream-500 border-t border-cream-500 px-5 lg:px-8">
+      {banners.map((banner) => <RowLink key={banner.id} large to={banner.link!} photo={banner.imagem_url ?? undefined} title={banner.titulo} text={banner.subtitulo ?? ""} />)}
     </section>
   );
 };
-
-function BannerCard({ banner }: { banner: any }) {
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-cream-400 bg-card h-48 flex items-end group-hover:border-gold/30 group-hover:scale-[1.01] transition-all duration-500">
-      {banner.imagem_url && (
-        <img
-          src={banner.imagem_url}
-          alt={banner.titulo}
-          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          loading="lazy"
-        />
-      )}
-      {/* Gold hover overlay */}
-      <div className="absolute inset-0 bg-gold/0 group-hover:bg-gold/10 transition-colors duration-300" />
-      <div className="relative z-10 w-full p-5 bg-gradient-to-t from-black/40 to-transparent text-white">
-        <h3 className="font-display text-lg font-semibold">{banner.titulo}</h3>
-        {banner.subtitulo && (
-          <p className="font-body text-xs text-cream-200/80 mt-1">{banner.subtitulo}</p>
-        )}
-      </div>
-    </div>
-  );
-}
 
 export default DynamicBanners;

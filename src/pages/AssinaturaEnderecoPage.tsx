@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import Layout from "@/components/layout/Layout";
+import Notice from "@/components/Notice";
+import PageTitle from "@/components/PageTitle";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { whatsappUrl } from "@/lib/storeInfo";
 import AddressForm, { emptyEndereco, validarEndereco, type EnderecoAssinatura } from "@/components/subscription/AddressForm";
 
 type Screen = "loading" | "form" | "done" | "error";
@@ -24,7 +26,7 @@ const AssinaturaEnderecoPage = () => {
   useEffect(() => {
     if (!token) {
       setScreen("error");
-      setMensagem("Link inválido.");
+      setMensagem("O endereço do link está incompleto. Abra de novo pelo e-mail.");
       return;
     }
     (async () => {
@@ -63,63 +65,29 @@ const AssinaturaEnderecoPage = () => {
 
   return (
     <Layout>
-      <SEOHead title="Endereço de entrega" description="Informe o endereço de entrega da sua assinatura." />
-      <section className="container mx-auto px-4 lg:px-8 py-16 lg:py-24 max-w-2xl">
-        <div className="bg-card border border-cream-500 rounded-xl p-8 lg:p-10">
-          {screen === "loading" && (
-            <div className="text-center py-16">
-              <Loader2 className="w-8 h-8 animate-spin text-gold-ink mx-auto mb-4" />
-              <p className="font-body text-sm text-muted-foreground">Abrindo seu link…</p>
-            </div>
-          )}
-
-          {screen === "error" && (
-            <div className="text-center py-10">
-              <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-5" />
-              <h1 className="font-display text-2xl text-brown-dark mb-3">{mensagem}</h1>
-              <p className="font-body text-sm text-muted-foreground mb-8">
-                Fale com a gente em contato@cafelaregence.com.br que resolvemos em minutos.
-              </p>
-              <Button asChild variant="outline" className="rounded-full font-body text-sm font-semibold">
-                <Link to="/conta">Ir para minha conta</Link>
-              </Button>
-            </div>
-          )}
-
-          {screen === "form" && (
-            <>
-              <span className="font-body text-xs tracking-[0.3em] uppercase text-gold-ink">Clube La Regence</span>
-              <h1 className="font-display text-3xl text-brown-dark mt-2 mb-3">
-                {nome ? `${nome}, falta só o endereço` : "Falta só o endereço"}
-              </h1>
-              <p className="font-body text-sm text-muted-foreground leading-relaxed mb-8">
-                Sua assinatura {plano ? <strong className="text-brown-dark">{plano}</strong> : null} está confirmada.
-                Assim que recebermos o endereço, seu café entra na fila de torra e sai em até 3 dias úteis.
-              </p>
-              <AddressForm value={endereco} onChange={setEndereco} disabled={saving} />
-              <Button
-                className="rounded-full bg-gold text-brown-deep hover:bg-gold-light font-body text-sm font-semibold px-8 mt-8 w-full sm:w-auto"
-                onClick={salvar} disabled={saving}>
-                {saving ? "Salvando…" : "Confirmar endereço"}
-              </Button>
-            </>
-          )}
-
-          {screen === "done" && (
-            <div className="text-center py-10">
-              <CheckCircle2 className="w-12 h-12 text-gold-ink mx-auto mb-5" />
-              <h1 className="font-display text-3xl text-brown-dark mb-3">Endereço recebido</h1>
-              <p className="font-body text-sm text-muted-foreground leading-relaxed mb-8">
-                Seu café já entrou na fila de torra{despacharAte ? <> e sai daqui até <strong className="text-brown-dark">{despacharAte}</strong></> : null},
-                com código de rastreio por e-mail.
-              </p>
-              <Button asChild className="rounded-full bg-gold text-brown-deep hover:bg-gold-light font-body text-sm font-semibold px-8">
-                <Link to="/conta?tab=assinatura">Minha assinatura</Link>
-              </Button>
-            </div>
-          )}
+      <SEOHead title="Endereço de entrega" noIndex />
+      {screen === "loading" && <Notice pose="preparo" title="Abrindo o seu link…" />}
+      {screen === "error" && (
+        <Notice pose="atencao" title="Este link não abriu" actions={<><Button asChild size="lg"><a href={whatsappUrl("Oi! Preciso informar o endereço da minha assinatura.")} target="_blank" rel="noopener noreferrer">Falar com a equipe</a></Button><Button asChild size="lg" variant="outline"><Link to="/conta?tab=assinatura">Ir para a minha conta</Link></Button></>}>
+          <p>{mensagem}</p>
+        </Notice>
+      )}
+      {screen === "form" && (
+        <div className="mx-auto max-w-2xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
+          <PageTitle title={nome ? `${nome}, falta só o endereço` : "Falta só o endereço"}>
+            A sua assinatura {plano ? `${plano} ` : ""}está confirmada. Com o endereço, o café sai em até 3 dias úteis.
+          </PageTitle>
+          <form noValidate onSubmit={(event) => { event.preventDefault(); void salvar(); }} className="mt-7 space-y-6">
+            <AddressForm value={endereco} onChange={setEndereco} disabled={saving} />
+            <Button type="submit" size="lg" disabled={saving} className="w-full sm:w-auto">{saving ? "Salvando…" : "Confirmar endereço"}</Button>
+          </form>
         </div>
-      </section>
+      )}
+      {screen === "done" && (
+        <Notice pose="festa" title="Endereço recebido" actions={<Button asChild size="lg"><Link to="/conta?tab=assinatura">Ver minha assinatura</Link></Button>}>
+          <p>O seu café já entrou na fila{despacharAte ? <> e sai até <strong className="font-semibold text-brown-dark">{despacharAte}</strong></> : null}. O código de rastreio chega no seu e-mail.</p>
+        </Notice>
+      )}
     </Layout>
   );
 };

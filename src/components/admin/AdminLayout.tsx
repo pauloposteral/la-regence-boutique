@@ -44,7 +44,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
 };
 
 const AdminLayout = () => {
-  const { user, signOut } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -81,9 +81,11 @@ const AdminLayout = () => {
   });
 
   useEffect(() => {
-    if (!isLoading && !user) navigate("/auth");
-    if (!isLoading && user && isAdmin === false) navigate("/");
-  }, [isLoading, user, isAdmin, navigate]);
+    // WHY authLoading: on a reload the session takes a moment to come back, and leaving before that sent the team to the sign-in page.
+    if (authLoading || isLoading) return;
+    if (!user) navigate(`/auth?next=${encodeURIComponent(location.pathname)}`);
+    else if (isAdmin === false) navigate("/");
+  }, [authLoading, isLoading, user, isAdmin, navigate, location.pathname]);
 
   // Realtime: refresh pending badge + toast on new order
   useEffect(() => {
@@ -124,10 +126,10 @@ const AdminLayout = () => {
       >
         <div className="h-16 flex items-center gap-2 px-5 border-b border-border shrink-0">
           <div className="w-7 h-7 rounded-full overflow-hidden border border-gold shrink-0">
-            <img src="/favicon.jpeg" alt="La Régence" className="w-full h-full object-cover" />
+            <img src="/favicon.jpeg" alt="La Regence" className="w-full h-full object-cover" />
           </div>
-          <span className="font-display text-lg font-semibold">La Régence</span>
-          <span className="text-[10px] font-body bg-gold/10 text-gold px-1.5 py-0.5 ml-auto tracking-wider uppercase">Admin</span>
+          <span className="font-display text-lg">La Regence</span>
+          <span className="text-[10px] font-body bg-gold/10 text-gold-ink px-1.5 py-0.5 ml-auto tracking-wider uppercase">Admin</span>
           <button className="lg:hidden ml-2" onClick={() => setSidebarOpen(false)}>
             <X className="w-5 h-5" />
           </button>
@@ -145,7 +147,7 @@ const AdminLayout = () => {
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 text-sm font-body transition-colors rounded-lg",
                   active
-                    ? "bg-gold/10 text-gold font-medium"
+                    ? "bg-gold/10 text-gold-ink font-medium"
                     : "text-muted-foreground hover:bg-gold/5 hover:text-foreground"
                 )}
               >

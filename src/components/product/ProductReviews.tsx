@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { Link } from "react-router-dom";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,20 +19,25 @@ const SENSORY_LABELS = [
   { key: "finalizacao", label: "Finalização" },
 ] as const;
 
-const StarRating = ({ value, onChange, size = "w-4 h-4" }: { value: number; onChange?: (v: number) => void; size?: string }) => (
-  <div className="flex gap-0.5">
-    {[1, 2, 3, 4, 5].map((n) => (
-      <button
-        key={n}
-        type="button"
-        onClick={() => onChange?.(n)}
-        disabled={!onChange}
-        className={onChange ? "min-w-[44px] min-h-[44px] flex items-center justify-center" : ""}
-      >
-        <Star className={`${size} transition-colors ${n <= value ? "fill-gold text-gold" : "text-cream-400"} ${onChange ? "hover:text-gold/50 cursor-pointer" : ""}`} />
-      </button>
-    ))}
-  </div>
+const STARS = [1, 2, 3, 4, 5] as const;
+
+const Stars = ({ value, className = "h-4 w-4" }: { value: number; className?: string }) => (
+  <span role="img" aria-label={`${value} de 5`} className="flex gap-0.5">
+    {STARS.map((n) => <Star key={n} aria-hidden="true" className={`${className} ${n <= value ? "fill-gold text-gold-dark" : "text-cream-600"}`} />)}
+  </span>
+);
+
+const StarField = ({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) => (
+  <fieldset className="flex flex-wrap items-center justify-between gap-x-4">
+    <legend className="float-left font-body text-base text-brown-dark">{label}</legend>
+    <span className="-mr-2 flex">
+      {STARS.map((n) => (
+        <button key={n} type="button" aria-label={`${label}: ${n} de 5`} aria-pressed={n === value} onClick={() => onChange(n)} className="flex h-11 w-11 items-center justify-center rounded-full">
+          <Star className={`h-6 w-6 transition-colors ${n <= value ? "fill-gold text-gold-dark" : "text-cream-600"}`} aria-hidden="true" />
+        </button>
+      ))}
+    </span>
+  </fieldset>
 );
 
 const ProductReviews = ({ produtoId }: Props) => {
@@ -99,128 +105,74 @@ const ProductReviews = ({ produtoId }: Props) => {
   };
 
   return (
-    <div className="pt-8 border-t border-cream-400">
-      <div className="flex items-center justify-between mb-6">
+    <div className="border-t border-cream-500 pt-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-xl font-semibold text-brown-dark">Avaliações</h3>
+          <h2 className="font-display text-3xl text-brown-dark lg:text-4xl">Avaliações</h2>
           {reviews.length > 0 && (
-            <div className="flex items-center gap-2 mt-1">
-              <StarRating value={Math.round(avgRating)} />
-              <span className="font-body text-sm text-muted-foreground">
-                {avgRating.toFixed(1)} ({reviews.length} {reviews.length === 1 ? "avaliação" : "avaliações"})
-              </span>
-            </div>
+            <p className="mt-1.5 flex items-center gap-2 font-body text-base text-brown">
+              <Stars value={Math.round(avgRating)} /> {avgRating.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} de 5, {reviews.length} {reviews.length === 1 ? "avaliação" : "avaliações"}
+            </p>
           )}
         </div>
-        {user && !showForm && (
-          <Button variant="outline" size="sm" className="font-body text-xs rounded-full" onClick={() => setShowForm(true)}>
-            Avaliar
-          </Button>
-        )}
+        {user && !showForm && <Button variant="outline" onClick={() => setShowForm(true)}>Avaliar este café</Button>}
       </div>
 
-      {/* Star breakdown */}
       {reviews.length > 0 && (
-        <div className="space-y-1.5 mb-6">
+        <dl className="mt-5 space-y-2">
           {breakdown.map(({ star, count, pct }) => (
-            <div key={star} className="flex items-center gap-2 text-xs font-body">
-              <span className="w-4 text-right text-brown-light">{star}</span>
-              <Star className="w-3 h-3 fill-gold text-gold" />
-              <div className="flex-1 h-2 bg-cream-300 rounded-full overflow-hidden">
-                <div className="h-full bg-gold rounded-full transition-all" style={{ width: `${pct}%` }} />
-              </div>
-              <span className="w-6 text-right text-cream-700">{count}</span>
+            <div key={star} className="grid grid-cols-[5.5rem_1fr_1.5rem] items-center gap-3 font-body text-[15px] text-brown">
+              <dt>{star} {star === 1 ? "estrela" : "estrelas"}</dt>
+              <dd aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-cream-500"><span className="block h-full rounded-full bg-gold-ink" style={{ width: `${pct}%` }} /></dd>
+              <dd className="text-right tabular-nums">{count}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       )}
 
-      {/* Review form */}
       {showForm && (
-        <div className="bg-card border border-cream-400 rounded-2xl p-5 mb-6 space-y-4">
-          <div>
-            <label className="text-xs font-body font-medium text-muted-foreground mb-2 block">Nota geral</label>
-            <StarRating value={nota} onChange={setNota} size="w-6 h-6" />
-          </div>
-
-          {/* Sensory ratings */}
-          <div className="grid grid-cols-3 gap-4">
+        <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="mt-6 space-y-4 rounded-xl border border-cream-500 bg-card p-4 sm:p-6">
+          <div className="divide-y divide-cream-400">
+            <StarField label="Nota geral" value={nota} onChange={setNota} />
             {SENSORY_LABELS.map(({ key, label }) => (
-              <div key={key}>
-                <label className="text-xs font-body font-medium text-muted-foreground mb-1 block">{label}</label>
-                <StarRating
-                  value={key === "aroma" ? aroma : key === "sabor" ? sabor : finalizacao}
-                  onChange={key === "aroma" ? setAroma : key === "sabor" ? setSabor : setFinalizacao}
-                  size="w-4 h-4"
-                />
-              </div>
+              <StarField key={key} label={label} value={key === "aroma" ? aroma : key === "sabor" ? sabor : finalizacao} onChange={key === "aroma" ? setAroma : key === "sabor" ? setSabor : setFinalizacao} />
             ))}
           </div>
-
-          <Input
-            placeholder="Título da avaliação (opcional)"
-            value={titulo}
-            onChange={(e) => setTitulo(e.target.value)}
-            maxLength={100}
-            className="font-body text-sm"
-          />
-          <Textarea
-            placeholder="Conte sua experiência (opcional)"
-            value={comentario}
-            onChange={(e) => setComentario(e.target.value)}
-            className="font-body text-sm"
-            rows={3}
-            maxLength={1000}
-          />
-          <div className="flex gap-2">
-            <Button onClick={submit} disabled={submitting} className="font-body text-xs rounded-full">
-              {submitting ? "Enviando..." : "Enviar avaliação"}
-            </Button>
-            <Button variant="ghost" className="font-body text-xs" onClick={() => setShowForm(false)}>Cancelar</Button>
+          <div>
+            <label htmlFor="avaliacao-titulo" className="mb-1.5 block font-body text-[15px] font-semibold text-brown-dark">Título, se quiser</label>
+            <Input id="avaliacao-titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={100} className="h-12 text-base md:text-base" />
           </div>
-        </div>
+          <div>
+            <label htmlFor="avaliacao-texto" className="mb-1.5 block font-body text-[15px] font-semibold text-brown-dark">Conte como foi, se quiser</label>
+            <Textarea id="avaliacao-texto" value={comentario} onChange={(e) => setComentario(e.target.value)} className="text-base md:text-base" rows={3} maxLength={1000} />
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Button type="submit" disabled={submitting}>{submitting ? "Enviando…" : "Enviar avaliação"}</Button>
+            <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>Cancelar</Button>
+          </div>
+        </form>
       )}
 
-      {/* Reviews list */}
       {reviews.length === 0 && !showForm ? (
-        <p className="font-body text-sm text-muted-foreground">
-          Nenhuma avaliação ainda. {user ? "Seja o primeiro a avaliar!" : "Faça login para avaliar."}
+        <p className="mt-2 font-body text-base text-brown">
+          {user ? "Ninguém avaliou ainda. A sua pode ser a primeira." : <>Ninguém avaliou ainda. Já tomou? <Link to="/auth" className="font-semibold text-gold-ink underline underline-offset-4">Entre para avaliar</Link>.</>}
         </p>
       ) : (
-        <div className="space-y-4">
-          {reviews.map((r: any) => (
-            <div key={r.id} className="bg-card border border-cream-400 rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <StarRating value={r.nota} />
-                {r.compra_verificada && (
-                  <span className="text-xs font-body bg-gold/10 text-gold-ink px-2 py-0.5 rounded-full">Compra verificada</span>
-                )}
-                <span className="text-xs font-body text-muted-foreground ml-auto">
-                  {new Date(r.created_at).toLocaleDateString("pt-BR")}
-                </span>
-              </div>
-              {r.titulo && <p className="font-body text-sm font-semibold text-brown-dark mb-1">{r.titulo}</p>}
-              {r.comentario && <p className="font-body text-sm text-foreground/80 mb-2">{r.comentario}</p>}
-
-              {/* Sensory badges */}
-              {(r.aroma || r.sabor || r.finalizacao) && (
-                <div className="flex gap-3 text-xs font-body text-cream-700">
-                  {r.aroma && <span>Aroma {r.aroma}/5</span>}
-                  {r.sabor && <span>Sabor {r.sabor}/5</span>}
-                  {r.finalizacao && <span>Finalização {r.finalizacao}/5</span>}
-                </div>
+        <ul className="mt-6 divide-y divide-cream-500">
+          {reviews.map((review) => (
+            <li key={review.id} className="py-5 font-body">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                <Stars value={review.nota} /> {new Date(review.created_at).toLocaleDateString("pt-BR")}{review.compra_verificada && <span className="font-semibold text-gold-ink">Compra verificada</span>}
+              </p>
+              {review.titulo && <h3 className="mt-2 font-body text-base font-semibold text-brown-dark lg:text-lg">{review.titulo}</h3>}
+              {review.comentario && <p className="mt-1 text-base leading-relaxed text-brown">{review.comentario}</p>}
+              {(review.aroma || review.sabor || review.finalizacao) && (
+                <p className="mt-2 text-sm text-muted-foreground">{[review.aroma && `Aroma ${review.aroma} de 5`, review.sabor && `sabor ${review.sabor} de 5`, review.finalizacao && `finalização ${review.finalizacao} de 5`].filter(Boolean).join(", ")}</p>
               )}
-
-              {/* Admin response */}
-              {r.resposta_admin && (
-                <div className="mt-3 pl-3 border-l-2 border-gold/40">
-                  <p className="text-xs font-body font-medium text-gold-ink mb-0.5">Resposta La Regence</p>
-                  <p className="font-body text-xs text-foreground/70">{r.resposta_admin}</p>
-                </div>
-              )}
-            </div>
+              {review.resposta_admin && <p className="mt-3 border-l-2 border-gold pl-4 text-base leading-relaxed text-brown"><strong className="block text-sm font-semibold text-gold-ink">Resposta da La Regence</strong>{review.resposta_admin}</p>}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

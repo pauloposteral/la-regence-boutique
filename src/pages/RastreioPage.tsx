@@ -1,50 +1,46 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Package, Search, Truck, CheckCircle2, Clock } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import TrackingCode from "@/components/account/TrackingCode";
+import Field from "@/components/checkout/Field";
 import Layout from "@/components/layout/Layout";
+import PageTitle from "@/components/PageTitle";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { serverReason } from "@/lib/functionError";
 import { STATUS_LABELS, type StatusPedido } from "@/lib/orderStatus";
+import { whatsappUrl } from "@/lib/storeInfo";
 
-interface Resultado {
-  pedido: {
-    numero: string;
-    status: StatusPedido;
-    criadoEm: string;
-    atualizadoEm: string;
-    total: number;
-    codigoRastreamento: string | null;
-  };
+interface Tracking {
+  pedido: { numero: string; status: StatusPedido; criadoEm: string; codigoRastreamento: string | null };
   historico: { status: StatusPedido; em: string }[];
 }
 
-const dataHora = (iso: string) =>
-  new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const linkClass = "font-semibold text-gold-ink underline underline-offset-4";
+const moment = (iso: string) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" });
 
 const RastreioPage = () => {
-  const [pedido, setPedido] = useState("");
+  const [params] = useSearchParams();
+  // The e-mails link here with the code already filled in.
+  const [order, setOrder] = useState(params.get("pedido") ?? "");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [erro, setErro] = useState("");
-  const [resultado, setResultado] = useState<Resultado | null>(null);
+  const [problem, setProblem] = useState("");
+  const [tracking, setTracking] = useState<Tracking | null>(null);
 
-  const buscar = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const search = async (event: FormEvent) => {
+    event.preventDefault();
     setLoading(true);
-    setErro("");
-    setResultado(null);
+    setProblem("");
+    setTracking(null);
     try {
-      const { data, error } = await supabase.functions.invoke("order-track", {
-        body: { pedido: pedido.trim(), email: email.trim() },
-      });
-      if (error) throw new Error("Não encontramos esse pedido. Confira o número e o e-mail.");
-      if (data?.error) throw new Error(data.error);
-      setResultado(data as Resultado);
-    } catch (err: any) {
-      setErro(err.message || "Não foi possível consultar agora.");
+      const { data, error } = await supabase.functions.invoke<Tracking & { error?: string }>("order-track", { body: { pedido: order.trim(), email: email.trim() } });
+      if (error) throw error;
+      if (!data || data.error) throw new Error(data?.error ?? "sem resposta");
+      setTracking(data);
+    } catch (cause: unknown) {
+      console.warn("[rastreio] consulta", cause);
+      setProblem(await serverReason(cause, "Não deu para consultar agora. Tente de novo em alguns minutos."));
     } finally {
       setLoading(false);
     }
@@ -52,128 +48,33 @@ const RastreioPage = () => {
 
   return (
     <Layout>
-      <SEOHead
-        title="Rastrear Pedido"
-        description="Acompanhe o status do seu pedido La Regence com o número do pedido e o e-mail da compra."
-      />
-      <section className="py-12 lg:py-20 bg-background">
-        <div className="container mx-auto px-4 lg:px-8 max-w-2xl">
-          <p className="font-body text-xs tracking-[0.3em] uppercase text-gold-ink mb-3">Acompanhe sua entrega</p>
-          <h1 className="font-display text-3xl lg:text-4xl font-semibold text-foreground mb-3">Rastrear Pedido</h1>
-          <p className="font-body text-sm text-muted-foreground mb-8">
-            Informe o número do pedido e o e-mail usado na compra. Não precisa ter conta.
-          </p>
+      <SEOHead title="Rastrear pedido" description="Acompanhe o seu pedido na La Regence com o código do pedido e o e-mail da compra." />
+      <div className="mx-auto max-w-xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
+        <PageTitle title="Onde está o meu café?">Use o código que chegou no seu e-mail. Não precisa ter conta.</PageTitle>
+        <form onSubmit={(event) => void search(event)} className="mt-6 space-y-5" aria-busy={loading}>
+          <Field id="rastreio-pedido" label="Código do pedido" autoComplete="off" autoCapitalize="characters" placeholder="7B70F02E" required value={order} onChange={setOrder} />
+          <Field id="rastreio-email" label="E-mail da compra" type="email" inputMode="email" autoComplete="email" required value={email} onChange={setEmail} />
+          <Button type="submit" size="lg" disabled={loading} className="w-full">{loading ? "Procurando…" : "Rastrear"}</Button>
+          {problem && <p role="alert" className="font-body text-base text-destructive">{problem}</p>}
+        </form>
 
-          <form onSubmit={buscar} className="bg-card border border-border rounded-xl p-5 lg:p-6 space-y-4">
-            <div className="space-y-1.5">
-              <Label className="font-body text-xs">Número do pedido</Label>
-              <Input
-                value={pedido}
-                onChange={(e) => setPedido(e.target.value)}
-                placeholder="Ex: 1042 ou os 8 primeiros caracteres do código"
-                className="rounded-lg font-body text-sm"
-                required
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="font-body text-xs">E-mail da compra</Label>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="voce@email.com"
-                className="rounded-lg font-body text-sm"
-                required
-              />
-            </div>
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-full bg-gold text-brown-deep hover:bg-gold-light font-body text-sm font-semibold"
-            >
-              <Search className="w-3.5 h-3.5 mr-2" />
-              {loading ? "Procurando…" : "Rastrear"}
-            </Button>
-            {erro && <p className="font-body text-xs text-destructive text-center">{erro}</p>}
-          </form>
+        {tracking && (
+          <section aria-live="polite" className="mt-9 border-t border-cream-500 pt-6">
+            <h2 className="font-display text-[2rem] leading-tight text-brown-dark lg:text-5xl">{STATUS_LABELS[tracking.pedido.status] ?? tracking.pedido.status}</h2>
+            <p className="mt-1 font-body text-base text-muted-foreground">Pedido {tracking.pedido.numero.replace("#", "")}</p>
+            {tracking.pedido.codigoRastreamento && <TrackingCode code={tracking.pedido.codigoRastreamento} />}
+            <ol className="mt-4 divide-y divide-cream-500 border-y border-cream-500">
+              {[{ label: "Pedido recebido", em: tracking.pedido.criadoEm }, ...tracking.historico.map((step) => ({ label: STATUS_LABELS[step.status] ?? step.status, em: step.em }))].map((step, index) => (
+                <li key={index} className="flex justify-between gap-4 py-3 font-body text-base"><span className="text-brown-dark">{step.label}</span><time dateTime={step.em} className="text-right text-muted-foreground">{moment(step.em)}</time></li>
+              ))}
+            </ol>
+          </section>
+        )}
 
-          {resultado && (
-            <div className="mt-8 bg-card border border-border rounded-xl p-5 lg:p-6">
-              <div className="flex items-center justify-between flex-wrap gap-2 mb-5">
-                <div>
-                  <p className="font-body text-sm font-semibold text-muted-foreground">Pedido</p>
-                  <p className="font-mono text-lg text-gold-ink">{resultado.pedido.numero}</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/10 text-gold-ink px-3 py-1 font-body text-xs">
-                  <Truck className="w-3.5 h-3.5" />
-                  {STATUS_LABELS[resultado.pedido.status] || resultado.pedido.status}
-                </span>
-              </div>
-
-              {resultado.pedido.codigoRastreamento && (
-                <div className="rounded-lg bg-muted/50 border border-border p-4 mb-5">
-                  <p className="font-body text-sm font-semibold text-muted-foreground mb-1">
-                    Código de rastreio
-                  </p>
-                  <p className="font-mono text-sm text-foreground">{resultado.pedido.codigoRastreamento}</p>
-                  <a
-                    href={`https://www.linkcorreios.com.br/?id=${encodeURIComponent(resultado.pedido.codigoRastreamento)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-body text-xs text-gold-ink hover:underline mt-2 inline-block"
-                  >
-                    Acompanhar na transportadora
-                  </a>
-                </div>
-              )}
-
-              <p className="font-body text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-1.5">
-                <Clock className="w-3 h-3" /> Histórico
-              </p>
-              <div className="space-y-3 border-l-2 border-gold/20 pl-4 ml-1">
-                <div className="relative">
-                  <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-gold border-2 border-background" />
-                  <p className="font-body text-xs font-medium">Pedido recebido</p>
-                  <p className="font-body text-xs text-muted-foreground">{dataHora(resultado.pedido.criadoEm)}</p>
-                </div>
-                {resultado.historico.map((h, i) => (
-                  <div key={i} className="relative">
-                    <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-gold border-2 border-background" />
-                    <p className="font-body text-xs font-medium">{STATUS_LABELS[h.status] || h.status}</p>
-                    <p className="font-body text-xs text-muted-foreground">{dataHora(h.em)}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6 flex items-center gap-2 font-body text-xs text-muted-foreground">
-                {resultado.pedido.status === "entregue" ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
-                ) : (
-                  <Package className="w-3.5 h-3.5 text-gold-ink" />
-                )}
-                Dúvidas? Fale com a gente pelo{" "}
-                <a
-                  href="https://wa.me/5518996540883"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gold-ink hover:underline"
-                >
-                  WhatsApp
-                </a>
-                .
-              </div>
-            </div>
-          )}
-
-          <p className="font-body text-xs text-muted-foreground mt-6">
-            Tem conta na loja? Todos os seus pedidos estão na{" "}
-            <Link to="/conta" className="text-gold-ink hover:underline">
-              área do cliente
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
+        <p className="mt-7 font-body text-base leading-snug text-brown">
+          Se você tem conta, os pedidos estão em <Link to="/conta" className={linkClass}>Minha conta</Link>. Não achou o código? <a href={whatsappUrl("Oi! Quero saber do meu pedido.")} target="_blank" rel="noopener noreferrer" className={linkClass}>Fale com a gente</a>.
+        </p>
+      </div>
     </Layout>
   );
 };

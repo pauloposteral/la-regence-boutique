@@ -24,28 +24,24 @@ const CookieBanner = () => {
   };
 
   const reject = () => {
-    try { localStorage.setItem(COOKIE_KEY, "rejected"); } catch {}
+    try { localStorage.setItem(COOKIE_KEY, "rejected"); } catch (error: unknown) { console.warn("[cookies] escolha não guardada", error); }
     setVisible(false);
   };
 
   if (!visible) return null;
 
+  // One line, right above the menu: on a phone it may cover the thumbnails, never the main button of the page.
   return (
     <div
       role="region"
       aria-label="Aviso de cookies"
-      className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 fixed inset-x-3 bottom-[calc(var(--bottom-nav)+0.75rem)] z-[45] lg:inset-x-auto lg:bottom-6 lg:left-6 lg:max-w-md"
+      className="fixed inset-x-2 bottom-[calc(var(--bottom-nav)+0.375rem)] z-[45] flex items-center gap-1.5 rounded-2xl border border-cream-600 bg-background py-1.5 pl-3.5 pr-1.5 motion-safe:animate-in motion-safe:fade-in lg:inset-x-auto lg:bottom-6 lg:left-6 lg:gap-3 lg:pl-5"
     >
-      <div className="rounded-2xl border border-cream-400 bg-card p-4 shadow-xl">
-        <p className="font-body text-sm leading-snug text-brown">
-          Usamos cookies para medir visitas e melhorar a loja.{" "}
-          <Link to="/politica-privacidade" className="text-gold-ink underline underline-offset-2">Saiba mais</Link>
-        </p>
-        <div className="mt-3 flex gap-2">
-          <Button variant="outline" size="sm" className="flex-1 font-body" onClick={reject}>Recusar</Button>
-          <Button size="sm" className="flex-1 bg-brown-dark font-body text-cream-100 hover:bg-brown-deep" onClick={accept}>Aceitar</Button>
-        </div>
-      </div>
+      <p className="flex-1 font-body text-sm leading-tight text-brown">
+        Cookies para medir visitas. <Link to="/politica-privacidade" className="whitespace-nowrap text-gold-ink underline underline-offset-2">Saiba mais</Link>
+      </p>
+      <Button variant="ghost" size="sm" className="px-3" onClick={reject}>Recusar</Button>
+      <Button size="sm" className="px-4" onClick={accept}>Aceitar</Button>
     </div>
   );
 };

@@ -79,13 +79,13 @@ const ClubAddressDialog = ({ open, onOpenChange, user, plan, grind, coffeeId }: 
     <Dialog open={open} onOpenChange={(next) => { if (!submitting) onOpenChange(next); }}>
       <DialogContent className="max-h-[92dvh] max-w-2xl overflow-y-auto rounded-2xl p-5 sm:p-8">
         <DialogHeader className="text-left">
-          <DialogTitle className="font-display text-2xl font-semibold text-brown-dark">Para onde vai o seu café?</DialogTitle>
+          <DialogTitle className="font-display text-3xl font-normal leading-tight text-brown-dark">Para onde vai o seu café?</DialogTitle>
           <DialogDescription className="font-body text-base text-brown">Plano {plan.label}, {formatBRL(plan.price)} por mês com frete incluído. O pagamento abre em seguida.</DialogDescription>
         </DialogHeader>
         {ready ? (
           <form noValidate onSubmit={(e) => { e.preventDefault(); void confirm(); }} className="space-y-6">
             <AddressForm value={address} onChange={setAddress} disabled={submitting} askCpf />
-            <Button type="submit" size="lg" disabled={submitting} className="min-h-[3.25rem] w-full bg-gold text-base font-semibold text-brown-deep hover:bg-gold-light">
+            <Button type="submit" size="lg" disabled={submitting} className="w-full">
               {submitting ? <><Loader2 className="animate-spin" /> Abrindo o pagamento…</> : "Ir para o pagamento"}
             </Button>
           </form>

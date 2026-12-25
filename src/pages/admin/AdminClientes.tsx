@@ -96,7 +96,7 @@ const AdminClientes = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h1 className="font-display text-2xl font-semibold">Clientes</h1>
+          <h1 className="font-display text-2xl">Clientes</h1>
           <span className="font-body text-xs text-muted-foreground">({profiles.length})</span>
         </div>
         <Button variant="outline" size="sm" className="gap-1.5 font-body text-xs" onClick={exportCSV}>

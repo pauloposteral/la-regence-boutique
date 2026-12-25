@@ -14,7 +14,7 @@ describe("productPhotos", () => {
   it("keeps photos hosted elsewhere", () => expect(isDeadPhoto(alive)).toBe(false));
 
   it("replaces the dead photos of a coffee on sale by the local ones", () => {
-    expect(mainPhoto("lr-mel-500g", [{ url: dead, alt_text: null, principal: true }])).toBe("/images/loja/mel-500g-estudio-800.webp");
+    expect(mainPhoto("lr-mel-500g", [{ url: dead, alt_text: null, principal: true }])).toBe("/images/loja/mel-500g-mesa-800.webp");
   });
 
   it("prefers a photo uploaded in the admin over the local one", () => {

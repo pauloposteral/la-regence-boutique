@@ -49,13 +49,10 @@ Deno.serve(async (req) => {
       if (!email) continue;
 
       try {
-        await admin.functions.invoke("send-email", {
-          body: {
-            type: "review_request",
-            to: email,
-            data: { orderId: p.id, name },
-          },
+        const { error: emailError } = await admin.functions.invoke("send-email", {
+          body: { type: "review_request", to: email, data: { orderId: p.id, name } },
         });
+        if (emailError) throw emailError;
         await admin
           .from("pedidos")
           .update({ review_email_sent_at: new Date().toISOString() })

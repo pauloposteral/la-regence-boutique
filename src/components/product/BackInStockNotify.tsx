@@ -48,7 +48,7 @@ const BackInStockNotify = ({ produtoId, produtoNome, varianteId }: BackInStockNo
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }} className="flex flex-col gap-2 sm:flex-row">
       <Input type="email" inputMode="email" autoComplete="email" aria-label="Seu e-mail" placeholder="Seu e-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 bg-card font-body text-base md:text-base" />
-      <Button type="submit" disabled={saving} className="h-12 shrink-0 bg-gold px-7 text-base font-semibold text-brown-deep hover:bg-gold-light">{saving ? "Guardando…" : "Me avise"}</Button>
+      <Button type="submit" disabled={saving} className="h-12 shrink-0 px-7">{saving ? "Guardando…" : "Me avise"}</Button>
     </form>
   );
 };

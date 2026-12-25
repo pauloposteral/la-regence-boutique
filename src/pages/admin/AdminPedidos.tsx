@@ -196,7 +196,7 @@ const AdminPedidos = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold flex items-center gap-2">
+        <h1 className="font-display text-2xl flex items-center gap-2">
           Pedidos <Bell className="w-4 h-4 text-gold animate-pulse" />
         </h1>
         <Button variant="outline" size="sm" className="gap-1.5 font-body text-xs" onClick={exportCSV}>
@@ -206,9 +206,9 @@ const AdminPedidos = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Total filtrado</p><p className="font-display text-lg font-bold flex items-center gap-1"><ShoppingCart className="w-3.5 h-3.5 text-accent" /> {filtered.length}</p></CardContent></Card>
-        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Receita filtrada</p><p className="font-display text-lg font-bold flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5 text-green-600" /> {fmt(summaryRevenue)}</p></CardContent></Card>
-        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Ticket médio</p><p className="font-display text-lg font-bold flex items-center gap-1"><Award className="w-3.5 h-3.5 text-blue-600" /> {fmt(summaryTicket)}</p></CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Total filtrado</p><p className="font-display text-lg flex items-center gap-1"><ShoppingCart className="w-3.5 h-3.5 text-accent" /> {filtered.length}</p></CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Receita filtrada</p><p className="font-display text-lg flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5 text-green-600" /> {fmt(summaryRevenue)}</p></CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Ticket médio</p><p className="font-display text-lg flex items-center gap-1"><Award className="w-3.5 h-3.5 text-blue-600" /> {fmt(summaryTicket)}</p></CardContent></Card>
       </div>
 
       <div className="flex flex-wrap gap-3">

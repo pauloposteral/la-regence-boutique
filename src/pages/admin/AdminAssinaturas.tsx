@@ -149,7 +149,7 @@ const AdminAssinaturas = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Assinaturas</h1>
+        <h1 className="font-display text-2xl">Assinaturas</h1>
         <Button variant="outline" size="sm" className="gap-1.5 font-body text-xs" onClick={exportCSV}>
           <Download className="w-3.5 h-3.5" /> Exportar CSV
         </Button>
@@ -157,11 +157,11 @@ const AdminAssinaturas = () => {
 
       {/* Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Ativas</p><p className="font-display text-lg font-bold flex items-center gap-1"><Coffee className="w-3.5 h-3.5 text-green-600" /> {activeSubs.length}</p></CardContent></Card>
-        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Receita mensal</p><p className="font-display text-lg font-bold flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5 text-gold" /> {fmt(monthlyRevenue)}</p></CardContent></Card>
-        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Sem endereço</p><p className="font-display text-lg font-bold flex items-center gap-1"><MapPinOff className="w-3.5 h-3.5 text-destructive" /> {semEndereco}</p></CardContent></Card>
-        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Prazo estourado</p><p className="font-display text-lg font-bold flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5 text-destructive" /> {atrasadas}</p></CardContent></Card>
-        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Total</p><p className="font-display text-lg font-bold">{subs.length}</p></CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Ativas</p><p className="font-display text-lg flex items-center gap-1"><Coffee className="w-3.5 h-3.5 text-green-600" /> {activeSubs.length}</p></CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Receita mensal</p><p className="font-display text-lg flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5 text-gold" /> {fmt(monthlyRevenue)}</p></CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Sem endereço</p><p className="font-display text-lg flex items-center gap-1"><MapPinOff className="w-3.5 h-3.5 text-destructive" /> {semEndereco}</p></CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Prazo estourado</p><p className="font-display text-lg flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5 text-destructive" /> {atrasadas}</p></CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 px-4"><p className="font-body text-[10px] text-muted-foreground">Total</p><p className="font-display text-lg">{subs.length}</p></CardContent></Card>
       </div>
 
       <div className="flex flex-wrap gap-3">
