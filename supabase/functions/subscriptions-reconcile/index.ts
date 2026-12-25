@@ -5,6 +5,7 @@ import Stripe from "https://esm.sh/stripe@18.5.0";
 import { adminClient, notify, notifyAdmins } from "../_shared/notify.ts";
 import { planLabel, brl, createAddressLink, getCustomer, formatEndereco, formatDateBR, MOAGEM_LABELS, ensureCicloAndNotify } from "../_shared/subscriptions.ts";
 import { clubPlanOf } from "../_shared/clubPrices.ts";
+import { unpaidInvoice } from "../_shared/clubBilling.ts";
 import { saoPauloDateString, formatShipBy } from "../_shared/businessDays.ts";
 
 /**
@@ -82,6 +83,35 @@ async function importarOrfaosDoStripe(detalhes: string[]): Promise<number> {
   return importadas;
 }
 
+/**
+ * Mensalidades do Clube que fecharam e ninguém pagou.
+ * WHY: o Stripe mantém a assinatura ativa enquanto tenta de novo, e a loja a mostra como ativa. Sem esta
+ * lista, um mês sem pagamento passa em silêncio. Só lê o Stripe: não cobra nem escreve ao cliente.
+ */
+async function cobrancasEmAberto(assinaturas: any[]): Promise<string[]> {
+  const key = Deno.env.get("STRIPE_SECRET_KEY");
+  if (!key) return [];
+  const stripe = new Stripe(key, { apiVersion: "2025-08-27.basil" });
+  const agora = Math.floor(Date.now() / 1000);
+  const linhas: string[] = [];
+  for (const a of assinaturas.filter((x) => x.stripe_subscription_id)) {
+    try {
+      const { data } = await stripe.invoices.list({ subscription: a.stripe_subscription_id, limit: 6 });
+      const abertas = data.map((invoice: any) => unpaidInvoice(invoice, agora)).filter((x) => x !== null);
+      if (abertas.length === 0) continue;
+      const { email } = await getCustomer(a.user_id);
+      for (const aberta of abertas) {
+        const motivo = aberta.reason === "recusada" ? "o cartão não passou" : "o cartão não chegou a ser cobrado";
+        linhas.push(`${email || "Assinante"}: ${planLabel(a.tipo)}, R$ ${brl(aberta.amount)} de ${formatDateBR(new Date(aberta.since * 1000).toISOString())} sem pagamento (${motivo}).`);
+      }
+    } catch (error) {
+      console.error(`Cobranças da assinatura ${a.id} não conferidas`, error);
+      linhas.push(`Assinatura ${String(a.id).slice(0, 8)}: não consegui conferir as cobranças no Stripe.`);
+    }
+  }
+  return linhas;
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -106,6 +136,9 @@ serve(async (req) => {
 
     const lista = (ativas || []) as any[];
     const semEndereco = lista.filter((a) => !a.endereco_entrega);
+    const emAberto = await cobrancasEmAberto(lista);
+    // No topo do resumo, que corta depois de 20 linhas.
+    detalhes.unshift(...emAberto);
 
     for (const a of semEndereco) {
       const customer = await getCustomer(a.user_id);
@@ -243,12 +276,13 @@ serve(async (req) => {
       semEndereco: semEndereco.length,
       aDespachar: aDespachar || 0,
       vencidas: vencidas || 0,
+      emAberto: emAberto.length,
       acoes,
       detalhes: detalhes.slice(0, 20).join("<br>"),
     });
 
     return new Response(
-      JSON.stringify({ ok: true, ativas: lista.length, semEndereco: semEndereco.length, acoes }),
+      JSON.stringify({ ok: true, ativas: lista.length, semEndereco: semEndereco.length, emAberto: emAberto.length, acoes }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {

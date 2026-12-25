@@ -146,7 +146,7 @@ const TEMPLATES = {
 
   admin_reconciliation: (d: EmailData) =>
     email(`Assinaturas, resumo de ${plain(d.data)}`, `${text(d.vencidas ?? 0)} com prazo vencido.`,
-      h1("As assinaturas hoje") + facts([["Ativas", text(d.ativas ?? 0)], ["Sem endereço", text(d.semEndereco ?? 0)], ["Para despachar", text(d.aDespachar ?? 0)], ["Prazo vencido", text(d.vencidas ?? 0)], ["E-mails reenviados", text(d.acoes ?? 0)]])
+      h1("As assinaturas hoje") + facts([["Ativas", text(d.ativas ?? 0)], ["Sem endereço", text(d.semEndereco ?? 0)], ["Para despachar", text(d.aDespachar ?? 0)], ["Prazo vencido", text(d.vencidas ?? 0)], ["Mensalidades sem pagamento", text(d.emAberto ?? 0)], ["E-mails reenviados", text(d.acoes ?? 0)]])
       + (d.detalhes ? p(lines(d.detalhes)) : "") + button(`${SITE}/admin/assinaturas`, "Abrir no painel")),
 
   admin_ship_reminder: (d: EmailData) =>

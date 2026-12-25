@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { clubPlanOf } from "../_shared/clubPrices.ts";
+import { invoiceSubscriptionId, periodEndOf } from "../_shared/clubBilling.ts";
 import { ensureCicloAndNotify } from "../_shared/subscriptions.ts";
 
 const corsHeaders = {
@@ -46,7 +47,7 @@ serve(async (req) => {
       canceled: "cancelada", incomplete_expired: "cancelada", unpaid: "cancelada",
     };
     const localStatus = statusMap[sub.status] || "cancelada";
-    const periodEndUnix = (sub as any).current_period_end as number | undefined;
+    const periodEndUnix = periodEndOf(sub as any);
     const proxima = periodEndUnix ? new Date(periodEndUnix * 1000).toISOString() : null;
     const cancelaEm = sub.cancel_at ? new Date(sub.cancel_at * 1000).toISOString() : null;
 
@@ -351,7 +352,7 @@ serve(async (req) => {
 
       case "invoice.paid": {
         const inv = event.data.object as Stripe.Invoice;
-        const subId = (inv as any).subscription as string | undefined;
+        const subId = invoiceSubscriptionId(inv as any);
         if (!subId) break;
 
         // Pagamento confirmado é o ÚNICO gatilho de ativação/criação de ciclo (RN-001).
