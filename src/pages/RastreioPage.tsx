@@ -2,15 +2,12 @@ import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import TrackingCode from "@/components/account/TrackingCode";
 import Field from "@/components/checkout/Field";
-import Layout from "@/components/layout/Layout";
-import PageTitle from "@/components/PageTitle";
-import SEOHead from "@/components/SEOHead";
+import HelpPage from "@/components/HelpPage";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { serverReason } from "@/lib/functionError";
 import { STATUS_LABELS, type StatusPedido } from "@/lib/orderStatus";
-import { seoFor } from "@/lib/seoPages";
-import { absoluteUrl, whatsappUrl } from "@/lib/storeInfo";
+import { whatsappUrl } from "@/lib/storeInfo";
 
 interface Tracking {
   pedido: { numero: string; status: StatusPedido; criadoEm: string; codigoRastreamento: string | null };
@@ -48,11 +45,9 @@ const RastreioPage = () => {
   };
 
   return (
-    <Layout>
-      <SEOHead {...seoFor("/rastreio")} url={absoluteUrl("/rastreio")} />
-      <div className="mx-auto max-w-xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
-        <PageTitle title="Onde está o meu café?">Use o código que chegou no seu e-mail. Não precisa ter conta.</PageTitle>
-        <form onSubmit={(event) => void search(event)} className="mt-6 space-y-5" aria-busy={loading}>
+    <HelpPage path="/rastreio" tone="plum" title="Onde está o meu café?" intro={<p>Use o código que chegou no seu e-mail. Não precisa ter conta.</p>} message="Oi! Quero saber do meu pedido.">
+      <div className="max-w-xl">
+        <form onSubmit={(event) => void search(event)} className="space-y-5" aria-busy={loading}>
           <Field id="rastreio-pedido" label="Código do pedido" autoComplete="off" autoCapitalize="characters" placeholder="7B70F02E" required value={order} onChange={setOrder} />
           <Field id="rastreio-email" label="E-mail da compra" type="email" inputMode="email" autoComplete="email" required value={email} onChange={setEmail} />
           <Button type="submit" size="lg" disabled={loading} className="w-full">{loading ? "Procurando…" : "Rastrear"}</Button>
@@ -76,7 +71,7 @@ const RastreioPage = () => {
           Se você tem conta, os pedidos estão em <Link to="/conta" className={linkClass}>Minha conta</Link>. Não achou o código? <a href={whatsappUrl("Oi! Quero saber do meu pedido.")} target="_blank" rel="noopener noreferrer" className={linkClass}>Fale com a gente</a>.
         </p>
       </div>
-    </Layout>
+    </HelpPage>
   );
 };
 

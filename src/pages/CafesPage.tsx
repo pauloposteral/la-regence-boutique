@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
+import ColorBand from "@/components/ColorBand";
 import BrewMethods from "@/components/home/BrewMethods";
 import CoffeeCard from "@/components/product/CoffeeCard";
+import LabelTable from "@/components/LabelTable";
 import Layout from "@/components/layout/Layout";
 import RowLink from "@/components/RowLink";
 import SEOBreadcrumb from "@/components/SEOBreadcrumb";
@@ -17,6 +19,7 @@ import { formatBRL } from "@/lib/money";
 import { CLUB_PHOTO } from "@/lib/productPhotos";
 import { seoFor } from "@/lib/seoPages";
 import { absoluteUrl } from "@/lib/storeInfo";
+import { coffeesTable } from "@/lib/storeTables";
 
 const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
@@ -52,25 +55,22 @@ const CafesPage = () => {
     return { coffees: found.filter(isCoffee), others: found.filter((product) => !isCoffee(product)) };
   }, [products, term]);
   const empty = coffees.length + others.length === 0;
+  // WHY two at most: a third column does not fit a phone. The rest of the coffees are compared on their own pages.
+  const comparison = term ? null : coffeesTable(coffees.slice(0, 2));
 
   return (
     <Layout>
       <SEOHead {...seoFor("/cafes")} />
       <SEOBreadcrumb items={[{ name: "Início", url: absoluteUrl("/") }, { name: "Cafés", url: absoluteUrl("/cafes") }]} />
 
-      <div className="px-5 pb-12 pt-6 lg:px-[4.5vw] lg:pb-20 lg:pt-14">
-        <header className="mb-6 flex flex-wrap items-end justify-between gap-6 lg:mb-12">
-          <div>
-            <h1 className="font-display text-5xl leading-none text-brown-dark lg:text-8xl">Nossos cafés</h1>
-            <p className="mt-3 max-w-lg font-body text-lg leading-snug text-brown lg:mt-5 lg:text-xl">Torrados na La Regence. Diga como você prepara e a gente mói certo.</p>
-          </div>
+      <ColorBand tone="marigold" title="Nossos cafés" photo="/images/loja/ramo-de-cafe-800.webp" photoClass="object-[50%_28%]"><p>Diga como você prepara e a gente mói certo.</p></ColorBand>
+      <div className="mx-auto max-w-[90rem] px-5 pb-12 pt-6 lg:px-[4.5vw] lg:pb-20 lg:pt-14">
           {(products.length > SEARCH_FROM || term) && (
-            <div className="relative w-full sm:w-80" id="buscar">
+            <div className="relative mb-6 w-full sm:w-80 lg:mb-10" id="buscar">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <Input type="search" aria-label="Buscar na loja" placeholder="Buscar na loja" value={term} onChange={(e) => search(e.target.value)} className="h-12 rounded-full bg-card pl-12 text-base md:text-base" />
             </div>
           )}
-        </header>
 
         {isLoading ? (
           <div className="grid grid-cols-2 gap-4 lg:gap-10" aria-busy="true" aria-label="Carregando os cafés">
@@ -90,9 +90,8 @@ const CafesPage = () => {
         ) : (
           <div className="space-y-10 lg:space-y-16">
             {coffees.length > 0 && <Shelf title="Cafés" products={coffees} eager />}
-            <div className="border-y border-cream-500">
-              <RowLink large to="/assinatura" photo={CLUB_PHOTO.url} title="Receba todo mês" text={`Clube a partir de ${formatBRL(CLUB_FROM_PRICE)}, com frete incluído`} />
-            </div>
+            {comparison && <LabelTable {...comparison} />}
+            <RowLink large tone="cherry" to="/assinatura" photo={CLUB_PHOTO.url} title="Receba todo mês" text={`Clube a partir de ${formatBRL(CLUB_FROM_PRICE)}, com frete incluído`} />
             {others.length > 0 && (
               <div>
                 <h2 className="mb-6 font-display text-3xl text-brown-dark lg:text-5xl">Para acompanhar o café</h2>

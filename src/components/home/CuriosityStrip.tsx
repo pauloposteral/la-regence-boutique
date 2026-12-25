@@ -6,16 +6,18 @@ const FACTS = [
   "Torra clara mostra mais a origem do grão",
   "Café especial começa em 80 pontos",
   "10 g de café para cada 100 ml de água",
+  "O café chegou ao Brasil pelo Pará, em 1727",
+  "O grão perde cerca de 15% do peso na torra",
 ];
 
 const CuriosityStrip = () => (
-  <section aria-label="Curiosidades sobre café" className="overflow-hidden bg-brown-deep text-cream-200">
+  <section aria-label="Curiosidades sobre café" className="stamp-foot overflow-hidden bg-marigold text-plum">
     <div className="flex h-[3.25rem] w-max animate-marquee items-center hover:[animation-play-state:paused] lg:h-16">
       {[false, true].map((copy) => (
         <ul key={String(copy)} aria-hidden={copy} className="flex shrink-0 items-center">
           {FACTS.map((fact) => (
-            <li key={fact} className="flex shrink-0 items-center gap-6 pr-6 font-body text-[15px] lg:gap-10 lg:pr-10 lg:text-lg">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" /> {fact}
+            <li key={fact} className="flex shrink-0 items-center gap-6 pr-6 pb-1 font-body text-[15px] font-medium lg:gap-10 lg:pr-10 lg:text-lg">
+              <span className="h-2 w-2 rounded-full bg-cherry" aria-hidden="true" /> {fact}
             </li>
           ))}
         </ul>

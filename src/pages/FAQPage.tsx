@@ -1,37 +1,27 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import HelpTiles from "@/components/HelpTiles";
-import Layout from "@/components/layout/Layout";
-import PageTitle from "@/components/PageTitle";
+import HelpPage from "@/components/HelpPage";
 import QuestionList from "@/components/QuestionList";
-import SEOHead from "@/components/SEOHead";
 import StoreIcon, { type StoreIconName } from "@/components/StoreIcon";
 import { FAQ_SECTIONS } from "@/lib/faq";
-import { seoFor } from "@/lib/seoPages";
 import { cn } from "@/lib/utils";
 
-const linkClass = "font-semibold text-gold-ink underline underline-offset-4";
-
-/** Same order as `FAQ_SECTIONS`. */
-const SUBJECTS: { icon: StoreIconName; label: string }[] = [
-  { icon: "cartao", label: "Compra" },
-  { icon: "entrega", label: "Entrega" },
-  { icon: "xicara", label: "Café" },
-  { icon: "todo-mes", label: "Clube" },
-  { icon: "caixa", label: "Trocas" },
+/** Same order as `FAQ_SECTIONS`, each subject on its own color. */
+const SUBJECTS: { icon: StoreIconName; label: string; chosen: string }[] = [
+  { icon: "cartao", label: "Compra", chosen: "bg-marigold-soft border-marigold" },
+  { icon: "entrega", label: "Entrega", chosen: "bg-plum-soft border-plum" },
+  { icon: "xicara", label: "Café", chosen: "bg-leaf-soft border-leaf" },
+  { icon: "todo-mes", label: "Clube", chosen: "bg-cherry-soft border-cherry" },
+  { icon: "caixa", label: "Trocas", chosen: "bg-marigold-soft border-marigold" },
 ];
 
 const FAQPage = () => {
   const [current, setCurrent] = useState(0);
   return (
-    <Layout>
-      <SEOHead {...seoFor("/faq")} />
-      <div className="mx-auto max-w-4xl px-5 pb-10 pt-6 lg:pb-20 lg:pt-14">
-        <PageTitle title="Dúvidas" />
-        <div role="group" aria-label="Escolha o assunto" className="mt-4 grid grid-cols-5 lg:mt-8 lg:gap-3">
+    <HelpPage path="/faq" tone="marigold" title="Dúvidas" intro={<p>A resposta curta, por assunto.</p>} photo="/images/loja/xicara-800.webp" photoClass="object-[50%_52%]" message="Olá! Tenho uma dúvida sobre a loja.">
+        <div role="group" aria-label="Escolha o assunto" className="grid grid-cols-5 gap-1 lg:gap-3">
           {FAQ_SECTIONS.map((section, index) => (
             <button key={section.title} type="button" aria-pressed={index === current} onClick={() => setCurrent(index)}
-              className={cn("flex min-w-0 flex-col items-center gap-1 rounded-xl border-b-2 py-2 font-body text-[0.875rem] leading-tight transition-colors lg:text-lg", index === current ? "border-gold-ink bg-cream-300 font-semibold text-brown-dark" : "border-transparent text-brown hover:bg-cream-200")}>
+              className={cn("flex min-w-0 flex-col items-center gap-1 rounded-xl border-b-2 py-2 font-body text-[0.875rem] leading-tight transition-colors lg:text-lg", index === current ? cn("font-semibold text-brown-dark", SUBJECTS[index]?.chosen) : "border-transparent text-brown hover:bg-cream-200")}>
               <StoreIcon name={SUBJECTS[index]?.icon ?? "guia"} className="h-12 w-12 lg:h-20 lg:w-20" /> {SUBJECTS[index]?.label ?? section.title}
             </button>
           ))}
@@ -43,12 +33,7 @@ const FAQPage = () => {
             <QuestionList questions={section.items} />
           </section>
         ))}
-        <HelpTiles message="Olá! Tenho uma dúvida sobre a loja." className="mt-6 lg:mt-10" />
-        <p className="mt-6 font-body text-base leading-snug text-brown">
-          Veja também <Link to="/frete" className={linkClass}>frete e entrega</Link>, <Link to="/trocas" className={linkClass}>trocas e devoluções</Link> e <Link to="/rastreio" className={linkClass}>rastrear pedido</Link>.
-        </p>
-      </div>
-    </Layout>
+    </HelpPage>
   );
 };
 

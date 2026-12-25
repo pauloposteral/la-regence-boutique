@@ -28,7 +28,7 @@ const ChooseStep = ({ choice, slug, onNext, onAddToCart }: ChooseStepProps) => {
         </div>
       }
     >
-      {grind && <GrindPicker grinds={grinds} grind={grind} onChange={setGrind} row className="" />}
+      {grind && <GrindPicker grinds={grinds} grind={grind} onChange={setGrind} className="" />}
       {offers.length > 1 && <PackPicker offers={offers} quantity={quantity} onChange={setQuantity} className="mt-5" />}
       <p className="mt-3 flex flex-wrap gap-x-6 font-body text-[15px] font-semibold text-gold-ink">
         <button type="button" onClick={onAddToCart} className="min-h-11 underline underline-offset-4">Pôr no carrinho</button>

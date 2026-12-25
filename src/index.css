@@ -56,6 +56,18 @@
     --espresso-light: 30 28% 15%;
     --mocha: 30 24% 38%;
     --latte: 30 20% 55%;
+    /* The colors printed on the LR Caramelo pack: the aubergine bag, the marigold base, the cherries, the leaves and the paper label.
+       WHY decimals: they are exactly the ground of the color photos, so a photo melts into the band behind it. */
+    --plum: 282.5 27.3% 17.3%;
+    --plum-soft: 268 26% 93%;
+    --marigold: 37.7 87.3% 50.4%;
+    --marigold-soft: 41 88% 88%;
+    --cherry: 0.4 73.2% 38%;
+    --cherry-soft: 10 62% 93%;
+    --leaf: 163.6 44.9% 19.2%;
+    --leaf-soft: 138 24% 88%;
+    --leaf-light: 152 27% 38%;
+    --label: 42 66% 76%;
     --success: 142 50% 30%;
     --success-foreground: 0 0% 100%;
 
@@ -122,6 +134,7 @@
   }
 
   /* Focus rings — gold accent */
+  .on-dark { --focus: 42 66% 76%; }
   :focus-visible {
     outline: 2px solid hsl(var(--focus));
     outline-offset: 3px;
@@ -196,7 +209,7 @@
   }
 
   .animate-marquee {
-    animation: marquee 42s linear infinite;
+    animation: marquee 54s linear infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -292,6 +305,15 @@
   .font-display { font-weight: 700; letter-spacing: -0.005em; font-feature-settings: "lnum" 1; font-synthesis: none; }
   /* The "o" as a whole bean. WHY only in large titles: small, the crease closes and the word is harder to read. */
   .beans { font-feature-settings: "lnum" 1, "ss01" 1; }
+
+  /* The edge of the label on the pack, bitten like a stamp. It divides colors: at the foot of an opening and around a table. */
+  .stamp-foot { --bite: 6px; -webkit-mask: radial-gradient(circle var(--bite) at 50% 100%, #0000 97%, #000) 50% 100% / 20px 100% repeat-x; mask: radial-gradient(circle var(--bite) at 50% 100%, #0000 97%, #000) 50% 100% / 20px 100% repeat-x; }
+  .stamp-head { --bite: 6px; -webkit-mask: radial-gradient(circle var(--bite) at 50% 0, #0000 97%, #000) 50% 0 / 20px 100% repeat-x; mask: radial-gradient(circle var(--bite) at 50% 0, #0000 97%, #000) 50% 0 / 20px 100% repeat-x; }
+  .stamp-paper {
+    --bite: 5px;
+    -webkit-mask: radial-gradient(circle var(--bite) at 50% 0, #0000 97%, #000) 50% 0 / 17px 51% repeat-x, radial-gradient(circle var(--bite) at 50% 100%, #0000 97%, #000) 50% 100% / 17px 51% repeat-x;
+    mask: radial-gradient(circle var(--bite) at 50% 0, #0000 97%, #000) 50% 0 / 17px 51% repeat-x, radial-gradient(circle var(--bite) at 50% 100%, #0000 97%, #000) 50% 100% / 17px 51% repeat-x;
+  }
 
   /* Loading spinner for buttons */
   .btn-spinner {

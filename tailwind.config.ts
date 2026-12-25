@@ -61,6 +61,11 @@ export default {
           light: "hsl(var(--gold-light))",
           dark: "hsl(var(--gold-dark))",
         },
+        plum: { DEFAULT: "hsl(var(--plum) / <alpha-value>)", soft: "hsl(var(--plum-soft) / <alpha-value>)" },
+        marigold: { DEFAULT: "hsl(var(--marigold) / <alpha-value>)", soft: "hsl(var(--marigold-soft) / <alpha-value>)" },
+        cherry: { DEFAULT: "hsl(var(--cherry) / <alpha-value>)", soft: "hsl(var(--cherry-soft) / <alpha-value>)" },
+        leaf: { DEFAULT: "hsl(var(--leaf) / <alpha-value>)", soft: "hsl(var(--leaf-soft) / <alpha-value>)" },
+        label: "hsl(var(--label) / <alpha-value>)",
         photo: "hsl(var(--photo))",
         scrim: "hsl(var(--scrim))",
         cream: {

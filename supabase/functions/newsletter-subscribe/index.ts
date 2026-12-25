@@ -1,5 +1,6 @@
 // Newsletter subscribe with double opt-in
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { isActive } from "../_shared/newsletter.ts";
 import { checkRateLimit, callerKey } from "../_shared/rateLimit.ts";
 
 const corsHeaders = {
@@ -40,7 +41,7 @@ Deno.serve(async (req) => {
     // Upsert by lowered email
     const { data: existing } = await admin
       .from("newsletter_subscribers")
-      .select("id, confirmed, confirmation_token")
+      .select("id, confirmed, unsubscribed_at, confirmation_token")
       .ilike("email", cleaned)
       .maybeSingle();
 
@@ -48,7 +49,8 @@ Deno.serve(async (req) => {
     let alreadyConfirmed = false;
 
     if (existing) {
-      if (existing.confirmed) {
+      // Who left and comes back confirms again.
+      if (isActive(existing)) {
         alreadyConfirmed = true;
         token = existing.confirmation_token;
       } else {

@@ -6,19 +6,19 @@ import { STORE, whatsappUrl } from "@/lib/storeInfo";
 import NewsletterFooter from "./NewsletterFooter";
 import { HELP_LINKS, MAIN_LINKS, type StoreLink } from "./storeLinks";
 
-const linkClass = "flex min-h-11 items-center font-body text-base text-brown underline-offset-4 hover:underline lg:min-h-9";
+const linkClass = "flex min-h-11 items-center font-body text-base text-cream-200 underline-offset-4 hover:text-label hover:underline lg:min-h-9";
 
 /** Closed on the phone, where the menu already leads everywhere; open on the computer. */
 const Group = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="border-b border-cream-500 lg:border-0">
+  <section className="border-b border-white/15 lg:border-0">
     <details className="group lg:hidden">
-      <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between font-body text-base font-semibold text-brown-dark [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between font-body text-base font-semibold text-label [&::-webkit-details-marker]:hidden">
         {title} <ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
       <ul className="pb-3">{children}</ul>
     </details>
     <div className="hidden lg:block">
-      <h2 className="mb-1 font-body text-base font-semibold text-brown-dark lg:text-base">{title}</h2>
+      <h2 className="mb-1 font-body text-base font-semibold text-label lg:text-base">{title}</h2>
       <ul>{children}</ul>
     </div>
   </section>
@@ -29,11 +29,11 @@ const Links = ({ links }: { links: readonly StoreLink[] }) => (
 );
 
 const Footer = () => (
-  <footer className="border-t border-cream-500 bg-cream-200">
-    <div className="mx-auto max-w-[90rem] px-5 pb-5 pt-6 lg:px-[4.5vw] lg:pb-10 lg:pt-14">
+  <footer className="stamp-head on-dark bg-plum text-cream-200">
+    <div className="mx-auto max-w-[90rem] px-5 pb-5 pt-9 lg:px-[4.5vw] lg:pb-10 lg:pt-16">
       <div className="lg:grid lg:grid-cols-[1.6fr_1fr_1fr_1.3fr] lg:gap-12">
         <NewsletterFooter />
-        <div className="mt-4 border-t border-cream-500 lg:contents">
+        <div className="mt-5 border-t border-white/15 lg:contents">
           <Group title="Loja"><Links links={MAIN_LINKS} /></Group>
           <Group title="Ajuda"><Links links={HELP_LINKS} /></Group>
           <Group title="Contato">
@@ -44,7 +44,7 @@ const Footer = () => (
           </Group>
         </div>
       </div>
-      <div className="mt-3 font-body text-sm leading-relaxed text-muted-foreground lg:mt-12 lg:flex lg:flex-wrap lg:gap-x-8 lg:border-t lg:border-cream-500 lg:pr-24 lg:pt-5">
+      <div className="mt-3 font-body text-sm leading-relaxed text-cream-500 lg:mt-12 lg:flex lg:flex-wrap lg:gap-x-8 lg:border-t lg:border-white/15 lg:pr-24 lg:pt-5">
         <p>{STORE.legalName}, CNPJ {STORE.cnpj}</p>
         <p>{STORE.addressLine}, {STORE.city}, {STORE.state}</p>
         <p>Cartão e Pix, pagamento processado pela Stripe</p>

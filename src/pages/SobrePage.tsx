@@ -36,13 +36,14 @@ const SobrePage = () => (
       <ol className="mt-7 divide-y divide-cream-500 border-y border-cream-500 lg:mt-10">
         {MILESTONES.map((item) => (
           <li key={item.year} className="grid grid-cols-[4.75rem_1fr] items-baseline gap-3 py-4 lg:grid-cols-[7rem_1fr]">
-            <span className="font-display text-3xl tabular-nums text-gold-ink lg:text-4xl">{item.year}</span>
+            <span className="font-display text-3xl tabular-nums text-cherry lg:text-4xl">{item.year}</span>
             <span className="font-body text-base leading-snug text-brown lg:text-lg">{item.text}</span>
           </li>
         ))}
       </ol>
 
-      <h2 className={headingClass}>Do lote ao seu pacote</h2>
+      <section className="mt-9 rounded-3xl bg-leaf-soft px-4 pb-6 pt-6 lg:mt-14 lg:px-8 lg:pb-9 lg:pt-8">
+      <h2 className="font-display text-[2rem] leading-tight text-leaf lg:text-5xl">Do lote ao seu pacote</h2>
       <ol className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 lg:mt-6 lg:gap-8">
         {STEPS.map((step) => (
           <li key={step.title} className="font-body text-[0.9375rem] leading-snug text-brown lg:text-lg">
@@ -51,6 +52,7 @@ const SobrePage = () => (
           </li>
         ))}
       </ol>
+      </section>
 
       <h2 className={headingClass}>De quem vive de café</h2>
       <div className="mt-3 divide-y divide-cream-500 lg:mt-5">
@@ -62,7 +64,7 @@ const SobrePage = () => (
         ))}
       </div>
 
-      <OfferTiles className="mt-8 h-[11.25rem] lg:mt-12 lg:h-[17rem]" />
+      <OfferTiles className="mt-8 h-[11.25rem] lg:mt-12 lg:h-[17rem] lg:auto-cols-fr" />
     </AlbumFrame>
   </Layout>
 );

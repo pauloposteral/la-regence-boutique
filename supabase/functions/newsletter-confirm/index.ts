@@ -1,5 +1,6 @@
 // Newsletter confirmation endpoint — validates token and marks subscriber as confirmed
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { isActive } from "../_shared/newsletter.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -36,12 +37,21 @@ Deno.serve(async (req) => {
 
     const { data, error } = await admin
       .from("newsletter_subscribers")
-      .update({ confirmed: true, confirmed_at: new Date().toISOString() })
+      .select("id, email, confirmed, unsubscribed_at")
       .eq("confirmation_token", token)
-      .select("email, confirmed")
       .maybeSingle();
 
     if (error) throw error;
+    if (data && !isActive(data)) {
+      const { error: saveError } = await admin
+        .from("newsletter_subscribers")
+        .update({ confirmed: true, confirmed_at: new Date().toISOString(), unsubscribed_at: null })
+        .eq("id", data.id);
+      if (saveError) throw saveError;
+      // WHY only here: opening the link again must not send the welcome twice.
+      const { error: emailError } = await admin.functions.invoke("send-email", { body: { type: "newsletter_welcome", to: data.email, data: { token } } });
+      if (emailError) console.error("[novidades] boas-vindas não enviadas", emailError);
+    }
     if (!data) {
       return new Response(JSON.stringify({ error: "Token não encontrado" }), {
         status: 404,
