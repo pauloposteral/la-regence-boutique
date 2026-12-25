@@ -7,6 +7,7 @@ import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { articlePhoto } from "@/lib/articlePhoto";
+import { seoFor } from "@/lib/seoPages";
 
 const PAGE_SIZE = 9;
 
@@ -22,7 +23,7 @@ const BlogPage = () => {
 
   return (
     <Layout>
-      <SEOHead title="Guias de café" description="Métodos de preparo, moagem e origem do café, explicados pela La Regence." />
+      <SEOHead {...seoFor("/blog")} />
       <div className="mx-auto max-w-4xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
         <PageTitle title="Guias de café">Preparo, moagem e origem, explicados por quem torra.</PageTitle>
         {isError ? <p className="mt-6 font-body text-base text-brown">Os guias não carregaram. Confira a internet e abra a página de novo.</p>

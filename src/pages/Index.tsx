@@ -6,7 +6,7 @@ import HeroFilm from "@/components/home/HeroFilm";
 import LazySection from "@/components/home/LazySection";
 import PromiseStrip from "@/components/home/PromiseStrip";
 import Layout from "@/components/layout/Layout";
-import { storeJsonLd } from "@/lib/structuredData";
+import { seoFor } from "@/lib/seoPages";
 
 const StorySection = lazy(() => import("@/components/home/StorySection"));
 const BrewPicker = lazy(() => import("@/components/home/BrewPicker"));
@@ -16,11 +16,7 @@ const DynamicBanners = lazy(() => import("@/components/home/DynamicBanners"));
 
 const Index = () => (
   <Layout>
-    <SEOHead
-      title="Café especial em grãos e moído, com clube de assinatura"
-      description="Compre os cafés especiais da La Regence, torrados em Andradina, SP, ou assine o clube e receba todo mês com frete grátis. Entrega em todo o Brasil."
-      jsonLd={storeJsonLd()}
-    />
+    <SEOHead {...seoFor("/")} />
     <HeroFilm />
     <CuriosityStrip />
     <CoffeeShelf />

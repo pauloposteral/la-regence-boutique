@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { STORE, whatsappUrl } from "@/lib/storeInfo";
+import { seoFor } from "@/lib/seoPages";
 
 const linkClass = "font-semibold text-gold-ink underline underline-offset-4";
 const EMPTY = { nome: "", email: "", mensagem: "" };
@@ -36,7 +37,7 @@ const ContatoPage = () => {
 
   return (
     <Layout>
-      <SEOHead title="Contato" description="Fale com a La Regence por WhatsApp, e-mail ou formulário, de segunda a sábado, das 8h às 18h." />
+      <SEOHead {...seoFor("/contato")} />
       <div className="mx-auto max-w-2xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
         <PageTitle title="Fale com a gente">De segunda a sábado, das 8h às 18h.</PageTitle>
         <Button asChild size="lg" className="mt-5 w-full sm:w-auto"><a href={whatsappUrl("Olá! Vim pela loja da La Regence.")} target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a></Button>

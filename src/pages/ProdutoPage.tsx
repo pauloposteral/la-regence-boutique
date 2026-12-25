@@ -17,6 +17,7 @@ import { isAvailable, sortForStorefront } from "@/lib/catalog";
 import { formatBRL } from "@/lib/money";
 import { listNotes } from "@/lib/notes";
 import { productJsonLd } from "@/lib/productJsonLd";
+import { seoPage } from "@/lib/seoPages";
 import { STORE, absoluteUrl } from "@/lib/storeInfo";
 
 const MAX_RELATED = 3;
@@ -50,14 +51,16 @@ const ProdutoPage = () => {
   if (error || !product) return <Navigate to="/404" replace />;
 
   const related = sortForStorefront(allProducts.filter((item) => item.id !== product.id && isAvailable(item))).slice(0, MAX_RELATED);
+  const seo = seoPage(`/cafe/${product.slug}`);
   const notes = product.notas_sensoriais?.length ? ` com notas de ${listNotes(product.notas_sensoriais)}` : "";
 
   return (
     <Layout actionBar>
       <SEOHead
-        title={product.nome}
-        description={`${product.nome}${notes}. Da ${STORE.name}, em grãos ou moído para o seu método, com entrega em todo o Brasil.`}
-        image={product.imagens?.[0]?.url}
+        title={seo?.title ?? product.nome}
+        description={seo?.description ?? `${product.nome}${notes}. Da ${STORE.name}, em grãos ou moído para o seu método, com entrega em todo o Brasil.`}
+        image={seo?.image ?? product.imagens?.[0]?.url}
+        imageAlt={seo?.imageAlt}
         type="product"
         jsonLd={productJsonLd(product, ratings?.[product.id])}
       />

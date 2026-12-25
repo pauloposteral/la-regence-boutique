@@ -3,12 +3,13 @@ import { Link } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import PageTitle from "@/components/PageTitle";
 import SEOHead from "@/components/SEOHead";
+import { seoFor } from "@/lib/seoPages";
 
 const linkClass = "font-semibold text-gold-ink underline underline-offset-4";
 
-const InstitucionalPage = ({ title, seoTitle, seoDesc, children }: { title: string; seoTitle?: string; seoDesc?: string; children: ReactNode }) => (
+const InstitucionalPage = ({ path, title, children }: { path: string; title: string; children: ReactNode }) => (
   <Layout>
-    {(seoTitle || seoDesc) && <SEOHead title={seoTitle || title} description={seoDesc} />}
+    <SEOHead {...seoFor(path)} />
     <article className="mx-auto max-w-3xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
       <PageTitle title={title} />
       <div className="mt-6 space-y-4 font-body text-lg leading-relaxed text-brown lg:mt-10 [&_h2]:font-display [&_h2]:text-[1.75rem] [&_h2]:leading-tight [&_h2]:text-brown-dark [&_h2:not(:first-child)]:pt-5 lg:[&_h2]:text-4xl [&_strong]:font-semibold [&_strong]:text-brown-dark">{children}</div>
@@ -17,7 +18,7 @@ const InstitucionalPage = ({ title, seoTitle, seoDesc, children }: { title: stri
 );
 
 export const PoliticaPrivacidadePage = () => (
-  <InstitucionalPage title="Privacidade" seoTitle="Política de Privacidade" seoDesc="Saiba como a La Regence protege seus dados pessoais conforme a LGPD.">
+  <InstitucionalPage path="/politica-privacidade" title="Privacidade">
     <p>A Cafe La Regence Limitada ("La Regence"), inscrita no CNPJ sob o nº 07.717.979/0001-62, com sede na Avenida Guanabara, 2919 — Stella Maris, Andradina-SP, é responsável pelo tratamento dos dados pessoais coletados neste site.</p>
     <h2>1. Dados coletados</h2>
     <p>Coletamos dados pessoais que você nos fornece diretamente, como nome, e-mail, telefone, CPF e endereço de entrega ao criar sua conta ou realizar uma compra.</p>
@@ -34,7 +35,7 @@ export const PoliticaPrivacidadePage = () => (
 );
 
 export const TermosPage = () => (
-  <InstitucionalPage title="Termos de uso" seoTitle="Termos de Uso" seoDesc="Termos e condições gerais de uso da loja La Regence Cafés Especiais.">
+  <InstitucionalPage path="/termos" title="Termos de uso">
     <p>Ao utilizar o site cafelaregence.com.br, você concorda com estes termos de uso.</p>
     <h2>1. Produtos</h2>
     <p>Os cafés disponíveis em nosso site são de produção artesanal e podem ter variações naturais. As imagens são ilustrativas e as descrições sensoriais são baseadas em degustação profissional.</p>
@@ -49,7 +50,7 @@ export const TermosPage = () => (
 );
 
 export const FretePage = () => (
-  <InstitucionalPage title="Frete e entrega" seoTitle="Frete e Entregas" seoDesc="Informações sobre frete, prazos de entrega e rastreamento de pedidos da La Regence.">
+  <InstitucionalPage path="/frete" title="Frete e entrega">
     <h2>Frete grátis</h2>
     <p>O frete é grátis nas compras a partir de <strong>R$&nbsp;100,00</strong> para o estado de São Paulo e a partir de <strong>R$&nbsp;150,00</strong> para o resto do Brasil. O valor conta depois dos descontos.</p>
     <h2>Prazo de entrega</h2>
@@ -62,7 +63,7 @@ export const FretePage = () => (
 );
 
 export const TrocasPage = () => (
-  <InstitucionalPage title="Trocas e devoluções" seoTitle="Trocas e Devoluções" seoDesc="Política de trocas, devoluções e reembolso da La Regence Cafés Especiais.">
+  <InstitucionalPage path="/trocas" title="Trocas e devoluções">
     <h2>Direito de arrependimento</h2>
     <p>Conforme o Código de Defesa do Consumidor, você pode desistir da compra em até <strong>7 dias corridos</strong> após o recebimento, desde que o produto esteja lacrado e em sua embalagem original.</p>
     <h2>Produtos com defeito</h2>

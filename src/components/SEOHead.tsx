@@ -1,11 +1,13 @@
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
+import { DEFAULT_PICTURE, fullTitle as withStoreName } from "@/lib/seoPages";
 import { STORE, absoluteUrl } from "@/lib/storeInfo";
 
 interface SEOHeadProps {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   /** Canonical address; the current path, without the query, when omitted. */
   url?: string;
   type?: "website" | "article" | "product";
@@ -15,11 +17,10 @@ interface SEOHeadProps {
 
 const SITE_TITLE = `${STORE.name}, cafés especiais`;
 const DEFAULT_DESC = `Cafés especiais torrados em ${STORE.city}, ${STORE.state}. Compre em grãos ou moído, ou receba todo mês pelo clube de assinatura.`;
-const DEFAULT_IMAGE = "/og-image.jpg";
 
-const SEOHead = ({ title, description = DEFAULT_DESC, image = DEFAULT_IMAGE, url, type = "website", jsonLd, noIndex = false }: SEOHeadProps) => {
+const SEOHead = ({ title, description = DEFAULT_DESC, image = DEFAULT_PICTURE.image, imageAlt, url, type = "website", jsonLd, noIndex = false }: SEOHeadProps) => {
   const { pathname } = useLocation();
-  const fullTitle = title ? `${title} | ${STORE.name}` : SITE_TITLE;
+  const fullTitle = title ? withStoreName(title) : SITE_TITLE;
   const canonical = url ?? absoluteUrl(pathname === "/" ? "/" : pathname.replace(/\/+$/, ""));
   const picture = absoluteUrl(image);
 
@@ -33,6 +34,7 @@ const SEOHead = ({ title, description = DEFAULT_DESC, image = DEFAULT_IMAGE, url
       <meta property="og:description" content={description} />
       <meta property="og:type" content={type} />
       <meta property="og:image" content={picture} />
+      {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
       <meta property="og:url" content={canonical} />
       <meta property="og:site_name" content={STORE.name} />
       <meta property="og:locale" content="pt_BR" />

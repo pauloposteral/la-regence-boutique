@@ -5,7 +5,7 @@ import Layout from "@/components/layout/Layout";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { CAFETERIA_ORDER_URL } from "@/lib/cafeteria";
-import { STORE } from "@/lib/storeInfo";
+import { seoFor } from "@/lib/seoPages";
 
 const MILESTONES = [
   { year: "2005", text: "Paulo Posteral faz o primeiro curso de barista." },
@@ -29,10 +29,7 @@ const headingClass = "mt-10 font-display text-[2rem] leading-tight text-brown-da
 
 const SobrePage = () => (
   <Layout>
-    <SEOHead
-      title="Nossa história"
-      description={`Conheça a La Regence: cafeteria aberta em ${STORE.foundedYear} em Andradina, SP, com torrefação própria de cafés especiais e escola de baristas.`}
-    />
+    <SEOHead {...seoFor("/sobre")} />
     <AlbumFrame photo={<AlbumPhoto src="/images/loja/torrefacao-800.webp" alt="Paulo Posteral confere os grãos recém-torrados na torrefação La Regence" eager className="object-[50%_18%]" />}>
       <h1 className="font-display text-[clamp(2.5rem,11.5vw,4rem)] leading-[0.98] text-brown-dark lg:text-[clamp(3.25rem,5vw,5.5rem)]">Uma cafeteria que aprendeu a torrar</h1>
       <p className="mt-3 max-w-[44ch] font-body text-lg leading-snug text-brown lg:mt-6 lg:text-xl">Hoje a gente escolhe o grão, torra, serve no balcão em Andradina e manda para a sua casa.</p>

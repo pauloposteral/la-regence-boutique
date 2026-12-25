@@ -15,7 +15,7 @@ export function storeJsonLd() {
         description: `Cafeteria aberta em ${STORE.foundedYear} em ${STORE.city}, ${STORE.state}, com torrefação própria de cafés especiais e clube de assinatura.`,
         url: STORE.siteUrl,
         logo: absoluteUrl("/images/logo-laregence.png"),
-        image: absoluteUrl("/og-image.jpg"),
+        image: absoluteUrl("/og/inicio-v1.jpg"),
         telephone: STORE.phoneE164,
         email: STORE.email,
         foundingDate: String(STORE.foundedYear),
@@ -38,5 +38,23 @@ export function storeJsonLd() {
         publisher: { "@id": organization },
       },
     ],
+  };
+}
+
+/** schema.org Article for a coffee guide. */
+export function articleJsonLd(article: { slug: string; titulo: string; resumo: string | null; created_at: string; updated_at: string }, photo?: string) {
+  const publisher = { "@type": "Organization", "@id": `${STORE.siteUrl}/#organization`, name: STORE.name, url: STORE.siteUrl };
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.titulo,
+    ...(article.resumo ? { description: article.resumo } : {}),
+    ...(photo ? { image: absoluteUrl(photo) } : {}),
+    datePublished: article.created_at,
+    dateModified: article.updated_at,
+    inLanguage: "pt-BR",
+    author: publisher,
+    publisher,
+    mainEntityOfPage: absoluteUrl(`/blog/${article.slug}`),
   };
 }
