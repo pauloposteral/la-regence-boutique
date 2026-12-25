@@ -4,7 +4,7 @@ const PROMISES = [
   { icon: Flame, title: "Torrefação própria", text: "em Andradina, SP" },
   { icon: Coffee, title: "Moído do seu jeito", text: "ou em grãos" },
   { icon: Truck, title: "Frete grátis", text: "a partir de R$\u00a0100 em SP e de R$\u00a0150 fora" },
-  { icon: QrCode, title: "10% no Pix", text: "em toda a loja" },
+  { icon: QrCode, title: "10% no Pix", text: "na compra avulsa" },
 ];
 
 const PromiseStrip = () => (

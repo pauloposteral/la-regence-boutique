@@ -94,7 +94,9 @@ async function cobrancasEmAberto(assinaturas: any[]): Promise<string[]> {
   const stripe = new Stripe(key, { apiVersion: "2025-08-27.basil" });
   const agora = Math.floor(Date.now() / 1000);
   const linhas: string[] = [];
-  for (const a of assinaturas.filter((x) => x.stripe_subscription_id)) {
+  // Só preços do Clube: a mesma conta do Stripe cobra outros produtos.
+  const doClube = (a: any) => a.stripe_subscription_id && clubPlanOf({ items: { data: [{ price: { id: a.stripe_price_id } }] } });
+  for (const a of assinaturas.filter(doClube)) {
     try {
       const { data } = await stripe.invoices.list({ subscription: a.stripe_subscription_id, limit: 6 });
       const abertas = data.map((invoice: any) => unpaidInvoice(invoice, agora)).filter((x) => x !== null);
