@@ -4,18 +4,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { adminClient, notify, notifyAdmins } from "../_shared/notify.ts";
 import { planLabel, brl, createAddressLink, getCustomer, formatEndereco, formatDateBR, MOAGEM_LABELS, ensureCicloAndNotify } from "../_shared/subscriptions.ts";
+import { clubPlanOf } from "../_shared/clubPrices.ts";
 import { saoPauloDateString, formatShipBy } from "../_shared/businessDays.ts";
-
-/**
- * Preço cadastrado no Stripe → tipo de plano do Clube.
- * WHY: a mesma conta do Stripe cobra outros produtos. Identificar pelo valor transformava qualquer
- * assinatura ativa em cliente do Clube; só estes três preços são do Clube.
- */
-const PLANO_POR_PRECO: Record<string, string> = {
-  price_1Ts5aMK7VFRW1YcZViWs8hXH: "mensal",
-  price_1Ts5aNK7VFRW1YcZiDHE58aM: "trimestral",
-  price_1Ts5aOK7VFRW1YcZarRopK2n: "semestral",
-};
 
 /**
  * Assinaturas pagas no Stripe que nunca chegaram ao banco (webhook antigo).
@@ -38,9 +28,9 @@ async function importarOrfaosDoStripe(detalhes: string[]): Promise<number> {
   }
 
   for (const sub of subs.data) {
-    const item: any = sub.items.data[0];
-    const tipo = PLANO_POR_PRECO[item?.price?.id ?? ""];
+    const tipo = clubPlanOf(sub);
     if (!tipo) continue;
+    const item: any = sub.items.data[0];
 
     const { data: existente } = await supabase
       .from("assinaturas")
