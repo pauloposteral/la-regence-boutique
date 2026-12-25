@@ -32,4 +32,5 @@ mostrado volta como `total_drift` e nada é cobrado. O pedido só é pago pelo w
 ## Filme da abertura
 
 `HERO_FILM.film` está `null` até o vídeo virar asset do Lovable. Arquivos prontos, sem som e em laço de 7 segundos:
-`hero-torrador-1600.mp4` (1,9 MB, computador) e `hero-torrador-900.mp4` (1,6 MB, celular).
+`hero-torrador-1600.mp4` (1,9 MB, computador) e `hero-torrador-900.mp4` (1,6 MB, celular), guardados no Higgsfield da La Regence
+(mídias `38fa0ae6-52e8-4083-be28-135ce7f347db` e `195e79b7-fd4e-4258-a6c2-0525dff583c6`).
