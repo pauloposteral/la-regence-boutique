@@ -12,7 +12,7 @@ const REASON: Record<NonNullable<PackOffer["freeIn"]> | "none", string> = {
 const PackPicker = ({ offers, quantity, onChange }: { offers: PackOffer[]; quantity: number; onChange: (packs: number) => void }) => (
   <fieldset className="mt-6 lg:mt-8">
     <legend className="font-body text-base font-semibold text-brown-dark">Quantos pacotes?</legend>
-    <div className="mt-2.5 grid grid-flow-col auto-cols-fr gap-2">
+    <div className="mt-2.5 grid gap-2 min-[360px]:auto-cols-fr min-[360px]:grid-flow-col">
       {offers.map((offer) => (
         <label key={offer.packs} className={choiceRow(offer.packs === quantity, "flex flex-col p-3 leading-snug sm:p-4")}>
           <input type="radio" name="pacotes" checked={offer.packs === quantity} onChange={() => onChange(offer.packs)} className="sr-only" />
