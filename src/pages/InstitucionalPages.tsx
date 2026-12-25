@@ -27,7 +27,7 @@ export const PoliticaPrivacidadePage = () => (
     <h2 className="font-display text-xl font-semibold mt-6">2. Finalidade do tratamento</h2>
     <p>Utilizamos seus dados para: processar pedidos e entregas, gerenciar sua conta, enviar comunicações sobre seus pedidos, oferecer promoções (com seu consentimento) e melhorar nossos serviços.</p>
     <h2 className="font-display text-xl font-semibold mt-6">3. Compartilhamento</h2>
-    <p>Seus dados poderão ser compartilhados com: transportadoras (para entrega), processadores de pagamento (Stripe), e autoridades quando exigido por lei.</p>
+    <p>Seus dados poderão ser compartilhados com: transportadoras (para entrega), processadores de pagamento (Stripe), e autoridades quando exigido por lei. As mensagens que você escreve para o Tião são processadas por um serviço de inteligência artificial contratado pela loja, para montar a resposta. Não envie documentos nem dados de pagamento na conversa.</p>
     <h2 className="font-display text-xl font-semibold mt-6">4. Seus direitos (LGPD)</h2>
     <p>Você pode solicitar acesso, correção, exclusão ou portabilidade dos seus dados a qualquer momento pelo e-mail contato@cafelaregence.com.br.</p>
     <h2 className="font-display text-xl font-semibold mt-6">5. Segurança</h2>

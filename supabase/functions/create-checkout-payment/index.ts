@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.5
 import { checkRateLimit, callerKey } from "../_shared/rateLimit.ts";
 import { requireAmount, allocateCheckoutCents, amountCents, checkoutTotals, pickFreeShippingRule } from "../_shared/checkoutAmounts.ts";
 import { buildDeliveryRecord, type ShippingChoice } from "../_shared/orderRecipient.ts";
+import { freeShippingService, offeredServices } from "../_shared/shippingServices.ts";
 
 interface FreteGratisRegra { nome: string; uf: string | null; valor_minimo: number | string }
 interface FreteOpcao { id: string | number; name: string; price: string | number; error?: unknown; company?: { name?: string } | string }
@@ -270,9 +271,10 @@ serve(async (req) => {
 
     let custoFrete = 0;
     // The service the customer chose, kept so the order says how it should travel (free shipping included).
+    const freeService = freeShippingService(freteServicoId);
     const envio: ShippingChoice = {
-      id: freteServicoId ? String(freteServicoId) : null,
-      name: [form.freteCompany, form.freteNome].filter((part) => typeof part === "string" && part).join(" · ")
+      id: freeService.id,
+      name: freeService.downgraded ? "Correios · PAC" : [form.freteCompany, form.freteNome].filter((part) => typeof part === "string" && part).join(" · ")
         || (cupomZeraFrete ? `Frete grátis (cupom ${codigoCupom})` : regraFreteNome || "Frete grátis"),
       days: typeof form.fretePrazo === "string" ? form.fretePrazo : null,
     };
@@ -286,7 +288,7 @@ serve(async (req) => {
         peso_kg: i.pesoKg,
         quantidade: i.quantidade,
       }));
-      const opcoes = await calcularFreteServidor(cepDestino, produtosParaFrete);
+      const opcoes = offeredServices(await calcularFreteServidor(cepDestino, produtosParaFrete), false);
 
       if (opcoes.length === 0) {
         custoFrete = FRETE_FALLBACK;

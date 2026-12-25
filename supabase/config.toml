@@ -35,3 +35,9 @@ verify_jwt = false
 
 [functions.order-ship]
 verify_jwt = true
+
+[functions.pdv-loja]
+verify_jwt = false
+
+[functions.tiao-chat]
+verify_jwt = false
