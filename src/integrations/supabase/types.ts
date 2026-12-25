@@ -1504,6 +1504,7 @@ export type Database = {
           tipo: string
         }[]
       }
+      redeem_points: { Args: { _pontos: number }; Returns: string }
       reorder_tv_videos: {
         Args: { p_expected_ids: string[]; p_ordered_ids: string[] }
         Returns: undefined
