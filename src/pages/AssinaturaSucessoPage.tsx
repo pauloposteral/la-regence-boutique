@@ -50,11 +50,11 @@ const AssinaturaSucessoPage = () => {
 
   return (
     <Layout>
-      <SEOHead title="Assinatura confirmada" description="Sua assinatura do Clube La Régence." />
+      <SEOHead title="Assinatura confirmada" description="Sua assinatura do Clube La Regence." />
       <section className="container mx-auto px-4 lg:px-8 py-16 lg:py-24 max-w-2xl">
         {loading && (
           <div className="text-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-gold mx-auto mb-4" />
+            <Loader2 className="w-8 h-8 animate-spin text-gold-ink mx-auto mb-4" />
             <p className="font-body text-sm text-muted-foreground">Confirmando seu pagamento…</p>
           </div>
         )}
@@ -63,8 +63,8 @@ const AssinaturaSucessoPage = () => {
           <div className="bg-card border border-cream-500 rounded-xl p-8 lg:p-10">
             {status.state === "confirmed" && (
               <>
-                <CheckCircle2 className="w-12 h-12 text-gold mb-5" />
-                <span className="font-body text-[11px] tracking-[0.3em] uppercase text-gold">Clube La Régence</span>
+                <CheckCircle2 className="w-12 h-12 text-gold-ink mb-5" />
+                <span className="font-body text-xs tracking-[0.3em] uppercase text-gold-ink">Clube La Regence</span>
                 <h1 className="font-display text-3xl lg:text-4xl text-brown-dark mt-2 mb-4">Assinatura confirmada</h1>
                 <p className="font-body text-sm text-muted-foreground leading-relaxed mb-8">
                   Seu pagamento caiu certinho. Enviamos a confirmação para{" "}
@@ -75,7 +75,7 @@ const AssinaturaSucessoPage = () => {
 
             {status.state === "processing" && (
               <>
-                <Clock className="w-12 h-12 text-gold mb-5" />
+                <Clock className="w-12 h-12 text-gold-ink mb-5" />
                 <h1 className="font-display text-3xl text-brown-dark mb-4">Pagamento recebido</h1>
                 <p className="font-body text-sm text-muted-foreground leading-relaxed mb-8">
                   Estamos finalizando a ativação da sua assinatura. Isso leva alguns segundos — esta página
@@ -102,7 +102,7 @@ const AssinaturaSucessoPage = () => {
                 <p className="font-body text-sm text-muted-foreground leading-relaxed mb-8">
                   Nada foi cobrado. Você pode tentar de novo — leva menos de um minuto.
                 </p>
-                <Button asChild className="rounded-full bg-gold text-white hover:bg-gold-dark font-body text-xs tracking-[0.2em] uppercase px-8">
+                <Button asChild className="rounded-full bg-gold text-brown-deep hover:bg-gold-light font-body text-sm font-semibold px-8">
                   <Link to="/assinatura">Tentar novamente</Link>
                 </Button>
               </>
@@ -121,17 +121,17 @@ const AssinaturaSucessoPage = () => {
 
             {status.state !== "failed" && (
               <div className="flex flex-wrap gap-3 mt-8">
-                <Button asChild className="rounded-full bg-gold text-white hover:bg-gold-dark font-body text-xs tracking-[0.2em] uppercase px-8">
+                <Button asChild className="rounded-full bg-gold text-brown-deep hover:bg-gold-light font-body text-sm font-semibold px-8">
                   <Link to="/conta?tab=assinatura">Minha assinatura</Link>
                 </Button>
-                <Button asChild variant="outline" className="rounded-full font-body text-xs tracking-[0.2em] uppercase">
+                <Button asChild variant="outline" className="rounded-full font-body text-sm font-semibold">
                   <Link to="/cafes">Ver cafés</Link>
                 </Button>
               </div>
             )}
 
             <p className="font-body text-xs text-muted-foreground mt-8 flex items-center gap-2">
-              <Mail className="w-3.5 h-3.5 text-gold" /> Dúvidas? contato@cafelaregence.com.br
+              <Mail className="w-3.5 h-3.5 text-gold-ink" /> Dúvidas? contato@cafelaregence.com.br
             </p>
           </div>
         )}

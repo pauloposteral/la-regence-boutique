@@ -44,7 +44,10 @@ describe("index.html", () => {
   it("should leave before any stylesheet or script of the app is requested", () => {
     const shortcut = html.indexOf("location.replace(");
     expect(shortcut).toBeGreaterThan(0);
-    expect(shortcut).toBeLessThan(html.indexOf('rel="stylesheet"'));
+    // The page has no external stylesheet anymore; if one comes back, it has to stay after the shortcut.
+    const stylesheet = html.indexOf('rel="stylesheet"');
+    if (stylesheet >= 0) expect(shortcut).toBeLessThan(stylesheet);
+    expect(shortcut).toBeLessThan(html.indexOf('rel="preload"'));
     expect(shortcut).toBeLessThan(html.indexOf('type="module"'));
   });
 });

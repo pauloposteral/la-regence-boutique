@@ -4,14 +4,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { adminClient, notify, notifyAdmins } from "../_shared/notify.ts";
 import { planLabel, brl, createAddressLink, getCustomer, formatEndereco, formatDateBR, MOAGEM_LABELS, ensureCicloAndNotify } from "../_shared/subscriptions.ts";
+import { clubPlanOf } from "../_shared/clubPrices.ts";
 import { saoPauloDateString, formatShipBy } from "../_shared/businessDays.ts";
-
-/** Valor mensal (centavos) → tipo de plano do Clube. */
-const PLANO_POR_VALOR: Record<number, string> = {
-  5900: "mensal",
-  10900: "trimestral",
-  18900: "semestral",
-};
 
 /**
  * Assinaturas pagas no Stripe que nunca chegaram ao banco (webhook antigo).
@@ -34,6 +28,10 @@ async function importarOrfaosDoStripe(detalhes: string[]): Promise<number> {
   }
 
   for (const sub of subs.data) {
+    const tipo = clubPlanOf(sub);
+    if (!tipo) continue;
+    const item: any = sub.items.data[0];
+
     const { data: existente } = await supabase
       .from("assinaturas")
       .select("id")
@@ -51,9 +49,7 @@ async function importarOrfaosDoStripe(detalhes: string[]): Promise<number> {
       continue;
     }
 
-    const item: any = sub.items.data[0];
     const valor = item?.price?.unit_amount ?? 0;
-    const tipo = PLANO_POR_VALOR[valor] || "mensal";
     const periodStart = item?.current_period_start ?? sub.start_date;
     const periodEnd = item?.current_period_end ?? null;
 

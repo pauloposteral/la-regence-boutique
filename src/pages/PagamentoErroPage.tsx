@@ -17,7 +17,7 @@ const PagamentoErroPage = () => {
 
   return (
     <Layout>
-      <SEOHead title="Pagamento não concluído" description="Seu pagamento não foi concluído. Veja como finalizar seu pedido na La Régence." />
+      <SEOHead title="Pagamento não concluído" description="Seu pagamento não foi concluído. Veja como finalizar seu pedido na La Regence." />
       <div className="container mx-auto px-4 py-20 max-w-lg text-center">
         <motion.div
           initial={{ scale: 0 }}
@@ -34,12 +34,12 @@ const PagamentoErroPage = () => {
         </p>
         {pedidoId && (
           <p className="font-body text-xs text-muted-foreground mb-6">
-            Pedido: <span className="font-mono text-gold">{pedidoId.slice(0, 8).toUpperCase()}</span>
+            Pedido: <span className="font-mono text-gold-ink">{pedidoId.slice(0, 8).toUpperCase()}</span>
           </p>
         )}
 
         <div className="bg-card border border-border rounded-xl p-5 text-left mb-8">
-          <p className="font-body text-[10px] tracking-[0.2em] uppercase text-gold mb-3">O que costuma resolver</p>
+          <p className="font-body text-sm font-semibold text-gold-ink mb-3">O que costuma resolver</p>
           <ul className="space-y-2">
             {MOTIVOS.map((m) => (
               <li key={m} className="font-body text-sm text-muted-foreground leading-relaxed">• {m}</li>
@@ -48,10 +48,10 @@ const PagamentoErroPage = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Button asChild className="rounded-full bg-gold text-white hover:bg-gold-dark font-body text-xs tracking-[0.2em] uppercase">
+          <Button asChild className="rounded-full bg-gold text-brown-deep hover:bg-gold-light font-body text-sm font-semibold">
             <Link to="/checkout"><RefreshCcw className="w-4 h-4 mr-2" /> Tentar novamente</Link>
           </Button>
-          <Button asChild variant="outline" className="rounded-full font-body text-xs tracking-[0.2em] uppercase">
+          <Button asChild variant="outline" className="rounded-full font-body text-sm font-semibold">
             <Link to="/cafes"><ShoppingBag className="w-4 h-4 mr-2" /> Ver cafés</Link>
           </Button>
         </div>
@@ -60,7 +60,7 @@ const PagamentoErroPage = () => {
           href="https://wa.me/5518996540883?text=Oi! Tive um problema no pagamento do meu pedido."
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 font-body text-xs text-gold hover:underline mt-6"
+          className="inline-flex items-center gap-2 font-body text-xs text-gold-ink hover:underline mt-6"
         >
           <MessageCircle className="w-3.5 h-3.5" /> Falar com a gente no WhatsApp
         </a>

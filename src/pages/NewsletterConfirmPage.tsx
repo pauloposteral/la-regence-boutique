@@ -41,21 +41,21 @@ const NewsletterConfirmPage = () => {
         <div className="bg-card rounded-2xl border border-cream-300 p-10">
           {status === "loading" && (
             <>
-              <Loader2 className="w-12 h-12 text-gold mx-auto animate-spin mb-4" />
+              <Loader2 className="w-12 h-12 text-gold-ink mx-auto animate-spin mb-4" />
               <h1 className="font-display text-2xl text-brown-dark">Confirmando…</h1>
             </>
           )}
           {status === "ok" && (
             <>
               <div className="w-16 h-16 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-4 border border-gold/30">
-                <CheckCircle2 className="w-8 h-8 text-gold" />
+                <CheckCircle2 className="w-8 h-8 text-gold-ink" />
               </div>
-              <h1 className="font-display text-2xl text-brown-dark mb-2">Inscrição confirmada ☕</h1>
+              <h1 className="font-display text-2xl text-brown-dark mb-2">Inscrição confirmada</h1>
               <p className="font-body text-sm text-muted-foreground mb-6">{message}</p>
-              <p className="font-body text-xs text-gold mb-6">
+              <p className="font-body text-xs text-gold-ink mb-6">
                 Use o cupom <strong>BEMVINDO10</strong> para 10% off na sua primeira compra.
               </p>
-              <Button asChild className="rounded-full bg-gold hover:bg-gold-dark text-white">
+              <Button asChild className="rounded-full bg-gold hover:bg-gold-light text-brown-deep">
                 <Link to="/cafes">Explorar cafés</Link>
               </Button>
             </>

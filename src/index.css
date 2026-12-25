@@ -1,3 +1,8 @@
+/* Brand fonts served by the store itself: no third-party request before the first text. */
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("/fonts/playfair-display-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("/fonts/playfair-display-latin-wght-italic.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2"); }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -36,6 +41,7 @@
     --radius: 0.5rem;
 
     /* Custom tokens */
+    --bottom-nav: calc(3.5rem + max(env(safe-area-inset-bottom, 0px), 1rem));
     --gold: 38 42% 58%;
     --gold-light: 39 50% 65%;
     --gold-dark: 37 38% 50%;
@@ -229,9 +235,9 @@
     padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
   }
 
-  /* Bottom nav spacer */
+  /* Bottom nav spacer: 3.5rem of icons plus the padding of .pb-safe. */
   .mb-bottom-nav {
-    margin-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    margin-bottom: var(--bottom-nav);
   }
   @media (min-width: 1024px) {
     .mb-bottom-nav {

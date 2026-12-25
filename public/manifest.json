@@ -1,7 +1,7 @@
 {
-  "name": "La Régence — Cafés Especiais",
-  "short_name": "La Régence",
-  "description": "Cafeteria e torrefação artesanal de cafés especiais desde 2005",
+  "name": "La Regence, cafés especiais",
+  "short_name": "La Regence",
+  "description": "Cafés especiais da La Regence, em Andradina, SP, em grãos, moídos ou por assinatura",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#faf5ef",

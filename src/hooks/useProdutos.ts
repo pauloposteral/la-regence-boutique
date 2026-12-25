@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { productPhotos } from "@/lib/productPhotos";
 
 export type Produto = {
   id: string;
@@ -41,11 +42,11 @@ export function useProdutos() {
 
       if (error) throw error;
 
-      return (data || []).map((p: any) => ({
-        ...p,
-        categoria: p.categorias,
-        imagens: p.produto_imagens || [],
-      })) as Produto[];
+      return (data ?? []).map(({ categorias, produto_imagens, ...product }): Produto => ({
+        ...product,
+        categoria: categorias,
+        imagens: productPhotos(product.slug, produto_imagens),
+      }));
     },
   });
 }
@@ -63,12 +64,8 @@ export function useProdutoBySlug(slug: string) {
 
       if (error) throw error;
 
-      return {
-        ...data,
-        categoria: (data as any).categorias,
-        imagens: (data as any).produto_imagens || [],
-        variantes: (data as any).variantes || [],
-      } as Produto & { variantes: any[] };
+      const { categorias, produto_imagens, variantes, ...product } = data;
+      return { ...product, categoria: categorias, imagens: productPhotos(product.slug, produto_imagens), variantes: variantes ?? [] };
     },
     enabled: !!slug,
   });

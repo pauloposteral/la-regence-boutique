@@ -1,227 +1,165 @@
-import { cartPixTotal, formatBRL, moneyValue } from "@/lib/money";
-import { X, Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { useCart } from "@/contexts/CartContext";
-import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { Link } from "react-router-dom";
+import { ArrowRight, Minus, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import CrossSellProducts from "./CrossSellProducts";
+import TiaoPose from "@/components/tiao/TiaoPose";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useCart, type CartItem } from "@/contexts/CartContext";
+import { supabase } from "@/integrations/supabase/client";
+import { GRIND_LABELS, grindFromParam, weightLabel } from "@/lib/grind";
+import { cartPixTotal, formatBRL, moneyValue } from "@/lib/money";
+import { FREE_SHIPPING } from "@/lib/storeInfo";
+import CrossSellProducts from "./CrossSellProducts";
 
-const FRETE_GRATIS_MIN = 150;
+const COUPON_ERRORS: Record<string, string> = {
+  invalido: "Este cupom não existe",
+  expirado: "Este cupom já venceu",
+  esgotado: "Este cupom já foi todo usado",
+  valor_minimo: "O carrinho ainda não chegou ao valor mínimo deste cupom",
+};
 
-const MOAGEM_LABELS: Record<string, string> = {
-  graos: "Grãos", grossa: "Grossa", media: "Média", fina: "Fina", extra_fina: "Extra Fina",
+const iconButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-brown transition-colors hover:bg-cream-300";
+
+const CartLine = ({ item, onClose }: { item: CartItem; onClose: () => void }) => {
+  const { updateQuantity, removeItem } = useCart();
+  const unit = item.precoPromocional ?? item.preco;
+  const grind = grindFromParam(item.moagem ?? null);
+  const details = [grind && GRIND_LABELS[grind], item.peso && weightLabel(item.peso)].filter(Boolean).join(", ");
+
+  return (
+    <li className="flex gap-4 py-5">
+      <Link to={`/cafe/${item.slug}`} onClick={onClose} className="h-[100px] w-20 shrink-0 overflow-hidden rounded-xl bg-cream-300">
+        {item.imagemUrl && <img src={item.imagemUrl} alt="" width={80} height={100} loading="lazy" className="h-full w-full object-cover" />}
+      </Link>
+      <div className="flex min-w-0 flex-1 flex-col font-body">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 leading-snug">
+            <Link to={`/cafe/${item.slug}`} onClick={onClose} className="font-display text-lg font-semibold text-brown-dark hover:underline">{item.nome}</Link>
+            {details && <p className="text-sm text-muted-foreground">{details}</p>}
+          </div>
+          <button type="button" aria-label={`Remover ${item.nome}`} onClick={() => { removeItem(item.produtoId, item.varianteId); toast.success(`${item.nome} saiu do carrinho`); }} className={`${iconButton} -mr-2 -mt-2 hover:text-destructive`}>
+            <Trash2 className="h-[18px] w-[18px]" />
+          </button>
+        </div>
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <div className="flex items-center rounded-full border border-cream-500">
+            <button type="button" aria-label="Diminuir quantidade" onClick={() => updateQuantity(item.produtoId, item.varianteId, item.quantidade - 1)} className={iconButton}><Minus className="h-4 w-4" /></button>
+            <span className="w-6 text-center text-base tabular-nums text-brown-dark" aria-live="polite">{item.quantidade}</span>
+            <button type="button" aria-label="Aumentar quantidade" onClick={() => updateQuantity(item.produtoId, item.varianteId, item.quantidade + 1)} className={iconButton}><Plus className="h-4 w-4" /></button>
+          </div>
+          <span className="text-base font-semibold tabular-nums text-brown-dark">{formatBRL(unit * item.quantidade)}</span>
+        </div>
+      </div>
+    </li>
+  );
+};
+
+const CouponField = () => {
+  const { cupom, cupomTipo, desconto, subtotal, setCupom, setDesconto, setCupomTipo } = useCart();
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const apply = async () => {
+    const wanted = code.trim().toUpperCase();
+    if (!wanted) return;
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.rpc("preview_coupon", { _codigo: wanted, _subtotal: subtotal });
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      const type = row?.tipo === "frete_gratis" ? "frete_gratis" : "desconto";
+      const value = row?.motivo === "ok" ? moneyValue(row.desconto) : 0;
+      if (row?.motivo !== "ok" || (type === "desconto" && value <= 0)) { toast.error(COUPON_ERRORS[row?.motivo ?? ""] ?? COUPON_ERRORS.invalido); return; }
+      setCupom(wanted);
+      setDesconto(value);
+      setCupomTipo(type);
+      toast.success(type === "frete_gratis" ? "Cupom aplicado: frete grátis" : `Cupom aplicado: menos ${formatBRL(value)}`);
+    } catch (cause: unknown) {
+      console.error("[carrinho] cupom", cause);
+      toast.error("Não deu para conferir o cupom agora. Tente de novo.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (cupom) {
+    return (
+      <div className="flex items-center justify-between rounded-xl bg-gold/15 pl-4 font-body text-[15px] text-brown-dark">
+        <span>Cupom <strong className="font-semibold">{cupom}</strong>{cupomTipo === "frete_gratis" ? ", frete grátis" : `, menos ${formatBRL(desconto)}`}</span>
+        <button type="button" aria-label="Remover cupom" onClick={() => { setCupom(null); setDesconto(0); setCupomTipo(null); }} className={iconButton}><X className="h-4 w-4" /></button>
+      </div>
+    );
+  }
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="min-h-11 font-body text-[15px] font-medium text-gold-ink underline underline-offset-4">Tenho um cupom</button>;
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); void apply(); }} className="flex gap-2">
+      <Input aria-label="Cupom de desconto" placeholder="Código do cupom" autoFocus value={code} onChange={(e) => setCode(e.target.value)} className="h-12 bg-background font-body text-base uppercase md:text-base" />
+      <Button type="submit" variant="outline" disabled={loading} className="h-12 shrink-0 px-5 text-base">{loading ? "Conferindo…" : "Aplicar"}</Button>
+    </form>
+  );
 };
 
 const CartDrawer = () => {
-  const { items, isOpen, closeCart, removeItem, updateQuantity, subtotal, totalItems, cupom, desconto, cupomTipo, setCupom, setDesconto, setCupomTipo } = useCart();
-  const [cupomInput, setCupomInput] = useState("");
-  const [cupomLoading, setCupomLoading] = useState(false);
-
-  const faltaFreteGratis = Math.max(0, FRETE_GRATIS_MIN - subtotal);
-  const progressoFrete = Math.min(100, (subtotal / FRETE_GRATIS_MIN) * 100);
-
-  const aplicarCupom = async () => {
-    const code = cupomInput.trim().toUpperCase();
-    if (!code) return;
-    setCupomLoading(true);
-    try {
-      const { data, error } = await supabase.rpc("preview_coupon", {
-        _codigo: code,
-        _subtotal: subtotal,
-      });
-      if (error) { toast.error("Erro ao validar cupom"); return; }
-      const row = Array.isArray(data) ? data[0] : data;
-      const motivo = row?.motivo;
-      const tipo = (row?.tipo as "desconto" | "frete_gratis" | undefined) || "desconto";
-
-      if (motivo !== "ok") {
-        const msg: Record<string, string> = {
-          invalido: "Cupom inválido",
-          expirado: "Cupom expirado",
-          esgotado: "Cupom esgotado",
-          valor_minimo: "Valor mínimo não atingido para este cupom",
-        };
-        toast.error(msg[motivo || ""] || "Cupom inválido");
-        return;
-      }
-      const desc = moneyValue(row?.desconto);
-      if (tipo === "desconto" && desc <= 0) {
-        toast.error("Cupom inválido");
-        return;
-      }
-      setCupom(code);
-      setDesconto(desc);
-      setCupomTipo(tipo);
-      if (tipo === "frete_gratis") {
-        toast.success(`Cupom "${code}" aplicado! Frete grátis 🚚`);
-      } else {
-        toast.success(`Cupom "${code}" aplicado! -${formatBRL(desc)}`);
-      }
-    } catch { toast.error("Erro ao validar cupom"); }
-    finally { setCupomLoading(false); }
-  };
-
+  const { items, isOpen, closeCart, subtotal, desconto, cupomTipo } = useCart();
   const total = Math.max(0, subtotal - desconto);
+  // The base of free shipping is what is paid for the products, after the coupon.
+  const missing = Math.max(0, FREE_SHIPPING.brazil - total);
+  const freeShipping = missing === 0 || cupomTipo === "frete_gratis";
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => { if (!open) closeCart(); }}>
       {isOpen && (
-        <>
-          <SheetContent aria-describedby={undefined} className="w-full max-w-md sm:max-w-md bg-cream-50 flex flex-col gap-0 p-0 shadow-2xl [&>button]:hidden">
-            {/* Gold top accent */}
-            <div className="h-1 bg-gradient-to-r from-gold/60 via-gold to-gold/60" />
+        <SheetContent aria-describedby={undefined} className="flex w-full max-w-md flex-col gap-0 bg-cream-50 p-0 sm:max-w-md [&>button]:hidden">
+          <div className="flex items-center justify-between border-b border-cream-400 py-3 pl-5 pr-3">
+            <SheetTitle className="font-display text-2xl font-semibold text-brown-dark">Seu carrinho</SheetTitle>
+            <button type="button" aria-label="Fechar carrinho" onClick={closeCart} className={iconButton}><X className="h-5 w-5" /></button>
+          </div>
 
-            {/* Header */}
-            <div className="flex items-center justify-between p-5 border-b border-cream-400">
-              <div className="flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-brown-dark" />
-                <SheetTitle className="font-display text-xl font-semibold text-brown-dark">Carrinho</SheetTitle>
-                <span className="text-xs font-body text-muted-foreground">({totalItems})</span>
+          {items.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
+              <TiaoPose pose="ouvir" size={136} />
+              <p className="mt-4 font-display text-2xl font-semibold text-brown-dark">Ainda não tem café aqui</p>
+              <p className="mt-1 font-body text-base text-brown">Escolha um para começar, ou receba todo mês pelo Clube.</p>
+              <div className="mt-7 flex w-full flex-col gap-3">
+                <Button asChild onClick={closeCart} className="min-h-[3.25rem] bg-gold text-base font-semibold text-brown-deep hover:bg-gold-light"><Link to="/cafes">Ver os cafés</Link></Button>
+                <Button asChild variant="outline" onClick={closeCart} className="min-h-[3.25rem] text-base"><Link to="/assinatura">Conhecer o Clube</Link></Button>
               </div>
-              <button aria-label="Fechar carrinho" onClick={closeCart} className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-cream-200 rounded-full transition-colors"><X className="w-5 h-5 text-brown" /></button>
             </div>
-
-            {/* Free shipping bar */}
-            {items.length > 0 && (
-              <div className="px-5 py-3 bg-cream-200 border-b border-cream-400">
-                <div className="flex items-center justify-between text-xs font-body mb-1.5">
-                  {faltaFreteGratis > 0 ? (
-                    <>
-                      <span className="text-brown">
-                        Faltam <strong className="text-brown-dark">{formatBRL(faltaFreteGratis)}</strong> para frete grátis
-                      </span>
-                      <span className="text-muted-foreground">{formatBRL(FRETE_GRATIS_MIN)}</span>
-                    </>
-                  ) : (
-                    <span className="text-gold-ink font-medium">🎉 Você ganhou frete grátis!</span>
-                  )}
-                </div>
-                <div className="w-full h-1.5 bg-cream-400 rounded-full overflow-hidden">
-                  <motion.div className="h-full bg-gold rounded-full" initial={{ width: 0 }} animate={{ width: `${progressoFrete}%` }} transition={{ duration: 0.5 }} />
+          ) : (
+            <>
+              <div className="border-b border-cream-400 bg-cream-200 px-5 py-3 font-body text-[15px] text-brown">
+                {freeShipping
+                  ? <p className="font-medium text-brown-dark">Seu frete é grátis.</p>
+                  : <p>Faltam <strong className="font-semibold text-brown-dark">{formatBRL(missing)}</strong> para o frete grátis{total >= FREE_SHIPPING.saoPaulo ? ". Em SP já é grátis." : `. Em SP, a partir de ${formatBRL(FREE_SHIPPING.saoPaulo)}.`}</p>}
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream-400" aria-hidden="true">
+                  <div className="h-full rounded-full bg-gold transition-[width] duration-500" style={{ width: `${freeShipping ? 100 : Math.min(100, (total / FREE_SHIPPING.brazil) * 100)}%` }} />
                 </div>
               </div>
-            )}
 
-            {/* Items */}
-            <div className="flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: "touch" }}>
-              {items.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-center px-8">
-                  <ShoppingBag className="w-12 h-12 text-cream-500 mb-4" />
-                  <p className="font-display text-lg text-brown mb-2">Seu carrinho está vazio</p>
-                  <p className="font-body text-sm text-muted-foreground mb-6">Explore nossos cafés e encontre o sabor perfeito.</p>
-                  <Button asChild variant="outline" onClick={closeCart}><Link to="/cafes">Ver Cafés</Link></Button>
-                </div>
-              ) : (
-                <div className="p-5 space-y-4">
-                  {items.map((item) => {
-                    const unit = item.precoPromocional ?? item.preco;
-                    return (
-                    <motion.div
-                      key={`${item.produtoId}-${item.varianteId}`}
-                      layout
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20, height: 0, marginTop: 0, paddingTop: 0, paddingBottom: 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="flex gap-3 bg-cream-100 rounded-xl p-3 border border-cream-400"
-                    >
-                      <div className="w-16 h-16 bg-cream-200 rounded-lg flex items-center justify-center shrink-0 overflow-hidden">
-                        {item.imagemUrl ? <img src={item.imagemUrl} alt={item.nome} className="w-full h-full object-cover" loading="lazy" /> : <span className="text-2xl">☕</span>}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <Link to={`/cafe/${item.slug}`} className="font-display text-sm font-semibold truncate block text-brown-dark hover:text-gold transition-colors duration-300" onClick={closeCart}>{item.nome}</Link>
-                        <p className="text-[10px] text-muted-foreground font-body">
-                          {item.moagem && MOAGEM_LABELS[item.moagem]}{item.peso && ` · ${item.peso >= 1000 ? `${item.peso / 1000}kg` : `${item.peso}g`}`}
-                          <span className="ml-1 text-muted-foreground">· {formatBRL(unit)} un.</span>
-                        </p>
-                        <div className="flex items-center justify-between mt-2">
-                          <div className="flex items-center border border-cream-400 rounded-full">
-                            <button
-                              aria-label="Diminuir quantidade"
-                              onClick={() => updateQuantity(item.produtoId, item.varianteId, item.quantidade - 1)}
-                              className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-cream-200 transition-colors rounded-l-full"
-                            >
-                              <Minus className="w-4 h-4 text-brown" />
-                            </button>
-                            <span className="w-8 text-center text-sm font-body text-brown-dark tabular-nums">{item.quantidade}</span>
-                            <button
-                              aria-label="Aumentar quantidade"
-                              onClick={() => updateQuantity(item.produtoId, item.varianteId, item.quantidade + 1)}
-                              className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-cream-200 transition-colors rounded-r-full"
-                            >
-                              <Plus className="w-4 h-4 text-brown" />
-                            </button>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <span className="font-body font-semibold text-sm text-brown-dark">{formatBRL((unit * item.quantidade))}</span>
-                            <button
-                              aria-label="Remover item"
-                              onClick={() => { removeItem(item.produtoId, item.varianteId); toast.success("Item removido"); }}
-                              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  );})}
-                </div>
-              )}
-
-              {/* Cross-sell (dentro do scroll para não empurrar o footer) */}
-              {items.length > 0 && <CrossSellProducts />}
-            </div>
-
-            {/* Footer — sticky, sempre visível */}
-            {items.length > 0 && (
-              <div className="border-t border-cream-400 p-4 pb-safe space-y-3 bg-cream-50 shadow-[0_-8px_24px_-12px_rgba(60,40,20,0.15)]">
-                {!cupom ? (
-                  <div className="space-y-1.5">
-                    <div className="flex gap-2">
-                      <Input aria-label="Cupom de desconto" placeholder="Cupom de desconto" value={cupomInput} onChange={(e) => setCupomInput(e.target.value)} className="font-body text-base md:text-sm h-11" />
-                      <Button variant="outline" size="sm" onClick={aplicarCupom} disabled={cupomLoading} className="font-body text-xs shrink-0 h-11 px-4">Aplicar</Button>
-                    </div>
-                    {subtotal >= 80 && (
-                      <button
-                        type="button"
-                        onClick={() => setCupomInput("PRIMEIRACOMPRA10")}
-                        className="text-[11px] font-body text-gold-ink hover:text-gold-dark transition-colors"
-                      >
-                        Primeira compra? Use PRIMEIRACOMPRA10 e ganhe 10%
-                      </button>
-                    )}
-                  </div>
-                ) : (
-
-                  <div className="flex items-center justify-between bg-gold/10 rounded-lg px-3 py-2">
-                    <span className="text-xs font-body font-medium text-gold-ink">Cupom: {cupom} {cupomTipo === "frete_gratis" ? "(Frete grátis)" : `(-${formatBRL(desconto)})`}</span>
-                    <button aria-label="Remover cupom" onClick={() => { setCupom(null); setDesconto(0); setCupomTipo(null); }} className="min-w-[44px] min-h-[44px] flex items-center justify-center text-muted-foreground hover:text-destructive"><X className="w-4 h-4" /></button>
-                  </div>
-                )}
-
-                <div className="space-y-1 text-sm font-body">
-                  <div className="flex justify-between text-brown"><span>Subtotal</span><span>{formatBRL(subtotal)}</span></div>
-                  {desconto > 0 && <div className="flex justify-between text-gold-ink"><span>Desconto</span><span>-{formatBRL(desconto)}</span></div>}
-                  <div className="flex justify-between text-brown"><span>Frete</span><span>{subtotal >= FRETE_GRATIS_MIN ? "Grátis" : "Calculado no checkout"}</span></div>
-                  <div className="flex justify-between font-semibold text-base text-brown-dark pt-1.5 border-t border-cream-400"><span>Total</span><span>{formatBRL(total)}</span></div>
-                  <p className="text-[10px] text-gold-ink text-right font-medium">{formatBRL(cartPixTotal(subtotal, desconto))} no Pix (10% off)</p>
-                </div>
-
-                <motion.div whileTap={{ scale: 0.97 }}>
-                  <Button asChild className="w-full font-body text-sm tracking-wider uppercase bg-gold text-foreground hover:bg-gold-dark transition-all duration-300 min-h-[52px]" size="lg" onClick={closeCart}>
-                    <Link to="/checkout">Finalizar Compra <ArrowRight className="w-4 h-4 ml-1" /></Link>
-                  </Button>
-                </motion.div>
+              <div className="flex-1 overflow-y-auto overscroll-contain px-5">
+                <ul className="divide-y divide-cream-400">
+                  {items.map((item) => <CartLine key={`${item.produtoId}-${item.varianteId}`} item={item} onClose={closeCart} />)}
+                </ul>
+                <CrossSellProducts />
               </div>
-            )}
-          </SheetContent>
-        </>
+
+              <div className="space-y-3 border-t border-cream-400 bg-cream-50 px-5 pb-safe pt-4 shadow-[0_-12px_32px_-20px_rgba(60,40,20,0.35)]">
+                <CouponField />
+                <div className="font-body leading-snug text-brown">
+                  {desconto > 0 && <p className="flex justify-between text-[15px]"><span>Desconto do cupom</span><span className="tabular-nums">-{formatBRL(desconto)}</span></p>}
+                  <p className="flex items-baseline justify-between text-brown-dark"><span className="text-base">Total dos produtos</span><strong className="text-2xl font-semibold tabular-nums">{formatBRL(total)}</strong></p>
+                  <p className="text-right text-[15px] text-gold-ink">{formatBRL(cartPixTotal(subtotal, desconto))} no Pix</p>
+                </div>
+                <Button asChild size="lg" onClick={closeCart} className="mb-4 min-h-[3.5rem] w-full bg-gold text-base font-semibold text-brown-deep hover:bg-gold-light">
+                  <Link to="/checkout">Finalizar compra <ArrowRight /></Link>
+                </Button>
+              </div>
+            </>
+          )}
+        </SheetContent>
       )}
     </Sheet>
   );

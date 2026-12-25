@@ -1,6 +1,4 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Cookie, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { enableAnalyticsAfterConsent } from "@/lib/analytics";
@@ -30,43 +28,25 @@ const CookieBanner = () => {
     setVisible(false);
   };
 
+  if (!visible) return null;
+
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          className="fixed bottom-0 left-0 right-0 z-[60] p-4 lg:p-6"
-        >
-          <div className="max-w-3xl mx-auto bg-card border border-border rounded-2xl shadow-2xl shadow-black/10 p-5 lg:p-6">
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-full bg-gold/10 flex items-center justify-center shrink-0">
-                <Cookie className="w-5 h-5 text-gold" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-display text-sm font-semibold mb-1">Privacidade & Cookies</h3>
-                <p className="font-body text-xs text-muted-foreground leading-relaxed">
-                  Utilizamos cookies para melhorar sua experiência de navegação e personalizar conteúdos. Ao continuar, você concorda com nossa{" "}
-                  <Link to="/politica-privacidade" className="text-gold hover:underline">Política de Privacidade</Link>.
-                </p>
-              </div>
-              <button onClick={reject} className="text-muted-foreground hover:text-foreground transition-colors shrink-0 p-1">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="flex items-center justify-end gap-3 mt-4">
-              <Button variant="outline" size="sm" className="font-body text-xs rounded-full" onClick={reject}>
-                Rejeitar
-              </Button>
-              <Button size="sm" className="font-body text-xs bg-gold text-white hover:bg-gold-dark rounded-full" onClick={accept}>
-                Aceitar cookies
-              </Button>
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div
+      role="region"
+      aria-label="Aviso de cookies"
+      className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 fixed inset-x-3 bottom-[calc(var(--bottom-nav)+0.75rem)] z-[45] lg:inset-x-auto lg:bottom-6 lg:left-6 lg:max-w-md"
+    >
+      <div className="rounded-2xl border border-cream-400 bg-card p-4 shadow-xl">
+        <p className="font-body text-sm leading-snug text-brown">
+          Usamos cookies para medir visitas e melhorar a loja.{" "}
+          <Link to="/politica-privacidade" className="text-gold-ink underline underline-offset-2">Saiba mais</Link>
+        </p>
+        <div className="mt-3 flex gap-2">
+          <Button variant="outline" size="sm" className="flex-1 font-body" onClick={reject}>Recusar</Button>
+          <Button size="sm" className="flex-1 bg-brown-dark font-body text-cream-100 hover:bg-brown-deep" onClick={accept}>Aceitar</Button>
+        </div>
+      </div>
+    </div>
   );
 };
 

@@ -193,9 +193,9 @@ const ProductReviews = ({ produtoId }: Props) => {
               <div className="flex items-center gap-2 mb-2">
                 <StarRating value={r.nota} />
                 {r.compra_verificada && (
-                  <span className="text-[10px] font-body bg-gold/10 text-gold px-2 py-0.5 rounded-full">Compra verificada</span>
+                  <span className="text-xs font-body bg-gold/10 text-gold-ink px-2 py-0.5 rounded-full">Compra verificada</span>
                 )}
-                <span className="text-[10px] font-body text-muted-foreground ml-auto">
+                <span className="text-xs font-body text-muted-foreground ml-auto">
                   {new Date(r.created_at).toLocaleDateString("pt-BR")}
                 </span>
               </div>
@@ -204,7 +204,7 @@ const ProductReviews = ({ produtoId }: Props) => {
 
               {/* Sensory badges */}
               {(r.aroma || r.sabor || r.finalizacao) && (
-                <div className="flex gap-3 text-[10px] font-body text-cream-700">
+                <div className="flex gap-3 text-xs font-body text-cream-700">
                   {r.aroma && <span>Aroma {r.aroma}/5</span>}
                   {r.sabor && <span>Sabor {r.sabor}/5</span>}
                   {r.finalizacao && <span>Finalização {r.finalizacao}/5</span>}
@@ -214,7 +214,7 @@ const ProductReviews = ({ produtoId }: Props) => {
               {/* Admin response */}
               {r.resposta_admin && (
                 <div className="mt-3 pl-3 border-l-2 border-gold/40">
-                  <p className="text-[10px] font-body font-medium text-gold mb-0.5">Resposta La Régence</p>
+                  <p className="text-xs font-body font-medium text-gold-ink mb-0.5">Resposta La Regence</p>
                   <p className="font-body text-xs text-foreground/70">{r.resposta_admin}</p>
                 </div>
               )}

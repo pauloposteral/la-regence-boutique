@@ -1,72 +1,36 @@
-import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { STORE } from "@/lib/storeInfo";
 
-const StorySection = () => {
-  return (
-    <section className="py-20 lg:py-28 bg-cream-100">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-          >
-            <div className="aspect-[4/5] rounded-2xl overflow-hidden relative">
-              <img
-                src="/images/torrefacao.jpeg"
-                alt="Torrefação artesanal La Régence"
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6">
-                <div className="bg-white/90 backdrop-blur-sm rounded-xl px-5 py-4">
-                   <p className="font-display text-3xl font-bold text-brown-dark">+20</p>
-                   <p className="font-body text-xs text-brown uppercase tracking-wider">anos de tradição</p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="space-y-6"
-          >
-            <p className="text-xs font-body tracking-[0.3em] uppercase text-gold">Nossa História</p>
-            <h2 className="font-display text-3xl lg:text-4xl font-bold leading-tight text-brown-dark">
-              Do grão à xícara,{" "}
-              <span className="italic font-light text-gradient-gold">com paixão</span>
-            </h2>
-            <div className="w-16 h-px bg-gradient-to-r from-gold to-gold-light" />
-            <p className="font-body text-brown leading-relaxed">
-              Desde 2005, a La Régence seleciona os melhores grãos de cafés especiais do Brasil.
-              Nossa torrefação artesanal em Andradina-SP transforma cada lote em uma experiência
-              sensorial única, respeitando o perfil de cada origem.
-            </p>
-            <p className="font-body text-brown leading-relaxed">
-              Trabalhamos diretamente com produtores que compartilham nossa visão de qualidade,
-              sustentabilidade e rastreabilidade do grão à xícara.
-            </p>
-            <div className="grid grid-cols-3 gap-4 pt-4">
-              {[
-                { value: "SCA 80+", label: "Pontuação mínima" },
-                { value: "100%", label: "Rastreável" },
-                { value: "Artesanal", label: "Torrefação" },
-              ].map((item) => (
-                <div key={item.label} className="text-center">
-                  <p className="font-display text-lg font-bold text-gold">{item.value}</p>
-                  <p className="font-body text-xs text-muted-foreground uppercase tracking-wider">{item.label}</p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
+const StorySection = () => (
+  <section className="bg-cream-100 py-16 lg:py-24">
+    <div className="container mx-auto grid items-center gap-10 px-5 lg:grid-cols-[5fr_6fr] lg:gap-20 lg:px-8">
+      <img
+        src="/images/loja/torrefacao-800.webp"
+        srcSet="/images/loja/torrefacao-480.webp 480w, /images/loja/torrefacao-800.webp 800w, /images/loja/torrefacao-1200.webp 1200w"
+        sizes="(max-width: 1024px) 100vw, 45vw"
+        width={800}
+        height={1000}
+        loading="lazy"
+        decoding="async"
+        alt="Paulo Posteral confere os grãos recém-torrados na torrefação La Regence"
+        className="aspect-[4/5] w-full rounded-2xl object-cover"
+      />
+      <div>
+        <h2 className="font-display text-3xl font-semibold text-brown-dark lg:text-5xl">Quem torra é quem serve</h2>
+        <p className="mt-5 max-w-prose font-body text-base leading-relaxed text-brown lg:text-lg">
+          A La Regence abriu as portas em {STORE.foundedYear}, em Andradina, no interior de São Paulo. Hoje a cafeteria tem a própria torrefação, e o café
+          que sai da máquina no balcão é o mesmo que vai no pacote para a sua casa.
+        </p>
+        <p className="mt-4 max-w-prose font-body text-base leading-relaxed text-brown lg:text-lg">
+          Quem acompanha cada torra é o mestre de torra Paulo Posteral, com mais de 20 anos de café.
+        </p>
+        <Link to="/sobre" className="mt-6 inline-flex min-h-11 items-center gap-2 font-body text-base font-medium text-gold-ink hover:underline">
+          Conheça a nossa história <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default StorySection;

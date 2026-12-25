@@ -30,7 +30,7 @@ class ErrorBoundary extends Component<Props, State> {
       return (
         this.props.fallback || (
           <div className="min-h-[50vh] flex flex-col items-center justify-center text-center px-4">
-            <span className="text-5xl mb-4">☕</span>
+            <img src="/tiao/atencao.webp" alt="" width={120} height={120} className="mb-4" />
             <h2 className="font-display text-2xl font-semibold mb-2">Algo deu errado</h2>
             <p className="font-body text-sm text-muted-foreground mb-6 max-w-md">
               Ocorreu um erro inesperado. Tente recarregar a página.

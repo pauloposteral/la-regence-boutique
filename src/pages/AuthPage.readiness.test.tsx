@@ -6,6 +6,7 @@ import AuthPage from "./AuthPage";
 const auth = vi.hoisted(() => ({ getSession: vi.fn(), onAuthStateChange: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth } }));
 vi.mock("@/components/layout/Layout", () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock("@/components/SEOHead", () => ({ default: () => null }));
 vi.mock("@/integrations/lovable", () => ({ lovable: { auth: { signInWithOAuth: vi.fn() } } }));
 
 describe("BAM-181 auth → checkout (simulated session, no credentials/network)", () => {

@@ -1,57 +1,35 @@
-import { formatBRL } from "@/lib/money";
-import { useState, useEffect } from "react";
-import { ShoppingBag } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { motion, AnimatePresence } from "framer-motion";
+import { formatBRL } from "@/lib/money";
 
 interface StickyAddToCartProps {
   productName: string;
   price: number;
   pixPrice: number;
   onAddToCart: () => void;
-  disabled?: boolean;
 }
 
-const StickyAddToCart = ({ productName, price, pixPrice, onAddToCart, disabled }: StickyAddToCartProps) => {
+const SHOW_AFTER_PX = 900;
+
+/** On the phone, the buy button stays at hand after the main one leaves the screen. */
+const StickyAddToCart = ({ productName, price, pixPrice, onAddToCart }: StickyAddToCartProps) => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setVisible(window.scrollY > 400);
-    };
+    const onScroll = () => setVisible(window.scrollY > SHOW_AFTER_PX);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  if (!visible) return null;
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          initial={{ y: 100 }}
-          animate={{ y: 0 }}
-          exit={{ y: 100 }}
-          className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-0 left-0 right-0 z-40 lg:hidden bg-cream-50/98 backdrop-blur-lg border-t border-cream-400 px-4 py-3"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-sm font-semibold truncate text-brown-dark">{productName}</p>
-              <p className="text-xs font-body text-gold font-medium">
-                {formatBRL(pixPrice)} no Pix
-              </p>
-            </div>
-            <Button
-              size="sm"
-              className="font-body text-xs shrink-0 bg-gold text-primary-foreground hover:bg-gold-dark uppercase tracking-wider"
-              onClick={onAddToCart}
-              disabled={disabled}
-            >
-              <ShoppingBag className="w-3.5 h-3.5 mr-1" />
-              {formatBRL(price)}
-            </Button>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div className="fixed inset-x-0 bottom-[var(--bottom-nav)] z-40 flex items-center justify-between gap-4 border-t border-cream-400 bg-cream-50 px-5 py-3 lg:hidden">
+      <p className="min-w-0 font-body leading-tight">
+        <span className="block truncate text-[15px] font-medium text-brown-dark">{productName}</span>
+        <span className="text-sm text-gold-ink">{formatBRL(price)}, {formatBRL(pixPrice)} no Pix</span>
+      </p>
+      <Button onClick={onAddToCart} className="min-h-12 shrink-0 bg-gold px-6 text-base font-semibold text-brown-deep hover:bg-gold-light">Adicionar</Button>
+    </div>
   );
 };
 

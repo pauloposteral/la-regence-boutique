@@ -3,6 +3,7 @@ import Stripe from "npm:stripe@18.5.0";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.57.2";
 import { checkRateLimit, callerKey } from "../_shared/rateLimit.ts";
 import { requireAmount, allocateCheckoutCents, amountCents, checkoutTotals, pickFreeShippingRule } from "../_shared/checkoutAmounts.ts";
+import { buildDeliveryRecord, type ShippingChoice } from "../_shared/orderRecipient.ts";
 
 interface FreteGratisRegra { nome: string; uf: string | null; valor_minimo: number | string }
 interface FreteOpcao { id: string | number; name: string; price: string | number; error?: unknown; company?: { name?: string } | string }
@@ -196,7 +197,8 @@ serve(async (req) => {
         }
         unitPrice = requireAmount(variante.preco);
         if (promoRatio != null && unitPrice !== offerPrice) unitPrice = round2(unitPrice * promoRatio);
-        stock = variante.estoque;
+        // Every grind comes out of the same bags, so the product total is also a limit.
+        stock = Math.min(variante.estoque, produto.estoque);
         if (variante.peso) pesoKg = Number(variante.peso);
       } else {
         unitPrice = offerPrice ?? basePrice;
@@ -218,6 +220,11 @@ serve(async (req) => {
         pesoKg,
         lineSubtotal,
       });
+    }
+
+    for (const [produtoId, produto] of prodMap) {
+      const pedidos = validatedItems.filter((item) => item.produtoId === produtoId).reduce((sum, item) => sum + item.quantidade, 0);
+      if (pedidos > produto.estoque) throw new Error(`Estoque insuficiente para "${produto.nome}". Disponível: ${produto.estoque}`);
     }
 
     subtotal = round2(subtotal);
@@ -262,9 +269,13 @@ serve(async (req) => {
     );
 
     let custoFrete = 0;
-    let freteNomeServico = cupomZeraFrete
-      ? `Frete Grátis (cupom ${cupomCodigo})`
-      : regraFreteNome || "Frete Grátis";
+    // The service the customer chose, kept so the order says how it should travel (free shipping included).
+    const envio: ShippingChoice = {
+      id: freteServicoId ? String(freteServicoId) : null,
+      name: [form.freteCompany, form.freteNome].filter((part) => typeof part === "string" && part).join(" · ")
+        || (cupomZeraFrete ? `Frete grátis (cupom ${codigoCupom})` : regraFreteNome || "Frete grátis"),
+      days: typeof form.fretePrazo === "string" ? form.fretePrazo : null,
+    };
 
     if (!freteGratisAtingido && !cupomZeraFrete) {
       const cepDestino = (form?.cep || "").replace(/\D/g, "");
@@ -279,7 +290,7 @@ serve(async (req) => {
 
       if (opcoes.length === 0) {
         custoFrete = FRETE_FALLBACK;
-        freteNomeServico = "Envio padrão";
+        envio.name = "Envio padrão";
       } else {
         const escolhido = freteServicoId
           ? opcoes.find((o) => String(o.id) === String(freteServicoId))
@@ -288,11 +299,13 @@ serve(async (req) => {
           (a, b) => Number(a.price) - Number(b.price)
         )[0];
         custoFrete = round2(requireAmount(selecionado.price));
-        freteNomeServico = `${typeof selecionado.company === "string" ? selecionado.company : selecionado.company?.name || ""} · ${selecionado.name}`.trim();
+        envio.id = String(selecionado.id);
+        envio.name = `${typeof selecionado.company === "string" ? selecionado.company : selecionado.company?.name || ""} · ${selecionado.name}`.trim();
       }
     }
 
     const total = checkoutTotals(subtotal, desconto, custoFrete, isPix).total;
+    const entrega = buildDeliveryRecord(form, envio);
 
     // === 5.b Drift check BEFORE consuming the coupon or creating order/session ===
     if (expectedTotal != null && amountCents(expectedTotal) !== amountCents(total)) {
@@ -333,15 +346,7 @@ serve(async (req) => {
         metodo_pagamento: isPix ? "pix" : "card",
         presente: form.presente || false,
         mensagem_presente: form.mensagemPresente || null,
-        endereco_entrega: {
-          cep: form.cep,
-          logradouro: form.logradouro,
-          numero: form.numero,
-          complemento: form.complemento,
-          bairro: form.bairro,
-          cidade: form.cidade,
-          estado: form.estado,
-        },
+        endereco_entrega: entrega,
         cupom_id: cupomId,
       })
       .select("id")

@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Bell, CheckCircle, Loader2 } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
+import TiaoPose from "@/components/tiao/TiaoPose";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { emailSchema } from "@/lib/validation";
 
 interface BackInStockNotifyProps {
   produtoId: string;
@@ -11,74 +13,43 @@ interface BackInStockNotifyProps {
   varianteId?: string;
 }
 
+/** Postgres code of a repeated row: this e-mail is already on the list, which is what the customer wants. */
+const ALREADY_LISTED = "23505";
+
 const BackInStockNotify = ({ produtoId, produtoNome, varianteId }: BackInStockNotifyProps) => {
   const { user } = useAuth();
-  const [email, setEmail] = useState(user?.email || "");
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [email, setEmail] = useState(user?.email ?? "");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-  const handleSubmit = async () => {
-    if (!email || !email.includes("@")) return;
-
-    setLoading(true);
-    try {
-      await supabase.from("notify_restock").insert({
-        produto_id: produtoId,
-        variante_id: varianteId || null,
-        email: email.trim().toLowerCase(),
-        user_id: user?.id || null,
-      });
-      setSuccess(true);
-    } catch {
-      // Colisão de índice único (já inscrito) — trata como sucesso para UX
-      setSuccess(true);
-    } finally {
-      setLoading(false);
+  const submit = async () => {
+    const parsed = emailSchema.safeParse(email);
+    if (parsed.success === false) { toast.error("Confira o e-mail"); return; }
+    setSaving(true);
+    const { error } = await supabase.from("notify_restock").insert({ produto_id: produtoId, variante_id: varianteId ?? null, email: parsed.data.toLowerCase(), user_id: user?.id ?? null });
+    setSaving(false);
+    if (error && error.code !== ALREADY_LISTED) {
+      console.error("[produto] aviso de estoque", error);
+      toast.error("Não deu para guardar o seu e-mail agora. Tente de novo.");
+      return;
     }
+    setSaved(true);
   };
 
-  if (success) {
+  if (saved) {
     return (
-      <div className="bg-gold/10 border border-gold/30 rounded-lg px-4 py-4 flex items-center gap-3">
-        <CheckCircle className="w-5 h-5 text-gold shrink-0" />
-        <div>
-          <p className="font-body text-sm font-semibold text-foreground">Você será notificado!</p>
-          <p className="font-body text-xs text-muted-foreground">
-            Enviaremos um e-mail para <span className="font-medium">{email}</span> quando {produtoNome} voltar ao estoque.
-          </p>
-        </div>
+      <div role="status" className="flex items-center gap-4 rounded-2xl bg-cream-200 p-4">
+        <TiaoPose pose="oi" size={72} />
+        <p className="font-body text-base leading-relaxed text-brown">Combinado. Assim que o {produtoNome} voltar, um e-mail vai para <strong className="font-semibold text-brown-dark">{email}</strong>.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-card border border-border rounded-lg px-4 py-4 space-y-3">
-      <div className="flex items-center gap-2">
-        <Bell className="w-4 h-4 text-gold" />
-        <span className="font-body text-sm font-semibold text-foreground">Avise-me quando voltar</span>
-      </div>
-      <p className="font-body text-xs text-muted-foreground">
-        Deixe seu e-mail e avisaremos assim que este café estiver disponível novamente.
-      </p>
-      <div className="flex gap-2">
-        <Input
-          type="email"
-          placeholder="seu@email.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-          className="font-body text-sm h-9"
-        />
-        <Button
-          size="sm"
-          className="font-body text-xs h-9 px-4 shrink-0 bg-gold text-primary-foreground hover:bg-gold-dark rounded-full"
-          onClick={handleSubmit}
-          disabled={loading || !email.includes("@")}
-        >
-          {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Avisar-me"}
-        </Button>
-      </div>
-    </div>
+    <form noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }} className="flex flex-col gap-2 sm:flex-row">
+      <Input type="email" inputMode="email" autoComplete="email" aria-label="Seu e-mail" placeholder="Seu e-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 bg-card font-body text-base md:text-base" />
+      <Button type="submit" disabled={saving} className="h-12 shrink-0 bg-gold px-7 text-base font-semibold text-brown-deep hover:bg-gold-light">{saving ? "Guardando…" : "Me avise"}</Button>
+    </form>
   );
 };
 

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { isDeadPhoto } from "@/lib/productPhotos";
 
 const DynamicBanners = () => {
   const { data: banners = [] } = useQuery({
@@ -12,7 +12,7 @@ const DynamicBanners = () => {
         .select("*")
         .eq("ativo", true)
         .order("ordem");
-      return data || [];
+      return (data || []).filter((banner) => !isDeadPhoto(banner.imagem_url));
     },
   });
 
@@ -22,13 +22,9 @@ const DynamicBanners = () => {
     <section className="py-12 bg-background">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {banners.slice(0, 3).map((banner, i) => (
-            <motion.div
+          {banners.slice(0, 3).map((banner) => (
+            <div
               key={banner.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
             >
               {banner.link ? (
                 <Link to={banner.link} className="block group">
@@ -37,7 +33,7 @@ const DynamicBanners = () => {
               ) : (
                 <BannerCard banner={banner} />
               )}
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

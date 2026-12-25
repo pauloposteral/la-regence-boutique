@@ -20,8 +20,8 @@ const InstitucionalPage = ({ title, seoTitle, seoDesc, children }: { title: stri
 );
 
 export const PoliticaPrivacidadePage = () => (
-  <InstitucionalPage title="Política de Privacidade" seoTitle="Política de Privacidade" seoDesc="Saiba como a La Régence protege seus dados pessoais conforme a LGPD.">
-    <p>A Cafe La Regence Limitada ("La Régence"), inscrita no CNPJ sob o nº 07.717.979/0001-62, com sede na Avenida Guanabara, 2919 — Stella Maris, Andradina-SP, é responsável pelo tratamento dos dados pessoais coletados neste site.</p>
+  <InstitucionalPage title="Política de Privacidade" seoTitle="Política de Privacidade" seoDesc="Saiba como a La Regence protege seus dados pessoais conforme a LGPD.">
+    <p>A Cafe La Regence Limitada ("La Regence"), inscrita no CNPJ sob o nº 07.717.979/0001-62, com sede na Avenida Guanabara, 2919 — Stella Maris, Andradina-SP, é responsável pelo tratamento dos dados pessoais coletados neste site.</p>
     <h2 className="font-display text-xl font-semibold mt-6">1. Dados coletados</h2>
     <p>Coletamos dados pessoais que você nos fornece diretamente, como nome, e-mail, telefone, CPF e endereço de entrega ao criar sua conta ou realizar uma compra.</p>
     <h2 className="font-display text-xl font-semibold mt-6">2. Finalidade do tratamento</h2>
@@ -29,7 +29,7 @@ export const PoliticaPrivacidadePage = () => (
     <h2 className="font-display text-xl font-semibold mt-6">3. Compartilhamento</h2>
     <p>Seus dados poderão ser compartilhados com: transportadoras (para entrega), processadores de pagamento (Stripe), e autoridades quando exigido por lei.</p>
     <h2 className="font-display text-xl font-semibold mt-6">4. Seus direitos (LGPD)</h2>
-    <p>Você pode solicitar acesso, correção, exclusão ou portabilidade dos seus dados a qualquer momento pelo e-mail contato@laregence.com.br.</p>
+    <p>Você pode solicitar acesso, correção, exclusão ou portabilidade dos seus dados a qualquer momento pelo e-mail contato@cafelaregence.com.br.</p>
     <h2 className="font-display text-xl font-semibold mt-6">5. Segurança</h2>
     <p>Utilizamos criptografia SSL/TLS, autenticação segura e práticas de segurança da informação para proteger seus dados.</p>
     <p className="text-muted-foreground text-xs mt-8">Última atualização: Março de 2026.</p>
@@ -37,44 +37,39 @@ export const PoliticaPrivacidadePage = () => (
 );
 
 export const TermosPage = () => (
-  <InstitucionalPage title="Termos de Uso" seoTitle="Termos de Uso" seoDesc="Termos e condições gerais de uso da loja La Régence Cafés Especiais.">
-    <p>Ao utilizar o site laregence.com.br, você concorda com estes termos de uso.</p>
+  <InstitucionalPage title="Termos de Uso" seoTitle="Termos de Uso" seoDesc="Termos e condições gerais de uso da loja La Regence Cafés Especiais.">
+    <p>Ao utilizar o site cafelaregence.com.br, você concorda com estes termos de uso.</p>
     <h2 className="font-display text-xl font-semibold mt-6">1. Produtos</h2>
     <p>Os cafés disponíveis em nosso site são de produção artesanal e podem ter variações naturais. As imagens são ilustrativas e as descrições sensoriais são baseadas em degustação profissional.</p>
     <h2 className="font-display text-xl font-semibold mt-6">2. Preços e pagamento</h2>
     <p>Os preços são em Reais (R$) e incluem todos os impostos. Aceitamos cartão de crédito (via Stripe) e Pix. Descontos de Pix são aplicados automaticamente no checkout.</p>
     <h2 className="font-display text-xl font-semibold mt-6">3. Conta do usuário</h2>
-    <p>Você é responsável por manter a segurança da sua conta e senha. A La Régence não se responsabiliza por acessos não autorizados decorrentes de negligência do usuário.</p>
+    <p>Você é responsável por manter a segurança da sua conta e senha. A La Regence não se responsabiliza por acessos não autorizados decorrentes de negligência do usuário.</p>
     <h2 className="font-display text-xl font-semibold mt-6">4. Propriedade intelectual</h2>
-    <p>Todo o conteúdo deste site (textos, imagens, logotipos, design) é propriedade da La Régence e protegido por direitos autorais.</p>
+    <p>Todo o conteúdo deste site (textos, imagens, logotipos, design) é propriedade da La Regence e protegido por direitos autorais.</p>
     <p className="text-muted-foreground text-xs mt-8">Última atualização: Março de 2026.</p>
   </InstitucionalPage>
 );
 
 export const FretePage = () => (
-  <InstitucionalPage title="Política de Frete" seoTitle="Frete e Entregas" seoDesc="Informações sobre frete, prazos de entrega e rastreamento de pedidos da La Régence.">
+  <InstitucionalPage title="Política de Frete" seoTitle="Frete e Entregas" seoDesc="Informações sobre frete, prazos de entrega e rastreamento de pedidos da La Regence.">
     <h2 className="font-display text-xl font-semibold">Frete grátis</h2>
-    <p>Oferecemos frete grátis para pedidos acima de <strong>R$ 150,00</strong> para todo o Brasil.</p>
+    <p>O frete é grátis nas compras acima de <strong>R$ 100,00</strong> para o estado de São Paulo e acima de <strong>R$ 150,00</strong> para o resto do Brasil. O valor conta depois dos descontos.</p>
     <h2 className="font-display text-xl font-semibold mt-6">Prazo de entrega</h2>
-    <p>O prazo de entrega varia conforme a região:</p>
-    <ul className="list-disc pl-6 space-y-1">
-      <li><strong>Sudeste:</strong> 3 a 5 dias úteis</li>
-      <li><strong>Sul e Centro-Oeste:</strong> 5 a 8 dias úteis</li>
-      <li><strong>Norte e Nordeste:</strong> 7 a 12 dias úteis</li>
-    </ul>
+    <p>O prazo depende da sua cidade e da transportadora. Ele aparece na página de cada café e no fechamento do pedido, assim que você informa o CEP.</p>
     <h2 className="font-display text-xl font-semibold mt-6">Assinantes do Clube</h2>
-    <p>Todos os assinantes do Clube La Régence têm <strong>frete grátis</strong> em todas as entregas da assinatura, independentemente do valor.</p>
+    <p>Quem assina o Clube La Regence tem <strong>frete grátis</strong> em todas as entregas da assinatura, independentemente do valor.</p>
     <h2 className="font-display text-xl font-semibold mt-6">Rastreamento</h2>
-    <p>Após o envio, você receberá um e-mail com o código de rastreamento. Também é possível acompanhar pela sua <Link to="/conta" className="text-gold hover:underline">área do cliente</Link>.</p>
+    <p>Após o envio, você receberá um e-mail com o código de rastreamento. Também é possível acompanhar pela sua <Link to="/conta" className="text-gold-ink hover:underline">área do cliente</Link>.</p>
   </InstitucionalPage>
 );
 
 export const TrocasPage = () => (
-  <InstitucionalPage title="Trocas e Devoluções" seoTitle="Trocas e Devoluções" seoDesc="Política de trocas, devoluções e reembolso da La Régence Cafés Especiais.">
+  <InstitucionalPage title="Trocas e Devoluções" seoTitle="Trocas e Devoluções" seoDesc="Política de trocas, devoluções e reembolso da La Regence Cafés Especiais.">
     <h2 className="font-display text-xl font-semibold">Direito de arrependimento</h2>
     <p>Conforme o Código de Defesa do Consumidor, você pode desistir da compra em até <strong>7 dias corridos</strong> após o recebimento, desde que o produto esteja lacrado e em sua embalagem original.</p>
     <h2 className="font-display text-xl font-semibold mt-6">Produtos com defeito</h2>
-    <p>Se o produto chegar avariado ou com defeito de fabricação, entre em contato conosco em até 30 dias pelo e-mail <a href="mailto:contato@laregence.com.br" className="text-gold hover:underline">contato@laregence.com.br</a> ou WhatsApp <a href="tel:+5518996540883" className="text-gold hover:underline">(18) 99654-0883</a>.</p>
+    <p>Se o produto chegar avariado ou com defeito de fabricação, entre em contato conosco em até 30 dias pelo e-mail <a href="mailto:contato@cafelaregence.com.br" className="text-gold-ink hover:underline">contato@cafelaregence.com.br</a> ou WhatsApp <a href="tel:+5518996540883" className="text-gold-ink hover:underline">(18) 99654-0883</a>.</p>
     <h2 className="font-display text-xl font-semibold mt-6">Como solicitar</h2>
     <ol className="list-decimal pl-6 space-y-1">
       <li>Entre em contato informando o número do pedido</li>
@@ -115,22 +110,22 @@ export const ContatoPage = () => {
   };
 
   return (
-    <InstitucionalPage title="Fale Conosco" seoTitle="Contato" seoDesc="Entre em contato com a La Régence por WhatsApp, e-mail ou formulário. Atendimento de Seg a Sáb, 8h às 18h.">
-      <p>Estamos à disposição para ajudá-lo! Entre em contato por um dos canais abaixo:</p>
+    <InstitucionalPage title="Fale Conosco" seoTitle="Contato" seoDesc="Entre em contato com a La Regence por WhatsApp, e-mail ou formulário. Atendimento de Seg a Sáb, 8h às 18h.">
+      <p>Escolha o jeito mais fácil para você:</p>
       <div className="grid sm:grid-cols-2 gap-4 mt-6 not-prose">
         <div className="border border-border rounded-xl p-5">
-          <h3 className="font-display text-base font-semibold mb-2">📱 WhatsApp</h3>
+          <h3 className="font-display text-base font-semibold mb-2">WhatsApp</h3>
           <p className="font-body text-sm text-muted-foreground mb-3">Atendimento rápido de Seg a Sáb, 8h às 18h</p>
-          <a href="https://wa.me/5518996540883?text=Olá! Gostaria de mais informações sobre os cafés La Régence." target="_blank" rel="noopener noreferrer" className="font-body text-sm text-gold hover:underline font-medium">(18) 99654-0883</a>
+          <a href="https://wa.me/5518996540883?text=Olá! Gostaria de mais informações sobre os cafés La Regence." target="_blank" rel="noopener noreferrer" className="font-body text-sm text-gold-ink hover:underline font-medium">(18) 99654-0883</a>
         </div>
         <div className="border border-border rounded-xl p-5">
-          <h3 className="font-display text-base font-semibold mb-2">✉️ E-mail</h3>
+          <h3 className="font-display text-base font-semibold mb-2">E-mail</h3>
           <p className="font-body text-sm text-muted-foreground mb-3">Respondemos em até 24h úteis</p>
-          <a href="mailto:contato@laregence.com.br" className="font-body text-sm text-gold hover:underline font-medium">contato@laregence.com.br</a>
+          <a href="mailto:contato@cafelaregence.com.br" className="font-body text-sm text-gold-ink hover:underline font-medium">contato@cafelaregence.com.br</a>
         </div>
       </div>
       <div className="border border-border rounded-xl p-5 mt-4 not-prose">
-        <h3 className="font-display text-base font-semibold mb-2">📍 Endereço</h3>
+        <h3 className="font-display text-base font-semibold mb-2">Endereço</h3>
         <p className="font-body text-sm text-muted-foreground">
           Av. Guanabara, 2919 — Stella Maris, Andradina-SP<br />
           Seg a Sáb, 8h às 18h
@@ -141,7 +136,7 @@ export const ContatoPage = () => {
       <div className="border border-border rounded-xl p-5 mt-4 not-prose">
         <h3 className="font-display text-base font-semibold mb-4">Envie uma mensagem</h3>
         {submitted ? (
-          <p className="font-body text-sm text-gold font-medium">✅ Mensagem enviada com sucesso! Retornaremos em breve.</p>
+          <p className="font-body text-sm text-gold-ink font-medium">Mensagem enviada. A gente responde por e-mail.</p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
             <input
@@ -154,9 +149,9 @@ export const ContatoPage = () => {
               autoComplete="off"
               aria-hidden="true"
             />
-            <input className="w-full border border-border rounded-lg px-3 py-2 font-body text-sm focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors" placeholder="Seu nome" value={formData.nome} onChange={(e) => setFormData(f => ({ ...f, nome: e.target.value }))} required maxLength={100} />
-            <input type="email" className="w-full border border-border rounded-lg px-3 py-2 font-body text-sm focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors" placeholder="Seu e-mail" value={formData.email} onChange={(e) => setFormData(f => ({ ...f, email: e.target.value }))} required maxLength={255} />
-            <select className="w-full border border-border rounded-lg px-3 py-2 font-body text-sm focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors" value={formData.assunto} onChange={(e) => setFormData(f => ({ ...f, assunto: e.target.value }))}>
+            <input className="w-full border border-border rounded-lg px-3 py-3 font-body text-base focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors" aria-label="Seu nome" autoComplete="name" placeholder="Seu nome" value={formData.nome} onChange={(e) => setFormData(f => ({ ...f, nome: e.target.value }))} required maxLength={100} />
+            <input type="email" className="w-full border border-border rounded-lg px-3 py-3 font-body text-base focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors" aria-label="Seu e-mail" autoComplete="email" placeholder="Seu e-mail" value={formData.email} onChange={(e) => setFormData(f => ({ ...f, email: e.target.value }))} required maxLength={255} />
+            <select aria-label="Assunto" className="w-full border border-border rounded-lg px-3 py-3 font-body text-base focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors" value={formData.assunto} onChange={(e) => setFormData(f => ({ ...f, assunto: e.target.value }))}>
               <option value="">Selecione o assunto</option>
               <option value="Dúvida">Dúvida</option>
               <option value="Sugestão">Sugestão</option>
@@ -164,8 +159,8 @@ export const ContatoPage = () => {
               <option value="Parceria">Parceria</option>
               <option value="Outro">Outro</option>
             </select>
-            <textarea className="w-full border border-border rounded-lg px-3 py-2 font-body text-sm min-h-[100px] focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors" placeholder="Sua mensagem" value={formData.mensagem} onChange={(e) => setFormData(f => ({ ...f, mensagem: e.target.value }))} required maxLength={2000} />
-            <button type="submit" disabled={sending} className="bg-gold text-primary-foreground px-6 py-2 rounded-full font-body text-sm font-medium tracking-wider uppercase hover:bg-gold-light transition-colors disabled:opacity-50">
+            <textarea className="w-full border border-border rounded-lg px-3 py-2 font-body text-sm min-h-[100px] focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors" aria-label="Sua mensagem" placeholder="Sua mensagem" value={formData.mensagem} onChange={(e) => setFormData(f => ({ ...f, mensagem: e.target.value }))} required maxLength={2000} />
+            <button type="submit" disabled={sending} className="bg-gold text-brown-deep px-6 py-2 rounded-full font-body text-sm font-medium tracking-wider uppercase hover:bg-gold-light transition-colors disabled:opacity-50">
               {sending ? "Enviando..." : "Enviar"}
             </button>
           </form>
@@ -177,9 +172,9 @@ export const ContatoPage = () => {
 
 export const RastreamentoPage = () => {
   return (
-    <InstitucionalPage title="Rastrear Pedido" seoTitle="Rastrear Pedido" seoDesc="Acompanhe o status do seu pedido La Régence em tempo real.">
-      <p>Para rastrear seu pedido, acesse sua <Link to="/conta" className="text-gold hover:underline font-medium">área do cliente</Link> e veja o status e código de rastreamento na aba "Pedidos".</p>
-      <p>Se você comprou como visitante, entre em contato pelo <a href="https://wa.me/5518996540883" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">WhatsApp</a> informando o e-mail usado na compra e ajudaremos a localizar seu pedido.</p>
+    <InstitucionalPage title="Rastrear Pedido" seoTitle="Rastrear Pedido" seoDesc="Acompanhe o status do seu pedido La Regence em tempo real.">
+      <p>Para rastrear seu pedido, acesse sua <Link to="/conta" className="text-gold-ink hover:underline font-medium">área do cliente</Link> e veja o status e código de rastreamento na aba "Pedidos".</p>
+      <p>Se você comprou como visitante, entre em contato pelo <a href="https://wa.me/5518996540883" target="_blank" rel="noopener noreferrer" className="text-gold-ink hover:underline">WhatsApp</a> informando o e-mail usado na compra e ajudaremos a localizar seu pedido.</p>
     </InstitucionalPage>
   );
 };

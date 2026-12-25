@@ -24,7 +24,7 @@ const TierProgress = ({ points, compact = false }: Props) => {
     <div className="bg-gradient-to-br from-gold/10 via-gold/5 to-transparent border border-gold/20 rounded-2xl p-6">
       <div className="flex items-start justify-between mb-4">
         <div>
-          <p className="font-body text-[10px] text-muted-foreground uppercase tracking-[0.2em] mb-1">
+          <p className="font-body text-xs text-muted-foreground uppercase tracking-[0.2em] mb-1">
             Seu nível
           </p>
           <div className="flex items-center gap-2">
@@ -33,9 +33,9 @@ const TierProgress = ({ points, compact = false }: Props) => {
           </div>
         </div>
         <div className="text-right">
-          <Award className="w-6 h-6 text-gold ml-auto mb-1" />
-          <p className="font-display text-2xl font-bold text-gold">{points}</p>
-          <p className="font-body text-[10px] text-muted-foreground uppercase tracking-wider">pontos</p>
+          <Award className="w-6 h-6 text-gold-ink ml-auto mb-1" />
+          <p className="font-display text-2xl font-bold text-gold-ink">{points}</p>
+          <p className="font-body text-xs text-muted-foreground uppercase tracking-wider">pontos</p>
         </div>
       </div>
 
@@ -53,7 +53,7 @@ const TierProgress = ({ points, compact = false }: Props) => {
           </div>
         </>
       ) : (
-        <p className="font-body text-xs text-gold text-center mt-2">
+        <p className="font-body text-xs text-gold-ink text-center mt-2">
           ✨ Você atingiu o nível máximo. Aproveite todos os benefícios.
         </p>
       )}
@@ -61,7 +61,7 @@ const TierProgress = ({ points, compact = false }: Props) => {
       <ul className="mt-4 space-y-1">
         {tier.perks.map((perk) => (
           <li key={perk} className="font-body text-xs text-foreground/70 flex items-start gap-2">
-            <span className="text-gold mt-0.5">✓</span> {perk}
+            <span className="text-gold-ink mt-0.5">✓</span> {perk}
           </li>
         ))}
       </ul>

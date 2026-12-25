@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { clubPlanOf } from "../_shared/clubPrices.ts";
 import { ensureCicloAndNotify } from "../_shared/subscriptions.ts";
 
 const corsHeaders = {
@@ -29,6 +30,7 @@ serve(async (req) => {
    * Retorna o id local da assinatura.
    */
   async function upsertAssinatura(sub: Stripe.Subscription): Promise<string | null> {
+    if (!clubPlanOf(sub)) return null; // Assinatura de outro produto da mesma conta do Stripe.
     const meta = sub.metadata || {};
     const userId = meta.user_id;
     if (!userId) {
@@ -359,6 +361,7 @@ serve(async (req) => {
         } catch (e) {
           console.warn(`⚠️ Não foi possível buscar a subscription ${subId}:`, e);
         }
+        if (sub && !clubPlanOf(sub)) break;
         const assinaturaId = sub ? await upsertAssinatura(sub) : null;
 
         const fallbackId = assinaturaId
@@ -396,6 +399,10 @@ serve(async (req) => {
     });
   } catch (error: any) {
     console.error("❌ Webhook processing error:", error);
+    // O Stripe reenvia o evento depois de um 500. Sem apagar o registro, o reenvio seria tratado como
+    // duplicata e um pedido pago ficaria pendente para sempre.
+    const { error: undoErr } = await supabaseAdmin.from("webhook_events").delete().eq("event_id", event.id);
+    if (undoErr) console.error(`❌ Evento ${event.id} ficou marcado como processado:`, undoErr.message);
     return new Response(JSON.stringify({ error: error.message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

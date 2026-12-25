@@ -5,7 +5,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { CartProvider } from "@/contexts/CartContext";
-import { CompareProvider } from "@/contexts/CompareContext";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -28,10 +27,8 @@ const AssinaturaEnderecoPage = lazy(() => import("./pages/AssinaturaEnderecoPage
 const BlogPage = lazy(() => import("./pages/BlogPage"));
 const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
 const SobrePage = lazy(() => import("./pages/SobrePage"));
-const QuizPage = lazy(() => import("./pages/QuizPage"));
 const PagamentoSucessoPage = lazy(() => import("./pages/PagamentoSucessoPage"));
 const FavoritosPage = lazy(() => import("./pages/FavoritosPage"));
-const CompararPage = lazy(() => import("./pages/CompararPage"));
 const FAQPage = lazy(() => import("./pages/FAQPage"));
 const NewsletterConfirmPage = lazy(() => import("./pages/NewsletterConfirmPage"));
 const RastreioPage = lazy(() => import("./pages/RastreioPage"));
@@ -72,11 +69,8 @@ const queryClient = new QueryClient({
 });
 
 const Loading = () => (
-  <div className="min-h-screen bg-background flex items-center justify-center flex-col gap-4">
-    <div className="w-16 h-16 rounded-full border border-gold/25 flex items-center justify-center bg-gold/[0.03] animate-pulse">
-      <span className="font-display text-sm font-semibold text-gold">LR</span>
-    </div>
-    <span className="font-body text-xs text-muted-foreground tracking-[0.2em] uppercase animate-pulse">Carregando…</span>
+  <div className="flex min-h-screen items-center justify-center bg-background" role="status" aria-label="Carregando">
+    <img src="/images/logo-laregence-480.webp" alt="" width={96} height={83} className="w-24 animate-pulse opacity-60" />
   </div>
 );
 
@@ -101,10 +95,10 @@ function BasketsShortcut() {
 const App = () => (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
-        <CompareProvider>
         <TooltipProvider>
           <Toaster />
-          <Sonner />
+          {/* At the top: at the bottom it covered the button that finishes the purchase. */}
+          <Sonner position="top-center" />
           <BrowserRouter>
             <ErrorBoundary>
               <Suspense fallback={<Loading />}>
@@ -128,13 +122,14 @@ const App = () => (
                   <Route path="/blog" element={<BlogPage />} />
                   <Route path="/blog/:slug" element={<BlogPostPage />} />
                   <Route path="/sobre" element={<SobrePage />} />
-                  <Route path="/quiz" element={<QuizPage />} />
+                  {/* The Tião asks the same questions the old quiz did, so its address opens him. */}
+                  <Route path="/quiz" element={<Navigate replace to="/cafes?tiao=cafe" />} />
                   <Route path="/pagamento-sucesso" element={<PagamentoSucessoPage />} />
                   <Route path="/pagamento-erro" element={<PagamentoErroPage />} />
                   <Route path="/rastreio" element={<RastreioPage />} />
                   <Route path="/favoritos" element={<FavoritosPage />} />
                   <Route path="/faq" element={<FAQPage />} />
-                  <Route path="/comparar" element={<CompararPage />} />
+                  <Route path="/comparar" element={<LegacyEntrance to="/cafes" />} />
                   <Route path="/newsletter/confirmar" element={<NewsletterConfirmPage />} />
                   <Route path="/contato" element={<LazyContato />} />
                   <Route path="/politica-privacidade" element={<LazyPolitica />} />
@@ -161,7 +156,6 @@ const App = () => (
             </ErrorBoundary>
           </BrowserRouter>
         </TooltipProvider>
-        </CompareProvider>
       </CartProvider>
     </QueryClientProvider>
 );
