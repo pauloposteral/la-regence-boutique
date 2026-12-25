@@ -616,6 +616,70 @@ export type Database = {
         }
         Relationships: []
       }
+      envios: {
+        Row: {
+          ciclo_id: string | null
+          codigo_rastreio: string | null
+          created_at: string
+          criado_por: string | null
+          custo: number | null
+          erro: string | null
+          etiqueta_url: string | null
+          id: string
+          me_order_id: string | null
+          pedido_id: string | null
+          servico: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ciclo_id?: string | null
+          codigo_rastreio?: string | null
+          created_at?: string
+          criado_por?: string | null
+          custo?: number | null
+          erro?: string | null
+          etiqueta_url?: string | null
+          id?: string
+          me_order_id?: string | null
+          pedido_id?: string | null
+          servico?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          ciclo_id?: string | null
+          codigo_rastreio?: string | null
+          created_at?: string
+          criado_por?: string | null
+          custo?: number | null
+          erro?: string | null
+          etiqueta_url?: string | null
+          id?: string
+          me_order_id?: string | null
+          pedido_id?: string | null
+          servico?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "envios_ciclo_id_fkey"
+            columns: ["ciclo_id"]
+            isOneToOne: true
+            referencedRelation: "assinatura_ciclos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "envios_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: true
+            referencedRelation: "pedidos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favoritos: {
         Row: {
           created_at: string
