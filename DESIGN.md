@@ -5,6 +5,12 @@ colors:
   gold: "hsl(38 45% 58%)"
   gold-light: "hsl(39 52% 67%)"
   gold-ink: "hsl(34 47% 29%)"
+  # Colours of the LR Caramelo pack, since December 2026.
+  plum: "#312038"
+  marigold: "#ef9d12"
+  cherry: "#a81b1a"
+  leaf: "#1b473b"
+  label: "#ead299"
 typography:
   display:
     fontFamily: "La Regence Display, serif"
@@ -25,7 +31,12 @@ store looks ships only after Paulo sees the before and after and says yes.
 
 ## Colors
 Light background, dark brown text. The main button is gold with `brown-deep` text. Dark surfaces (`brown-deep`) are the
-cinema: the opening, the strip, the club panel. Video content owns the whole TV viewport; chrome is quiet.
+cinema: the opening. Video content owns the whole TV viewport; chrome is quiet.
+
+The colours that keep the store from being monotonous come from the LR Caramelo pack: the aubergine of the bag (`plum`), the orange of the
+print (`marigold`), the coffee cherry (`cherry`), its leaf (`leaf`) and the paper of the label (`label`). `src/lib/tones.ts` says which text goes on
+each one. A subject keeps its colour in every page: coffees marigold, club cherry, guides and contact leaf, returns cherry, tracking and legal
+pages plum, the foot of the store plum. On marigold the text is `plum`, never white. Gold stays for the button that finishes something.
 
 ## Typography
 La Regence Display is the store's own letter: Playfair Display Black (OFL, renamed) with coffee beans for the acute accents.
@@ -82,6 +93,16 @@ Existing app-wide UX/lint debt is outside this feature's scope.
   the machine and the beans are never covered.
 - **Photo page** (`AlbumFrame`): the photo fills the top of the phone or the left half of the computer, edge to edge.
   Coffee, club, history, sign-in and guides use it.
+- **Colour band** (`ColorBand`): opening of the pages without an album photo. One tone, the title, one sentence and an object photographed on
+  that very colour, so it stands on the page; without a photo, the coffee branch of the pack (`CoffeeBranch`).
+- **Stamped edge** (`stamp-foot`, `stamp-head`, `stamp-paper`): the edge of the label on the pack. It is the only way two colours meet.
+- **Tables** (`LabelTable`): every table is the paper label of the pack, a real `<table>` with caption and headers, at most three columns on the phone
+  when the cells have sentences. The contents live in `src/lib/storeTables.ts` and go to the page and to the HTML made at build time.
+- **Help pages** (`HelpPage`): shipping, returns, questions, contact, tracking and legal texts share one frame.
+- **One left edge**: on the computer everything starts where the logo row starts, `max-w-[90rem]` with `4.5vw` at the sides. A narrower
+  text limits its own width and keeps that edge. The photo pages start at the second half.
+- **Guides** (`src/content/guides.ts`): kept with the code, with their own photo, tables and steps. An article published in the admin with the same address wins.
+- **E-mails**: see `docs/emails.md`.
 - **Lines, not cards.** Lists are separated by hairlines (`FactList`, `RowLink`). A border around something means it can be chosen (`choiceRow`, `choicePill`).
 - **One action per screen.** On the phone the coffee and the club bring their own bar (`ActionBar`) with price and button, in place of
   the store menu. Nothing floats over it.

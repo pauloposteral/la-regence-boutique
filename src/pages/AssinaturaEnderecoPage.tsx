@@ -73,7 +73,7 @@ const AssinaturaEnderecoPage = () => {
         </Notice>
       )}
       {screen === "form" && (
-        <div className="mx-auto max-w-2xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
+        <div className="mx-auto max-w-[90rem] px-5 pb-12 pt-6 lg:px-[4.5vw] lg:pb-24 lg:pt-16 [&>*]:max-w-2xl">
           <PageTitle title={nome ? `${nome}, falta só o endereço` : "Falta só o endereço"}>
             A sua assinatura {plano ? `${plano} ` : ""}está confirmada. Com o endereço, o café sai em até 3 dias úteis.
           </PageTitle>

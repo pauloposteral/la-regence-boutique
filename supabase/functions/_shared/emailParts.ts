@@ -52,7 +52,8 @@ export const button = (href: string, label: string) =>
   `<p style="margin:24px 0 16px"><a href="${href}" style="display:inline-block;background:${GOLD};color:${ON_GOLD};text-decoration:none;padding:15px 30px;border-radius:999px;font:600 17px/1.3 ${SANS}">${label}</a></p>`;
 
 const edge = (name: string) => `<img src="${PICTURES}/${name}.png" width="600" height="8" alt="" style="display:block;width:100%;height:8px;border:0">`;
-const cell = `font:400 16px/1.4 ${SANS};color:${PLUM};vertical-align:top;text-align:left`;
+/** WHY the break inside a word: a tracking code or an address of e-mail is wider than the column of a small phone. */
+const cell = `font:400 16px/1.4 ${SANS};color:${PLUM};vertical-align:top;text-align:left;overflow-wrap:anywhere;word-break:break-word`;
 
 /** The label of the pack: stamped edges and thin rules, around one real table. */
 function label(caption: string, head: string, rows: string): string {
@@ -132,8 +133,8 @@ export function page({ title, preview, tone, photo, heading, body, leave }: Page
 <style>@font-face{font-family:'La Regence Display';src:url('${SITE}/fonts/la-regence-display.woff2') format('woff2')}@media (max-width:480px){.lr-in{padding-left:20px!important;padding-right:20px!important}.lr-h1{font-size:33px!important}}</style></head>
 <body style="margin:0;padding:0;background:${PAPER}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${preview}</div>
-<div lang="pt-BR" dir="ltr"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER}"><tr><td align="center" style="padding:18px 10px 28px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:22px;overflow:hidden;text-align:left">
+<div lang="pt-BR" dir="ltr"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;background:${PAPER}"><tr><td align="center" style="padding:18px 10px 28px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;table-layout:fixed;background:#ffffff;border-radius:22px;overflow:hidden;text-align:left">
 <tr><td align="center" style="padding:14px 20px 12px"><a href="${SITE}"><img src="${SITE}/images/logo-laregence-email.png" width="92" height="80" alt="Café La Regence, ir para a loja" style="display:block;border:0"></a></td></tr>
 <tr><td bgcolor="${ground}" style="background:${ground}"><div class="lr-in" style="padding:28px 32px ${photo ? 6 : 28}px"><h1 class="lr-h1" style="margin:0;font:700 40px/1.04 ${SERIF};letter-spacing:-.01em;color:${onGround}">${heading}</h1></div>
 ${photo ? `<img src="${PICTURES}/${photo}.jpg" width="600" alt="" style="display:block;width:100%;height:auto;border:0">` : ""}</td></tr>
