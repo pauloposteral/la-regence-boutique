@@ -16,8 +16,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { useShippingQuote, type CouponPreview } from "@/hooks/useShippingQuote";
 import { supabase } from "@/integrations/supabase/client";
 import { trackBeginCheckout } from "@/lib/analytics";
+import { recallCep } from "@/lib/cepMemory";
 import { loadSavedCustomer, saveAddress } from "@/lib/checkoutPrefill";
 import { errorBody, serverReason } from "@/lib/functionError";
+import { maskCep } from "@/lib/masks";
 import { formatBRL, moneyValue } from "@/lib/money";
 import { addressSchema, customerSchema, fieldErrors } from "@/lib/validation";
 import { amountCents, checkoutTotals } from "../../supabase/functions/_shared/checkoutAmounts";
@@ -73,6 +75,8 @@ const CheckoutPage = () => {
 
   const goTo = (next: number) => {
     setErrors({});
+    // The CEP already typed on the coffee page. Only on an empty form: a saved address wins.
+    if (next === DELIVERY && !form.cep && !form.logradouro && recallCep()) update({ cep: maskCep(recallCep()) });
     setStep(next);
     top.current?.scrollIntoView?.({ block: "start" });
   };

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import ActionBar from "@/components/album/ActionBar";
 import BackInStockNotify from "@/components/product/BackInStockNotify";
 import FavoriteButton from "@/components/product/FavoriteButton";
+import PackPicker from "@/components/product/PackPicker";
 import ShippingCalculator from "@/components/product/ShippingCalculator";
 import RowLink from "@/components/RowLink";
 import { MonthlyOffer, PurchaseMode, type Mode } from "@/components/product/PurchaseMode";
@@ -17,6 +18,7 @@ import { CLUB_FROM_PRICE, CLUB_PLANS, PACK_GRAMS, clubLink } from "@/lib/clubPla
 import { GRIND_LABELS, grindFromParam, weightLabel, type Grind } from "@/lib/grind";
 import { cartPixTotal, formatBRL, safePixPrice, variantPromo } from "@/lib/money";
 import { listNotes } from "@/lib/notes";
+import { packOffers } from "@/lib/packOffers";
 import { CLUB_PHOTO } from "@/lib/productPhotos";
 
 interface Variant { id: string; moagem: Grind; peso: number; preco: number; estoque: number }
@@ -56,6 +58,7 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
   // Every grind comes out of the same bags, so the product total is also a limit.
   const stock = Math.min(variant?.estoque ?? product.estoque, product.estoque);
   const available = stock > 0;
+  const offers = packOffers(current, stock);
 
   // The club sends packs of 250 g, so only this size can become a subscription from here.
   const inClub = available && isCoffee(product) && weight === PACK_GRAMS;
@@ -122,7 +125,8 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
         <MonthlyOffer slug={product.slug} grind={grind} />
       ) : available ? (
         <>
-          <div className="mt-6 flex items-center gap-3 lg:mt-8">
+          {offers.length > 1 && <PackPicker offers={offers} quantity={quantity} onChange={setQuantity} />}
+          <div className="mt-4 flex items-center gap-3 lg:mt-6">
             <div className="flex shrink-0 items-center rounded-full border border-cream-600 bg-card">
               <Button variant="ghost" size="icon" aria-label="Diminuir quantidade" disabled={quantity <= 1} onClick={() => setQuantity((n) => Math.max(1, n - 1))}><Minus /></Button>
               <span className="w-7 text-center font-body text-base tabular-nums" aria-live="polite">{quantity}</span>
