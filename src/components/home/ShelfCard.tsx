@@ -17,7 +17,7 @@ const ShelfCard = ({ product, mode }: { product: Produto; mode: Mode }) => {
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-cream-400 bg-background">
-      <Link to={page} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/5] overflow-hidden bg-photo lg:aspect-[5/4]">
+      <Link to={page} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/5] overflow-hidden bg-photo lg:aspect-square">
         {pack ? <OptimizedImage src={pack.url} alt="" sizes="(min-width: 1024px) 45vw, 78vw" className="object-[50%_85%] transition-transform duration-700 motion-safe:group-hover:scale-[1.04]" /> : <PhotoPlaceholder label={product.nome} />}
         {cup && (
           <span className="absolute inset-0 hidden opacity-0 transition-opacity duration-500 group-hover:opacity-100 lg:block">
