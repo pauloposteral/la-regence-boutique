@@ -97,7 +97,8 @@ const App = () => (
       <CartProvider>
         <TooltipProvider>
           <Toaster />
-          <Sonner />
+          {/* At the top: at the bottom it covered the button that finishes the purchase. */}
+          <Sonner position="top-center" />
           <BrowserRouter>
             <ErrorBoundary>
               <Suspense fallback={<Loading />}>

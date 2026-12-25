@@ -142,24 +142,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const prodMap = new Map((produtos || []).map((p) => [p.id, p]));
       const varMap = new Map((variantes || []).map((v) => [v.id, v]));
       let updated = false;
+      let repriced = false;
 
-      const validated = currentItems.map((item) => {
-          const prod = prodMap.get(item.produtoId);
+      // Both reads worked, so what is missing left the store: keeping it would block the payment forever.
+      const gone = currentItems.filter((item) => !prodMap.has(item.produtoId) || (item.varianteId && !varMap.has(item.varianteId)));
+      if (gone.length > 0) {
+        const keys = new Set(gone.map((item) => getKey(item.produtoId, item.varianteId)));
+        setItems((prev) => prev.filter((item) => !keys.has(getKey(item.produtoId, item.varianteId))));
+        toast.info(`${gone.map((item) => item.nome).join(", ")} saiu da loja e foi tirado do carrinho.`);
+        updated = true;
+      }
+
+      const validated = currentItems.filter((item) => !gone.includes(item)).map((item) => {
+          const prod = prodMap.get(item.produtoId)!;
           const variant = item.varianteId ? varMap.get(item.varianteId) : null;
-          if (!prod || (item.varianteId && !variant)) throw new Error("Preço indisponível");
           const newPreco = moneyValue(variant?.preco ?? prod.preco);
           const newPromo = variantPromo(prod.preco, prod.preco_promocional, newPreco);
           if (newPreco !== item.preco || newPromo !== item.precoPromocional) {
             updated = true;
+            repriced = true;
             return { ...item, preco: newPreco, precoPromocional: newPromo };
           }
           return item;
         });
-      if (updated) setItems((prev) => prev.map((item) => {
+      if (repriced) setItems((prev) => prev.map((item) => {
         const fresh = validated.find((v) => getKey(v.produtoId, v.varianteId) === getKey(item.produtoId, item.varianteId));
         return fresh ? { ...item, preco: fresh.preco, precoPromocional: fresh.precoPromocional } : item;
       }));
-      if (updated) toast.info("Alguns preços foram atualizados no seu carrinho.");
+      if (repriced) toast.info("Alguns preços foram atualizados no seu carrinho.");
       return updated;
     } catch {
       toast.error("Não foi possível validar os preços. Tente novamente antes de pagar.");
