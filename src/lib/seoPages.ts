@@ -2,7 +2,7 @@ import { CLUB_FROM_PRICE } from "./clubPlans";
 import { CLUB_QUESTIONS, FAQ_SECTIONS, faqJsonLd } from "./faq";
 import { formatBRL } from "./money";
 import { FREE_SHIPPING, STORE, absoluteUrl } from "./storeInfo";
-import { storeJsonLd } from "./structuredData";
+import { coffeeListJsonLd, storeJsonLd } from "./structuredData";
 
 /** What a search engine, a shared link and a reader without JavaScript get from each address. */
 export interface SeoPage {
@@ -54,6 +54,7 @@ export const SEO_PAGES: readonly SeoPage[] = [
     description: "Compre café em grãos ou moído para coador, espresso, italiana e prensa, direto da torrefação La Regence, em Andradina, SP. Entrega em todo o Brasil.",
     heading: "Nossos cafés",
     text: ["LR Caramelo 250 g: microlote 100% arábica, de origem única e torra média.", "LR Mel 500 g: arábica do sul de Minas, com notas de mel, baunilha e caramelo.", FREE_SHIPPING_TEXT],
+    jsonLd: coffeeListJsonLd([{ slug: "lr-caramelo-250g", name: "LR Caramelo 250 g" }, { slug: "lr-mel-500g", name: "LR Mel 500 g" }]),
   },
   {
     path: "/assinatura", type: "website", updated: "2026-12-25", ...CLUB_PICTURE,
@@ -85,9 +86,9 @@ export const SEO_PAGES: readonly SeoPage[] = [
     text: ["O Café La Regence abriu as portas em 2006, em Andradina, no interior de São Paulo. Em 2022 a casa passou a torrar o próprio café e abriu a Escola de Baristas La Regence.", "Hoje a gente escolhe o grão, torra, serve no balcão e manda para a sua casa."],
   },
   {
-    path: "/blog", type: "website", updated: "2026-09-08", ...HOUSE_PICTURE,
-    title: "Guias de café: preparo, moagem e origem",
-    description: "Como escolher o método de preparo, acertar a moagem do café e entender a origem do grão, explicado por quem torra na La Regence.",
+    path: "/blog", type: "website", updated: "2026-12-25", ...HOUSE_PICTURE,
+    title: "Guias de café: preparo, moagem e torra",
+    description: "Cafeteira italiana, prensa francesa, cold brew, moagem e torra: guias curtos, com tabelas e medidas, de quem torra café na La Regence.",
     heading: "Guias de café",
     text: ["Preparo, moagem e origem, explicados por quem torra."],
   },
@@ -135,7 +136,7 @@ export const SEO_PAGES: readonly SeoPage[] = [
     text: [FREE_SHIPPING_TEXT, "O prazo aparece na página de cada café e no fechamento do pedido, assim que você informa o CEP. No clube, o frete está sempre incluído."],
   },
   {
-    path: "/trocas", type: "website", updated: "2026-03-01", ...HOME_PICTURE,
+    path: "/trocas", type: "website", updated: "2026-12-25", ...HOME_PICTURE,
     title: "Trocas, devoluções e reembolso",
     description: "Como desistir da compra em até 7 dias, avisar que o café chegou avariado e receber o reembolso da loja La Regence.",
     heading: "Trocas e devoluções",

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { keepNumbers } from "@/lib/article";
 import type { StoreTable } from "@/lib/storeTables";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +15,10 @@ interface LabelTableProps {
   className?: string;
 }
 
-const cell = "border-plum/25 px-2.5 py-2.5 align-top leading-snug first:pl-0 last:pr-0 lg:px-5 lg:py-3.5";
+const written = (value: ReactNode) => (typeof value === "string" ? keepNumbers(value) : value);
+const cell = "border-plum/25 px-2.5 py-2.5 align-top leading-snug first:pl-0 lg:px-5 lg:py-3.5";
+/** The last column goes to the edge of the rules, except when it has a ground of its own. */
+const edge = (isStrong: boolean) => (isStrong ? "" : "last:pr-0");
 
 /**
  * Every table of the store, drawn as the paper label of the LR Caramelo pack: stamped edges, thin rules, dark ink.
@@ -28,7 +32,7 @@ const LabelTable = ({ caption, captionHidden = false, head, rows, strong, note, 
         <thead>
           <tr className="border-y border-plum/60">
             {head.map((name, index) => (
-              <th key={index} scope="col" className={cn(cell, "border-l font-semibold first:border-l-0", index === strong && "bg-white/35")}>{name || <span className="sr-only">Assunto</span>}</th>
+              <th key={index} scope="col" className={cn(cell, edge(index === strong), "border-l font-semibold first:border-l-0", index === strong && "bg-white/35")}>{name || <span className="sr-only">Assunto</span>}</th>
             ))}
           </tr>
         </thead>
@@ -37,8 +41,8 @@ const LabelTable = ({ caption, captionHidden = false, head, rows, strong, note, 
         {rows.map((row, index) => (
           <tr key={index} className="border-b border-plum/25 last:border-plum/60">
             {row.map((value, column) => column === 0
-              ? <th key={column} scope="row" className={cn(cell, row.length > 3 ? "w-[25%]" : "w-[30%]", "font-semibold")}>{value}</th>
-              : <td key={column} className={cn(cell, "border-l tabular-nums", column === strong && "bg-white/35 font-medium")}>{value}</td>)}
+              ? <th key={column} scope="row" className={cn(cell, row.length > 3 ? "w-[25%]" : "w-[30%]", "font-semibold")}>{written(value)}</th>
+              : <td key={column} className={cn(cell, edge(column === strong), "border-l tabular-nums", column === strong && "bg-white/35 font-medium")}>{written(value)}</td>)}
           </tr>
         ))}
       </tbody>

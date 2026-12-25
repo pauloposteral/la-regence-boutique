@@ -3,7 +3,8 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SEO_PAGES, fullTitle, seoFor, seoPage } from "../seoPages";
 import { STORE, absoluteUrl } from "../storeInfo";
-import { pageHtml, renderHead, sitemapXml } from "./seoHtml";
+import { pageHtml, renderBody, renderHead, sitemapXml } from "./seoHtml";
+import { SITE_PAGES } from "./sitePages";
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 const parse = (html: string) => new DOMParser().parseFromString(html, "text/html");
@@ -11,8 +12,8 @@ const template = read("index.html");
 const TITLE_LIMIT = 60;
 const DESCRIPTION_LIMIT = 155;
 
-describe("SEO_PAGES", () => {
-  it.each(SEO_PAGES.map((page) => [page.path, page] as const))("should fit %s in a search result", (_path, page) => {
+describe("SITE_PAGES", () => {
+  it.each(SITE_PAGES.map((page) => [page.path, page] as const))("should fit %s in a search result", (_path, page) => {
     expect(fullTitle(page.title).length).toBeLessThanOrEqual(TITLE_LIMIT);
     expect(page.description.length).toBeGreaterThanOrEqual(70);
     expect(page.description.length).toBeLessThanOrEqual(DESCRIPTION_LIMIT);
@@ -20,12 +21,12 @@ describe("SEO_PAGES", () => {
 
   it("should not repeat an address, a title or a description", () => {
     for (const key of ["path", "title", "description"] as const) {
-      expect(new Set(SEO_PAGES.map((page) => page[key])).size, key).toBe(SEO_PAGES.length);
+      expect(new Set(SITE_PAGES.map((page) => page[key])).size, key).toBe(SITE_PAGES.length);
     }
   });
 
   it("should share a JPEG that exists", () => {
-    for (const { image } of SEO_PAGES) {
+    for (const { image } of SITE_PAGES) {
       expect(image).toMatch(/^\/og\/[a-z0-9-]+\.jpg$/);
       expect(existsSync(resolve(process.cwd(), `public${image}`)), image).toBe(true);
     }
@@ -38,7 +39,7 @@ describe("SEO_PAGES", () => {
 
 describe("pageHtml", () => {
   it("should give each address its own title, canonical, picture and heading", () => {
-    for (const page of SEO_PAGES.filter((item) => item.path !== "/")) {
+    for (const page of SITE_PAGES.filter((item) => item.path !== "/")) {
       const doc = parse(pageHtml(template, page));
       expect(doc.querySelectorAll("title")).toHaveLength(1);
       expect(doc.title).toBe(fullTitle(page.title));
@@ -75,11 +76,33 @@ describe("pageHtml", () => {
   });
 });
 
+describe("renderBody", () => {
+  const body = (path: string) => parse(renderBody(SITE_PAGES.find((page) => page.path === path)!).replace(/<\/?noscript>/g, ""));
+
+  it("should carry the whole guide, with its tables and steps", () => {
+    const guide = body("/blog/cafeteira-italiana-como-usar");
+    expect(guide.querySelectorAll("table").length).toBeGreaterThan(0);
+    expect(guide.querySelectorAll("ol li").length).toBeGreaterThan(2);
+    expect(guide.body.textContent).not.toMatch(/\*\*|##|\|/);
+  });
+
+  it.each(["/frete", "/trocas", "/assinatura", "/blog/moagem-guia-completo"])("should repeat the table of %s", (path) => {
+    const rows = [...body(path).querySelectorAll("tr")].map((row) => row.children.length);
+    expect(rows.length).toBeGreaterThan(2);
+    expect(new Set(rows).size).toBe(1);
+  });
+
+  it("should keep the guides out of the list that travels with the first file", () => {
+    expect(SITE_PAGES.length).toBeGreaterThan(SEO_PAGES.length);
+    expect(read("src/lib/seoPages.ts")).not.toContain("content/guides");
+  });
+});
+
 describe("sitemapXml", () => {
   it("should list only addresses that exist in the app, with the day of the last change", () => {
     const routes = [...read("src/App.tsx").matchAll(/path="([^"]+)"/g)].map((match) => match[1]);
     const rows = [...sitemapXml().matchAll(/<loc>([^<]*)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)];
-    expect(rows).toHaveLength(SEO_PAGES.filter((page) => !page.unlisted).length);
+    expect(rows).toHaveLength(SITE_PAGES.filter((page) => !page.unlisted).length);
     for (const [, address] of rows) {
       const page = address.slice(STORE.siteUrl.length);
       const known = routes.some((route) => route === page || (route.includes(":") && page.startsWith(route.split(":")[0]) && page.length > route.split(":")[0].length));

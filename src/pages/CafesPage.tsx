@@ -20,6 +20,7 @@ import { CLUB_PHOTO } from "@/lib/productPhotos";
 import { seoFor } from "@/lib/seoPages";
 import { absoluteUrl } from "@/lib/storeInfo";
 import { coffeesTable } from "@/lib/storeTables";
+import { coffeeListJsonLd } from "@/lib/structuredData";
 
 const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
@@ -60,7 +61,7 @@ const CafesPage = () => {
 
   return (
     <Layout>
-      <SEOHead {...seoFor("/cafes")} />
+      <SEOHead {...seoFor("/cafes")} {...(products.length > 0 ? { jsonLd: coffeeListJsonLd(sortForStorefront(products).filter(isCoffee).map((coffee) => ({ slug: coffee.slug, name: coffee.nome }))) } : {})} />
       <SEOBreadcrumb items={[{ name: "Início", url: absoluteUrl("/") }, { name: "Cafés", url: absoluteUrl("/cafes") }]} />
 
       <ColorBand tone="marigold" title="Nossos cafés" photo="/images/loja/ramo-de-cafe-800.webp" photoClass="object-[50%_28%]"><p>Diga como você prepara e a gente mói certo.</p></ColorBand>

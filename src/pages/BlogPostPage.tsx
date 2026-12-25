@@ -40,7 +40,7 @@ const BlogPostPage = () => {
   }
 
   const photo = articlePhoto(article);
-  const seo = seoPage(`/blog/${article.slug}`);
+  const seo = seoPage(`/blog/${article.slug}`) ?? guideBySlug(article.slug)?.seo;
   return (
     <Layout>
       <SEOHead
@@ -49,7 +49,7 @@ const BlogPostPage = () => {
         image={seo?.image ?? photo}
         imageAlt={seo?.imageAlt}
         type="article"
-        jsonLd={articleJsonLd(article, photo)}
+        jsonLd={articleJsonLd(article, seo?.image ?? photo)}
       />
       <AlbumFrame photo={<AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager />}>
         <article>

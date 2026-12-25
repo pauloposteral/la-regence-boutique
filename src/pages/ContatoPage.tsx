@@ -10,7 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { STORE } from "@/lib/storeInfo";
 
-const linkClass = "font-semibold underline decoration-plum/50 underline-offset-4";
+/** WHY the padding with a negative margin: 44 px for the finger without a taller row. */
+const rowLink = "-my-3 inline-block py-3 font-semibold underline decoration-plum/50 underline-offset-4";
 const EMPTY = { nome: "", email: "", mensagem: "" };
 
 const ContatoPage = () => {
@@ -38,10 +39,10 @@ const ContatoPage = () => {
           <LabelTable
             caption="Onde encontrar a gente"
             rows={[
-              ["Telefone", <a key="tel" href={`tel:${STORE.phoneE164}`} className={linkClass}>{STORE.phoneDisplay}</a>],
-              ["E-mail", <a key="mail" href={`mailto:${STORE.email}`} className={linkClass}>contato@<wbr />cafelaregence.com.br</a>],
+              ["Telefone", <a key="tel" href={`tel:${STORE.phoneE164}`} className={rowLink}>{STORE.phoneDisplay}</a>],
+              ["E-mail", <a key="mail" href={`mailto:${STORE.email}`} className={rowLink}>contato@<wbr />cafelaregence.com.br</a>],
               ["Endereço", `${STORE.addressLine}, ${STORE.city}, ${STORE.state}`],
-              ["Instagram", <a key="insta" href={STORE.instagramUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>{STORE.instagramHandle}</a>],
+              ["Instagram", <a key="insta" href={STORE.instagramUrl} target="_blank" rel="noopener noreferrer" className={rowLink}>{STORE.instagramHandle}</a>],
             ]}
           />
 

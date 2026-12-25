@@ -62,9 +62,17 @@ export function articleBlocks(source: string): ArticleBlock[] {
   return blocks.map(namedListAsTable);
 }
 
-/** A cell starts with a capital, and a number never goes to the next line without its unit. */
+/**
+ * A number never goes to the next line without its unit, nor a range without its end.
+ * @example keepNumbers("4,5 a 5,9") // the three words stay on one line
+ */
+export function keepNumbers(text: string): string {
+  return text.replace(/(\d) (g|kg|ml|litros?|horas?|minutos?|segundos?)\b/g, "$1\u00a0$2").replace(/(\d) a (\d)/g, "$1\u00a0a\u00a0$2").replace(/R\$ (\d)/g, "R$\u00a0$1");
+}
+
+/** A cell starts with a capital. */
 function tidyCell(cell: string): string {
-  const text = cell.trim().replace(/(\d) (g|kg|ml|litros?|horas?|minutos?|segundos?)\b/g, "$1\u00a0$2");
+  const text = keepNumbers(cell.trim());
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 

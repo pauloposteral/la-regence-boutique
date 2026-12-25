@@ -1,6 +1,7 @@
 import type { Produto } from "@/hooks/useProdutos";
 import { effectivePrice } from "./money";
 import { STORE, absoluteUrl } from "./storeInfo";
+import { RETURN_POLICY } from "./structuredData";
 
 const OFFER_VALID_DAYS = 30;
 
@@ -24,7 +25,8 @@ export function productJsonLd(product: Produto, rating: { media: number; total: 
       priceValidUntil: validUntil,
       itemCondition: "https://schema.org/NewCondition",
       availability: product.estoque > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      seller: { "@type": "Organization", name: STORE.name },
+      seller: { "@type": "Organization", "@id": `${STORE.siteUrl}/#organization`, name: STORE.name },
+      hasMerchantReturnPolicy: RETURN_POLICY,
     },
     ...(rating && rating.total > 0
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Math.round(rating.media * 10) / 10, reviewCount: rating.total, bestRating: 5, worstRating: 1 } }

@@ -65,7 +65,7 @@ export const FretePage = () => (
 );
 
 export const TrocasPage = () => (
-  <InstitucionalPage path="/trocas" tone="cherry" title="Trocas e devoluções" intro="Mudou de ideia ou chegou com problema? A gente resolve.">
+  <InstitucionalPage path="/trocas" tone="cherry" title="Trocas e devoluções" intro="Mudou de ideia? Chegou com problema? A gente resolve.">
     <LabelTable {...RETURNS_TABLE} />
     <h2>Como pedir</h2>
     <ol className="max-w-prose list-decimal space-y-1 pl-6 marker:font-display marker:text-cherry">

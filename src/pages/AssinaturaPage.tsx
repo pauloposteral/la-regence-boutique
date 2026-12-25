@@ -99,7 +99,7 @@ const AssinaturaPage = () => {
         </div>
       </AlbumFrame>
 
-      <section aria-label="Como funciona" className="bg-marigold">
+      <section aria-label="Como funciona" className="stamp-paper bg-marigold">
         <ol className="grid gap-5 px-5 py-9 sm:grid-cols-3 lg:gap-12 lg:px-[4.5vw] lg:py-14">
           {STEPS.map((step) => (
             <li key={step.title} className="flex items-center gap-4 lg:gap-6">
