@@ -37,7 +37,7 @@ const CartLine = ({ item, onClose }: { item: CartItem; onClose: () => void }) =>
       <div className="flex min-w-0 flex-1 flex-col font-body">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 leading-snug">
-            <Link to={`/cafe/${item.slug}`} onClick={onClose} className="text-balance font-display text-xl leading-tight text-brown-dark hover:underline">{item.nome}</Link>
+            <Link to={`/cafe/${item.slug}`} onClick={onClose} className="type-name text-plum hover:underline">{item.nome}</Link>
             {details && <p className="text-sm text-muted-foreground">{details}</p>}
           </div>
           <button type="button" aria-label={`Remover ${item.nome}`} onClick={() => { removeItem(item.produtoId, item.varianteId); toast.success(`${item.nome} saiu do carrinho`); }} className={`${iconButton} -mr-2 -mt-2 hover:text-destructive`}>
@@ -115,14 +115,14 @@ const CartDrawer = () => {
       {isOpen && (
         <SheetContent aria-describedby={undefined} className="flex w-full max-w-md flex-col gap-0 bg-background p-0 sm:max-w-md [&>button]:hidden">
           <div className="flex items-center justify-between border-b border-cream-500 py-3 pl-5 pr-3">
-            <SheetTitle className="font-display text-3xl text-brown-dark">Seu carrinho</SheetTitle>
+            <SheetTitle className="type-section text-plum">Seu carrinho</SheetTitle>
             <button type="button" aria-label="Fechar carrinho" onClick={closeCart} className={iconButton}><X className="h-5 w-5" /></button>
           </div>
 
           {items.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
               <TiaoPose pose="ouvir" size={136} />
-              <p className="mt-4 font-display text-3xl text-brown-dark">Ainda não tem café aqui</p>
+              <p className="type-sub mt-4 text-plum">Ainda não tem café aqui</p>
               <p className="mt-1 font-body text-base text-brown">Escolha um para começar, ou receba todo mês pelo Clube.</p>
               <div className="mt-7 flex w-full flex-col gap-3">
                 <Button asChild size="lg" onClick={closeCart}><Link to="/cafes">Ver os cafés</Link></Button>
@@ -151,7 +151,7 @@ const CartDrawer = () => {
                 <CouponField />
                 <div className="font-body leading-snug text-brown">
                   {desconto > 0 && <p className="flex justify-between text-[15px]"><span>Desconto do cupom</span><span className="tabular-nums">-{formatBRL(desconto)}</span></p>}
-                  <p className="flex items-baseline justify-between text-brown-dark"><span className="text-base">Total dos produtos</span><strong className="font-display text-3xl font-normal tabular-nums">{formatBRL(total)}</strong></p>
+                  <p className="flex items-baseline justify-between text-brown-dark"><span className="text-base">Total dos produtos</span><strong className="type-price">{formatBRL(total)}</strong></p>
                   <p className="text-right text-[15px] text-gold-ink">{formatBRL(cartPixTotal(subtotal, desconto))} no Pix</p>
                 </div>
                 <Button asChild size="lg" onClick={closeCart} className="mb-3 w-full">

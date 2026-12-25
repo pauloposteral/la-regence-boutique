@@ -76,7 +76,7 @@ const ProdutoPage = () => {
         <section className="mt-12 lg:mt-16"><ProductReviews produtoId={product.id} /></section>
         {related.length > 0 && (
           <section className="mt-12 lg:mt-16">
-            <h2 className="mb-2 font-display text-3xl text-brown-dark lg:text-4xl">Leve também</h2>
+            <h2 className="mb-2 type-section text-plum">Leve também</h2>
             <ul className="divide-y divide-cream-500 border-y border-cream-500">
               {related.map((item) => (
                 <li key={item.id}><RowLink to={`/cafe/${item.slug}`} photo={item.imagens?.[0]?.url} title={item.nome} text={formatBRL(item.preco_promocional ?? item.preco)} /></li>

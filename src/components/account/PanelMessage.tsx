@@ -10,7 +10,7 @@ interface PanelMessageProps {
 /** What a part of the account says while it has nothing to list. */
 const PanelMessage = ({ title, text, action }: PanelMessageProps) => (
   <div className="py-6 lg:py-10">
-    <h2 className="font-display text-[2rem] leading-tight text-brown-dark lg:text-5xl">{title}</h2>
+    <h2 className="type-section text-plum">{title}</h2>
     <p className="mt-2 max-w-[44ch] font-body text-lg leading-snug text-brown">{text}</p>
     {action && <Button asChild size="lg" className="mt-5"><Link to={action.to}>{action.label}</Link></Button>}
   </div>

@@ -9,12 +9,12 @@ import { deliveryTime, shippingSelection, type StepProps } from "./types";
 
 const DeliveryStep = ({ form, errors, update, quote }: StepProps & { quote: ShippingQuote }) => (
   <div className="space-y-5">
-    <h2 className="font-display text-[1.75rem] leading-tight text-brown-dark lg:text-4xl">Para onde vai o café?</h2>
+    <h2 className="type-section text-plum">Para onde vai o café?</h2>
     <SmartAddress prefix="checkout" value={form} errors={errors} onChange={update} />
 
     <fieldset className="border-t border-cream-500 pt-6" aria-busy={quote.loading}>
       <legend className="sr-only">Forma de envio</legend>
-      <h3 className="mb-3 font-display text-xl text-brown-dark lg:text-xl">Forma de envio</h3>
+      <h3 className="mb-3 type-name text-plum">Forma de envio</h3>
       {quote.loading ? (
         <p className="flex items-center gap-3 py-4 font-body text-base text-brown" role="status"><Loader2 className="h-5 w-5 animate-spin text-gold-ink" aria-hidden="true" /> Calculando o frete…</p>
       ) : quote.error ? (

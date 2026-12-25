@@ -15,9 +15,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['"La Regence Display"', 'Georgia', 'serif'],
+        display: ['"La Regence Cartaz"', 'Impact', '"Arial Narrow"', 'sans-serif'],
         body: ['"Outfit"', 'system-ui', 'sans-serif'],
-        accent: ['"La Regence Display"', 'Georgia', 'serif'],
+        accent: ['"La Regence Cartaz"', 'Impact', '"Arial Narrow"', 'sans-serif'],
         // WHY: prices use the text face with tabular figures; a code font made them look like a receipt.
         mono: ['"Outfit"', 'system-ui', 'sans-serif'],
       },
@@ -66,6 +66,7 @@ export default {
         cherry: { DEFAULT: "hsl(var(--cherry) / <alpha-value>)", soft: "hsl(var(--cherry-soft) / <alpha-value>)" },
         leaf: { DEFAULT: "hsl(var(--leaf) / <alpha-value>)", soft: "hsl(var(--leaf-soft) / <alpha-value>)" },
         label: "hsl(var(--label) / <alpha-value>)",
+        paper: "hsl(var(--paper) / <alpha-value>)",
         photo: "hsl(var(--photo))",
         scrim: "hsl(var(--scrim))",
         cream: {
@@ -88,9 +89,9 @@ export default {
         },
         brown: {
           light: "hsl(30 20% 48%)",
-          DEFAULT: "hsl(30 26% 27%)",
-          dark: "hsl(30 32% 17%)",
-          deep: "hsl(30 35% 8%)",
+          DEFAULT: "hsl(18 18% 28%)",
+          dark: "hsl(345 18% 17%)",
+          deep: "hsl(290 28% 9%)",
         },
         mocha: "hsl(var(--mocha))",
         latte: "hsl(var(--latte))",

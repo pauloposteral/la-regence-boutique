@@ -64,7 +64,7 @@ const CafesPage = () => {
       <SEOHead {...seoFor("/cafes")} {...(products.length > 0 ? { jsonLd: coffeeListJsonLd(sortForStorefront(products).filter(isCoffee).map((coffee) => ({ slug: coffee.slug, name: coffee.nome }))) } : {})} />
       <SEOBreadcrumb items={[{ name: "Início", url: absoluteUrl("/") }, { name: "Cafés", url: absoluteUrl("/cafes") }]} />
 
-      <ColorBand tone="marigold" title="Nossos cafés" photo="/images/loja/ramo-de-cafe-800.webp" photoClass="object-[50%_28%]"><p>Diga como você prepara e a gente mói certo.</p></ColorBand>
+      <ColorBand tone="marigold" title="Nossos cafés" photo="/images/loja/ramo-de-cafe-800.webp" photoClass="object-[50%_28%]"><p>Torrados aqui na casa. Diga como você prepara e a gente mói na medida.</p></ColorBand>
       <div className="mx-auto max-w-[90rem] px-5 pb-12 pt-6 lg:px-[4.5vw] lg:pb-20 lg:pt-14">
           {(products.length > SEARCH_FROM || term) && (
             <div className="relative mb-6 w-full sm:w-80 lg:mb-10" id="buscar">
@@ -95,7 +95,7 @@ const CafesPage = () => {
             <RowLink large tone="cherry" to="/assinatura" photo={CLUB_PHOTO.url} title="Receba todo mês" text={`Clube a partir de ${formatBRL(CLUB_FROM_PRICE)}, com frete incluído`} />
             {others.length > 0 && (
               <div>
-                <h2 className="mb-6 font-display text-3xl text-brown-dark lg:text-5xl">Para acompanhar o café</h2>
+                <h2 className="mb-6 type-section text-plum">Para acompanhar o café</h2>
                 <Shelf title="Para acompanhar o café" products={others} />
               </div>
             )}

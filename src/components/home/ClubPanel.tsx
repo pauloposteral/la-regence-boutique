@@ -12,8 +12,8 @@ const ClubPanel = () => (
       <AlbumPhoto src={CLUB_PHOTO.url} alt={CLUB_PHOTO.alt_text ?? ""} className="object-[50%_72%] lg:object-[56%_62%]" />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-cherry via-cherry/5 to-transparent to-60% lg:bg-gradient-to-r lg:from-cherry lg:via-cherry/10" />
     </div>
-    <h2 className="beans font-display text-[2.6rem] leading-[0.94] text-white lg:text-[3.4rem]">Café bom <em className="block text-label">todo mês</em></h2>
-    <p className="mt-2 max-w-[24ch] font-body text-[17px] leading-snug lg:mt-3 lg:text-xl">Frete incluído, sem fidelidade.</p>
+    <h2 className="type-page text-white lg:!text-[4.25rem]">Café bom <em className="block not-italic text-marigold">todo mês</em></h2>
+    <p className="mt-1 max-w-[28ch] font-body text-[17px] leading-snug lg:mt-3 lg:text-xl">Você escolhe quanto, a gente mói e manda. O frete vai junto.</p>
     <ul className="mt-4 grid grid-cols-3 gap-2 lg:mt-6 lg:max-w-[25rem] lg:gap-2.5">
       {CLUB_PLANS.map((plan) => (
         <li key={plan.tipo}>
@@ -22,7 +22,7 @@ const ClubPanel = () => (
             aria-label={`${plan.packs} ${plan.packs === 1 ? "pacote" : "pacotes"} de ${PACK_GRAMS} g por mês, ${formatBRL(plan.price)}${plan.highlight ? `, ${plan.highlight.toLowerCase()}` : ""}`}
             className={cn("flex h-full flex-col items-center rounded-2xl border px-1 py-3 text-center font-body leading-tight transition-colors active:scale-[0.97]", plan.highlight ? "border-label bg-label text-plum hover:bg-white" : "border-white/40 bg-cherry/90 text-white hover:border-label")}
           >
-            <span className="font-display text-[2.75rem] leading-none lg:text-6xl">{plan.packs}</span>
+            <span className="type-section !leading-none lg:!text-5xl">{plan.packs}</span>
             <span className="mt-1 text-[0.9375rem] lg:text-base">{plan.packs === 1 ? "pacote" : "pacotes"}</span>
             <span className="mt-1 text-[17px] font-semibold tabular-nums lg:text-xl">{formatBRL(plan.price).replace(",00", "")}</span>
           </Link>

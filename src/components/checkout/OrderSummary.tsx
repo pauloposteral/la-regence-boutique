@@ -29,7 +29,7 @@ const OrderSummary = ({ items, subtotal, discount, coupon, freeShippingCoupon, s
   const [open, setOpen] = useState(false);
   return (
   <section aria-label="Resumo do pedido" className="order-first border-y border-cream-500 lg:sticky lg:top-28 lg:order-none lg:border-y-0 lg:border-l lg:pl-10">
-    <h2 className="hidden font-display text-3xl text-brown-dark lg:block lg:text-3xl">Seu pedido</h2>
+    <h2 className="type-sub hidden text-plum lg:block">Seu pedido</h2>
     <button type="button" aria-expanded={open} aria-controls="checkout-summary" onClick={() => setOpen(!open)} className="flex min-h-[3.25rem] w-full items-center justify-between gap-3 font-body text-base font-semibold text-brown-dark lg:hidden">
       <span className="flex items-center gap-2">Seu pedido <ChevronDown className={cn("h-5 w-5 transition-transform", open && "rotate-180")} aria-hidden="true" /></span>
       <span className="tabular-nums">{formatBRL(total)}</span>

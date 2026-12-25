@@ -20,9 +20,9 @@ const ColorBand = ({ tone, title, children, photo, photoClass }: ColorBandProps)
   return (
     <header className={cn("stamp-foot relative isolate overflow-hidden", look.ground)}>
       <div className="mx-auto max-w-[90rem] px-5 lg:px-[4.5vw]">
-        <div className="flex min-h-[11.5rem] max-w-[68%] flex-col justify-center pb-9 pt-7 sm:max-w-[60%] lg:min-h-[21rem] lg:max-w-[56%] lg:pb-16 lg:pt-12">
-          <h1 className={cn("font-display text-[2.6rem] leading-[0.98] lg:text-[5.25rem]", look.title)}>{title}</h1>
-          {children && <div className={cn("mt-2.5 max-w-[24ch] font-body text-[17px] leading-snug lg:mt-5 lg:max-w-[42ch] lg:text-xl", look.text)}>{children}</div>}
+        <div className="flex min-h-[11.75rem] max-w-[70%] flex-col justify-center pb-8 pt-7 sm:max-w-[60%] lg:min-h-[21rem] lg:max-w-[60%] lg:pb-14 lg:pt-14">
+          <h1 className={cn("type-page", look.title)}>{title}</h1>
+          {children && <div className={cn("mt-1.5 max-w-[24ch] font-body text-[17px] leading-snug lg:mt-3 lg:max-w-[42ch] lg:text-[1.375rem]", look.text)}>{children}</div>}
         </div>
       </div>
       {photo ? (

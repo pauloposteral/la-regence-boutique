@@ -137,7 +137,7 @@ const CheckoutPage = () => {
     <Layout>
       <SEOHead title="Finalizar compra" noIndex />
       <div ref={top} className="mx-auto max-w-[90rem] px-5 scroll-mt-24 pb-12 pt-6 lg:px-[4.5vw] lg:pb-24 lg:pt-14">
-        <h1 className="font-display text-[2.5rem] leading-none text-brown-dark lg:text-6xl">Finalizar compra</h1>
+        <h1 className="type-page text-plum">Finalizar compra</h1>
         <ol className="mt-5 grid max-w-xl grid-cols-3 gap-2 lg:mt-8">
           {STEPS.map((label, index) => (
             <li key={label} aria-current={index === step ? "step" : undefined}>

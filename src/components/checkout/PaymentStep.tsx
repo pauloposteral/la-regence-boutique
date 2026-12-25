@@ -27,7 +27,7 @@ const Review = ({ title, step, onEdit, children }: { title: string; step: number
 
 const PaymentStep = ({ form, update, pixDiscount, onEdit }: PaymentStepProps) => (
   <div className="space-y-6">
-    <h2 className="font-display text-[1.75rem] leading-tight text-brown-dark lg:text-4xl">Como você quer pagar?</h2>
+    <h2 className="type-section text-plum">Como você quer pagar?</h2>
     <div className="space-y-2.5" role="radiogroup" aria-label="Forma de pagamento">
       {METHODS.map((method) => {
         const selected = form.metodoPagamento === method.value;

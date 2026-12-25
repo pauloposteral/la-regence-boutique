@@ -1,6 +1,6 @@
 /* The store's own faces, served from this domain: no third-party request before the first paint. */
 /* La Regence Display is the house's letter: one heavy weight, coffee beans for accents. The range keeps browsers from thickening it again. */
-@font-face { font-family: "La Regence Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("/fonts/la-regence-display.woff2") format("woff2"); }
+@font-face { font-family: "La Regence Cartaz"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/la-regence-cartaz.woff2") format("woff2"); }
 @font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2"); }
 
 @tailwind base;
@@ -10,17 +10,17 @@
 @layer base {
   :root {
     /* Warm gold and brown, the colors the store has had since March 2026. Gold is the button; espresso is the cinema. */
-    --background: 37 33% 97%;
-    --foreground: 30 28% 15%;
+    --background: 40 45% 97%;
+    --foreground: 345 18% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 30 28% 15%;
+    --card-foreground: 345 18% 15%;
 
     --popover: 36 30% 99%;
-    --popover-foreground: 30 28% 15%;
+    --popover-foreground: 345 18% 15%;
 
-    --primary: 38 45% 58%;
-    --primary-foreground: 30 40% 9%;
+    --primary: 37.7 87.3% 50.4%;
+    --primary-foreground: 290 28% 11%;
 
     --secondary: 37 28% 92%;
     --secondary-foreground: 32 29% 24%;
@@ -41,19 +41,21 @@
     --radius: 0.5rem;
 
     /* Custom tokens */
-    --bottom-nav: calc(3.75rem + max(env(safe-area-inset-bottom, 0px), 0.5rem));
+    --bottom-nav: calc(4rem + max(env(safe-area-inset-bottom, 0px), 0.5rem));
     --header: 4rem;
-    --gold: 38 45% 58%;
-    --gold-light: 39 52% 67%;
-    --gold-dark: 37 38% 48%;
-    --gold-ink: 34 47% 29%;
+    /* One gold in the whole store: the orange gold of the crest, which is also the marigold of the pack.
+       WHY: the khaki gold of before stood beside the marigold as a second gold, and the two dulled each other. */
+    --gold: 37.7 87.3% 50.4%;
+    --gold-light: 41 88% 64%;
+    --gold-dark: 35 84% 43%;
+    --gold-ink: 29 74% 28%;
     --focus: 30 32% 20%;
-    --scrim: 30 35% 8%;
+    --scrim: 290 30% 7%;
     --cream: 37 33% 97%;
     --cream-dark: 33 22% 78%;
     --photo: 34 32% 88%;
-    --espresso: 30 35% 8%;
-    --espresso-light: 30 28% 15%;
+    --espresso: 290 28% 9%;
+    --espresso-light: 290 24% 16%;
     --mocha: 30 24% 38%;
     --latte: 30 20% 55%;
     /* The colors printed on the LR Caramelo pack: the aubergine bag, the marigold base, the cherries, the leaves and the paper label.
@@ -62,12 +64,13 @@
     --plum-soft: 268 26% 93%;
     --marigold: 37.7 87.3% 50.4%;
     --marigold-soft: 41 88% 88%;
-    --cherry: 0.4 73.2% 38%;
+    --cherry: 356 68% 34%;
     --cherry-soft: 10 62% 93%;
     --leaf: 163.6 44.9% 19.2%;
-    --leaf-soft: 138 24% 88%;
+    --leaf-soft: 90 22% 88%;
     --leaf-light: 152 27% 38%;
     --label: 42 66% 76%;
+    --paper: 42 66% 90%;
     --success: 142 50% 30%;
     --success-foreground: 0 0% 100%;
 
@@ -109,11 +112,10 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
-    font-feature-settings: "lnum" 1;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-wrap: balance;
-    font-weight: 700;
-    letter-spacing: -0.005em;
+    font-weight: 400;
+    font-synthesis: none;
   }
   :is(h1, h2, h3, h4, h5, h6):is(.font-body, :has(> .font-body)) { letter-spacing: 0; }
   .font-mono { letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -302,9 +304,36 @@
 
 @layer components {
   /* La Regence Display carries names and titles; lining figures keep prices level with the text. */
-  .font-display { font-weight: 700; letter-spacing: -0.005em; font-feature-settings: "lnum" 1; font-synthesis: none; }
-  /* The "o" as a whole bean. WHY only in large titles: small, the crease closes and the word is harder to read. */
-  .beans { font-feature-settings: "lnum" 1, "ss01" 1; }
+  .font-display { font-weight: 400; font-synthesis: none; }
+
+  /*
+   * The scale of the store: seven steps, and no other size for the poster letter.
+   * Titles shout in capitals; names, questions and prices speak in lower case. Never under 20px, where the letter closes.
+   * WHY the open lines: in Portuguese the capitals carry accents, which touch the line above.
+   */
+  .type-hero, .type-page, .type-section, .type-article, .type-sub, .type-name, .type-price { @apply font-display; font-weight: 400; font-synthesis: none; text-wrap: balance; }
+  .type-hero, .type-page, .type-section { text-transform: uppercase; }
+  .type-hero { font-size: clamp(3.9rem, min(21.5vw, 14.5svh), 7rem); line-height: 1.07; }
+  .type-page { font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1.1; }
+  .type-article { font-size: clamp(2.35rem, 10.6vw, 3.5rem); line-height: 1.08; }
+  .type-section { font-size: 2.125rem; line-height: 1.14; }
+  .type-sub { font-size: 1.625rem; line-height: 1.16; }
+  .type-name { font-size: 1.375rem; line-height: 1.16; }
+  .type-price { font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  @media (min-width: 1024px) {
+    .type-hero { font-size: clamp(6rem, min(10.2vw, 19.5svh), 11rem); }
+    .type-page { font-size: clamp(4.5rem, 6.4vw, 6.75rem); }
+    .type-article { font-size: clamp(3.25rem, 4.2vw, 4.5rem); }
+    .type-section { font-size: 3.25rem; }
+    .type-sub { font-size: 2.125rem; }
+    .type-name { font-size: 1.75rem; }
+    .type-price { font-size: 2.125rem; }
+  }
+
+  /* Icons on the dark ground of the pack: one color at rest, the detail in gold when chosen or touched. */
+  .nav-icon { --detail: hsl(var(--label) / 0.55); --hole: hsl(var(--plum)); }
+  .nav-icon-on, .nav-icon:active { --detail: hsl(var(--marigold)); }
+  @media (hover: hover) { .nav-icon:hover { --detail: hsl(var(--marigold)); } }
 
   /* The edge of the label on the pack, bitten like a stamp. It divides colors: at the foot of an opening and around a table. */
   .stamp-foot { --bite: 6px; -webkit-mask: radial-gradient(circle var(--bite) at 50% 100%, #0000 97%, #000) 50% 100% / 20px 100% repeat-x; mask: radial-gradient(circle var(--bite) at 50% 100%, #0000 97%, #000) 50% 100% / 20px 100% repeat-x; }

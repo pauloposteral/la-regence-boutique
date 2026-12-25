@@ -39,7 +39,7 @@ const CoffeeCard = ({ product, eager = false }: CoffeeCardProps) => {
       </div>
       <div className="mt-3 lg:mt-5 lg:flex lg:items-start lg:justify-between lg:gap-6">
         <div className="min-w-0">
-          <h3 className="font-display text-xl leading-[1.05] text-brown-dark lg:text-4xl">
+          <h3 className="type-name text-plum">
             {available
               ? <QuickBuyLink slug={product.slug} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{product.nome}</QuickBuyLink>
               : <Link to={`/cafe/${product.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{product.nome}</Link>}

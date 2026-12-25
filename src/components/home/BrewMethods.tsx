@@ -4,9 +4,9 @@ import { BREW_METHODS, GRIND_LABELS } from "@/lib/grind";
 const iconOf = (id: string): StoreIconName => STORE_ICONS.find((name) => name === id) ?? "xicara";
 
 const BrewMethods = () => (
-  <section className="bg-leaf-soft">
+  <section className="bg-paper">
     <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-8 lg:px-[4.5vw] lg:pb-16 lg:pt-14">
-    <h2 className="font-display text-[2rem] leading-none text-leaf lg:text-6xl">Qual moagem pedir?</h2>
+    <h2 className="type-section text-plum">Qual moagem pedir?</h2>
     <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 lg:mt-8 lg:grid-cols-5 lg:gap-6">
       {BREW_METHODS.map((method) => (
         <li key={method.id} className="flex items-center gap-2 font-body leading-tight lg:flex-col lg:items-start lg:gap-3">

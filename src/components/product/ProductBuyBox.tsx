@@ -59,7 +59,7 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
   return (
     <div>
       <Link to="/cafes" className="inline-flex min-h-11 items-center font-body text-sm font-semibold text-gold-ink underline-offset-4 hover:underline lg:text-base">Cafés da nossa torrefação</Link>
-      <h1 className="mt-1 font-display text-[clamp(2.5rem,11.5vw,4rem)] leading-[0.98] text-brown-dark lg:text-[clamp(3.25rem,5vw,5.5rem)]">{product.nome}</h1>
+      <h1 className="type-page mt-1 normal-case text-plum">{product.nome}</h1>
       {product.notas_sensoriais && product.notas_sensoriais.length > 0 && (
         <p className="mt-2 font-body text-lg leading-snug text-brown lg:mt-4 lg:text-xl">Notas de {listNotes(product.notas_sensoriais)}</p>
       )}

@@ -1,21 +1,19 @@
 import { useRef, useState, type ReactNode } from "react";
-import StoreIcon from "@/components/StoreIcon";
-import TiaoPose from "@/components/tiao/TiaoPose";
 import { cn } from "@/lib/utils";
 import BrewPanel from "./BrewPanel";
 import ClubPanel from "./ClubPanel";
 import HousePanel from "./HousePanel";
 import TiaoPanel from "./TiaoPanel";
 
-const PANELS: { id: string; label: string; icon: ReactNode; content: ReactNode; place: string }[] = [
-  { id: "clube", label: "Clube", icon: <StoreIcon name="todo-mes" className="h-11 w-11" />, content: <ClubPanel />, place: "lg:col-span-7" },
-  { id: "preparo", label: "Preparo", icon: <StoreIcon name="coador" className="h-11 w-11" />, content: <BrewPanel />, place: "lg:order-3 lg:col-span-8" },
-  { id: "casa", label: "A casa", icon: <StoreIcon name="torrador" className="h-11 w-11" />, content: <HousePanel />, place: "lg:order-2 lg:col-span-5" },
-  { id: "ajuda", label: "Tião", icon: <span className="block h-11 w-11 overflow-hidden rounded-full bg-brown-deep"><TiaoPose pose="rosto" size={44} className="h-full w-full object-cover" /></span>, content: <TiaoPanel />, place: "lg:order-4 lg:col-span-4" },
+const PANELS: { id: string; label: string; content: ReactNode; place: string }[] = [
+  { id: "clube", label: "Clube", content: <ClubPanel />, place: "lg:col-span-7" },
+  { id: "preparo", label: "Preparo", content: <BrewPanel />, place: "lg:order-3 lg:col-span-8" },
+  { id: "casa", label: "A casa", content: <HousePanel />, place: "lg:order-2 lg:col-span-5" },
+  { id: "ajuda", label: "Tião", content: <TiaoPanel />, place: "lg:order-4 lg:col-span-4" },
 ];
 
 /**
- * The rest of the store in one screen. On the phone the panels sit side by side, moved by the thumb or by the icons;
+ * The rest of the store in one screen. On the phone the panels sit side by side, moved by the thumb or by their names;
  * on the computer all four are in view at once.
  */
 const HomePanels = () => {
@@ -40,10 +38,10 @@ const HomePanels = () => {
 
   return (
     <section aria-label="Conheça a loja" className="bg-background pb-4 pt-2 lg:py-8">
-      <div role="group" aria-label="Escolha o assunto" className="grid grid-cols-4 px-3 lg:hidden">
+      <div role="group" aria-label="Escolha o assunto" className="flex justify-between px-5 pb-2 pt-1 lg:hidden">
         {PANELS.map((panel, index) => (
-          <button key={panel.id} type="button" aria-pressed={index === current} onClick={() => goTo(index)} className={cn("flex min-h-[4.5rem] flex-col items-center justify-center gap-0.5 font-body text-[0.9375rem]", index === current ? "font-semibold text-brown-dark" : "text-brown")}>
-            <span className={cn("transition-opacity", index !== current && "opacity-60")}>{panel.icon}</span> {panel.label}
+          <button key={panel.id} type="button" aria-pressed={index === current} onClick={() => goTo(index)} className={cn("type-name min-h-12 border-b-[3px] transition-colors", index === current ? "border-marigold text-plum" : "border-transparent text-plum/70")}>
+            {panel.label}
           </button>
         ))}
       </div>

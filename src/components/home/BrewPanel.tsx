@@ -16,14 +16,14 @@ const BrewPanel = () => {
   const { data: products = [] } = useProdutos();
   const coffees = sortForStorefront(products.filter((product) => isCoffee(product) && isAvailable(product))).slice(0, 2);
   return (
-    <div className="flex h-full flex-col rounded-3xl bg-leaf-soft p-4 lg:p-7">
-      <h2 id="preparo-titulo" className="beans font-display text-[2.6rem] leading-[0.94] text-leaf lg:text-[3.4rem]">Como você <em className="block text-cherry lg:inline">prepara?</em></h2>
+    <div className="flex h-full flex-col rounded-3xl bg-paper p-4 lg:p-7">
+      <h2 id="preparo-titulo" className="type-page text-plum lg:!text-[4.25rem]">Como você <em className="block not-italic text-cherry lg:inline">prepara?</em></h2>
       <div role="group" aria-labelledby="preparo-titulo" className="mt-3 grid grid-cols-5 lg:mt-3 lg:gap-2">
         {BREW_METHODS.map((method) => {
           const selected = method.id === chosen.id;
           return (
             <button key={method.id} type="button" aria-pressed={selected} aria-label={method.label} onClick={() => setChosen(method)}
-              className={cn("flex min-w-0 flex-col items-center gap-1 rounded-xl border-b-2 py-2 font-body text-[0.875rem] leading-tight transition-colors lg:text-lg", selected ? "border-leaf bg-white font-semibold text-leaf" : "border-transparent text-brown hover:bg-white/50")}>
+              className={cn("flex min-w-0 flex-col items-center gap-1 rounded-xl border-b-2 py-2 font-body text-[0.875rem] leading-tight transition-colors lg:text-lg", selected ? "border-marigold bg-white font-semibold text-plum" : "border-transparent text-brown hover:bg-white/50")}>
               <StoreIcon name={iconOf(method.id)} className={cn("h-12 w-12 transition-transform duration-300 lg:h-20 lg:w-20", selected && "motion-safe:scale-110")} />
               {method.short}
             </button>
@@ -32,7 +32,7 @@ const BrewPanel = () => {
       </div>
       <div aria-live="polite" className="my-auto flex items-center gap-2 py-3 lg:gap-6">
         <div className="min-w-0 flex-1">
-        <p className="font-display text-[1.75rem] leading-none text-leaf lg:text-4xl">{chosen.grind === "graos" ? "Peça em grãos" : `Moagem ${GRIND_LABELS[chosen.grind].toLowerCase()}`}</p>
+        <p className="type-section text-plum lg:!text-4xl">{chosen.grind === "graos" ? "Peça em grãos" : `Moagem ${GRIND_LABELS[chosen.grind].toLowerCase()}`}</p>
         <p className="mt-1.5 font-body text-[17px] leading-snug text-brown lg:text-xl">{chosen.tip}</p>
         </div>
         <StoreIcon key={chosen.id} name={iconOf(chosen.id)} className="h-36 w-36 motion-safe:animate-fade-in lg:hidden" />

@@ -19,7 +19,7 @@ const AddressesPanel = ({ userId }: { userId: string }) => {
     <ul className="max-w-2xl divide-y divide-cream-500">
       {addresses.map((address) => (
         <li key={address.id} className="py-5 font-body text-base leading-snug text-brown">
-          <h2 className="font-display text-2xl text-brown-dark lg:text-3xl">{address.apelido || "Endereço"}</h2>
+          <h2 className="type-sub text-plum">{address.apelido || "Endereço"}</h2>
           <p className="mt-1">{address.logradouro}, {address.numero}{address.complemento ? `, ${address.complemento}` : ""}</p>
           <p>{address.bairro}, {address.cidade}/{address.estado}, CEP {address.cep}</p>
           {address.principal && <p className="mt-1 text-[15px] text-muted-foreground">Endereço principal</p>}

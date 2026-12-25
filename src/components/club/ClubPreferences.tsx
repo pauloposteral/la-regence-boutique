@@ -20,7 +20,7 @@ const ClubPreferences = ({ coffees, coffeeId, onCoffee, methodId, onMethod }: Cl
   return (
   <div className="space-y-8">
     <fieldset>
-      <legend className="font-display text-2xl text-brown-dark lg:text-3xl">Qual café?</legend>
+      <legend className="type-sub text-plum">Qual café?</legend>
       <div className="mt-3 grid gap-2.5">
         <label className={choiceRow(coffeeId === null, "flex items-center gap-4 p-2 pr-4")}>
           <input type="radio" name="club-coffee" checked={coffeeId === null} onChange={() => onCoffee(null)} className="sr-only" />
@@ -44,7 +44,7 @@ const ClubPreferences = ({ coffees, coffeeId, onCoffee, methodId, onMethod }: Cl
     </fieldset>
 
     <fieldset>
-      <legend className="font-display text-2xl text-brown-dark lg:text-3xl">Como você prepara?</legend>
+      <legend className="type-sub text-plum">Como você prepara?</legend>
       <div className="mt-3 grid grid-cols-5 gap-1.5">
         {BREW_METHODS.map((method) => (
           <label key={method.id} className={choicePiece(methodId === method.id)}>

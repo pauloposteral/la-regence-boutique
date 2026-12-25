@@ -17,7 +17,7 @@ interface InstitucionalPageProps {
 
 const InstitucionalPage = ({ path, tone, title, intro, children }: InstitucionalPageProps) => (
   <HelpPage path={path} tone={tone} title={title} intro={<p>{intro}</p>} message={`Olá! Tenho uma dúvida sobre ${title.toLowerCase()}.`}>
-    <article className="space-y-4 font-body text-lg leading-relaxed text-brown [&_h2]:font-display [&_h2]:text-[1.75rem] [&_h2]:leading-tight [&_h2]:text-brown-dark [&_h2:not(:first-child)]:pt-5 lg:[&_h2]:text-4xl [&>p]:max-w-prose [&_strong]:font-semibold [&_strong]:text-brown-dark">{children}</article>
+    <article className="space-y-4 font-body text-lg leading-relaxed text-brown [&_h2]:type-sub [&_h2]:text-plum [&_h2:not(:first-child)]:pt-5 [&>p]:max-w-prose [&_strong]:font-semibold [&_strong]:text-brown-dark">{children}</article>
   </HelpPage>
 );
 

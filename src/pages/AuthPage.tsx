@@ -183,7 +183,7 @@ const AuthPage = () => {
         photo={<AlbumPhoto src={forClub ? CLUB_PHOTO.url : mainPhoto("lr-caramelo-250g", null) ?? CLUB_PHOTO.url} alt="" className="lg:object-[50%_100%]" />}
       >
         <div className="mx-auto w-full max-w-md lg:mx-0 lg:flex lg:min-h-[calc(100dvh-13rem)] lg:flex-col lg:justify-center">
-          <h1 className="font-display text-[2.75rem] leading-none text-brown-dark lg:text-6xl">
+          <h1 className="type-page text-plum">
             {mode === "login" && "Entre na sua conta"}
             {mode === "signup" && "Crie sua conta"}
             {mode === "forgot" && "Recuperar a senha"}

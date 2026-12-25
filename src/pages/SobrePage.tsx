@@ -24,26 +24,26 @@ const QUOTES = [
   { name: "Alba Lopes", role: "produtora em Campestre, MG", text: "Esta foi nossa melhor safra da história." },
 ];
 
-const headingClass = "mt-10 font-display text-[2rem] leading-tight text-brown-dark lg:mt-16 lg:text-5xl";
+const headingClass = "type-section mt-10 text-plum lg:mt-16";
 
 const SobrePage = () => (
   <Layout>
     <SEOHead {...seoFor("/sobre")} />
     <AlbumFrame photo={<AlbumPhoto src="/images/loja/torrefacao-800.webp" alt="Paulo Posteral confere os grãos recém-torrados na torrefação La Regence" eager className="object-[50%_18%]" />}>
-      <h1 className="font-display text-[clamp(2.5rem,11.5vw,4rem)] leading-[0.98] text-brown-dark lg:text-[clamp(3.25rem,5vw,5.5rem)]">Uma cafeteria que aprendeu a torrar</h1>
+      <h1 className="type-page text-plum">Uma cafeteria que aprendeu a torrar</h1>
       <p className="mt-3 max-w-[44ch] font-body text-lg leading-snug text-brown lg:mt-6 lg:text-xl">Hoje a gente escolhe o grão, torra, serve no balcão em Andradina e manda para a sua casa.</p>
 
       <ol className="mt-7 divide-y divide-cream-500 border-y border-cream-500 lg:mt-10">
         {MILESTONES.map((item) => (
           <li key={item.year} className="grid grid-cols-[4.75rem_1fr] items-baseline gap-3 py-4 lg:grid-cols-[7rem_1fr]">
-            <span className="font-display text-3xl tabular-nums text-cherry lg:text-4xl">{item.year}</span>
+            <span className="type-sub tabular-nums text-cherry">{item.year}</span>
             <span className="font-body text-base leading-snug text-brown lg:text-lg">{item.text}</span>
           </li>
         ))}
       </ol>
 
       <section className="mt-9 rounded-3xl bg-leaf-soft px-4 pb-6 pt-6 lg:mt-14 lg:px-8 lg:pb-9 lg:pt-8">
-      <h2 className="font-display text-[2rem] leading-tight text-leaf lg:text-5xl">Do lote ao seu pacote</h2>
+      <h2 className="type-section text-plum">Do lote ao seu pacote</h2>
       <ol className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 lg:mt-6 lg:gap-8">
         {STEPS.map((step) => (
           <li key={step.title} className="font-body text-[0.9375rem] leading-snug text-brown lg:text-lg">
@@ -58,7 +58,7 @@ const SobrePage = () => (
       <div className="mt-3 divide-y divide-cream-500 lg:mt-5">
         {QUOTES.map((quote) => (
           <figure key={quote.name} className="py-4">
-            <blockquote className="font-display text-2xl leading-snug text-brown-dark">“{quote.text}”</blockquote>
+            <blockquote className="type-name text-plum">“{quote.text}”</blockquote>
             <figcaption className="mt-1.5 font-body text-[15px] text-muted-foreground">{quote.name}, {quote.role}</figcaption>
           </figure>
         ))}

@@ -21,7 +21,7 @@ const ClubPlanCards = ({ selected, onSelect }: ClubPlanCardsProps) => (
             {plan.highlight && <span className="block text-sm font-semibold text-gold-ink">{plan.highlight}</span>}
           </span>
           <span className="shrink-0 text-right">
-            <span className="block font-display text-2xl tabular-nums text-brown-dark lg:text-3xl">{formatBRL(plan.price)}</span>
+            <span className="block type-price text-plum">{formatBRL(plan.price)}</span>
             <span className="text-sm text-muted-foreground">por mês</span>
           </span>
         </label>

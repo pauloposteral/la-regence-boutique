@@ -28,7 +28,7 @@ const Cover = ({ article, eager, wide }: { article: Article; eager: boolean; wid
       <span className={cn("block overflow-hidden rounded-2xl bg-photo", wide ? "aspect-[5/3]" : "aspect-[4/5]")}>
         {photo && <img src={photo} srcSet={localSrcSet(photo)} sizes={wide ? "(min-width: 1024px) 38vw, 92vw" : "(min-width: 1024px) 18vw, 45vw"} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.04]" />}
       </span>
-      <strong className="mt-3 block text-balance font-display text-[1.3rem] font-normal leading-[1.08] text-brown-dark lg:text-[1.5rem]">{article.titulo}</strong>
+      <strong className="type-name mt-3 block text-plum">{article.titulo}</strong>
       <span className="mt-1.5 hidden text-base leading-snug text-brown lg:block">{article.resumo}</span>
     </Link>
   );

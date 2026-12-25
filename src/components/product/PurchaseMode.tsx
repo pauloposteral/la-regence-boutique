@@ -42,7 +42,7 @@ export const MonthlyOffer = ({ slug, grind }: { slug: string; grind: Grind | nul
               <strong className="block text-base font-semibold">{plan.packs === 1 ? "1 pacote" : `${plan.packs} pacotes`} de 250 g</strong>
               <span className="text-sm text-muted-foreground">Plano {plan.label}</span>
             </span>
-            <span className="flex items-center gap-3 font-display text-xl tabular-nums">
+            <span className="flex items-center gap-3 type-name tabular-nums">
               {formatBRL(plan.price)} <ArrowRight className="h-5 w-5 text-gold-ink transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </span>
           </Link>

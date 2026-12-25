@@ -68,7 +68,7 @@ const OrdersPanel = ({ userId }: { userId: string }) => {
         return (
           <li key={order.id} className="py-5 lg:py-7">
             <div className="flex items-baseline justify-between gap-4">
-              <h2 className="font-display text-2xl leading-tight text-brown-dark lg:text-3xl">{STATUS_LABELS[order.status]}</h2>
+              <h2 className="type-sub text-plum">{STATUS_LABELS[order.status]}</h2>
               <p className="shrink-0 font-body text-lg font-semibold tabular-nums text-brown-dark">{formatBRL(order.total)}</p>
             </div>
             {!stopped && (
@@ -86,7 +86,7 @@ const OrdersPanel = ({ userId }: { userId: string }) => {
                   <AlertDialogTrigger asChild><Button variant="ghost" disabled={cancelling === order.id}>{cancelling === order.id ? "Cancelando…" : "Cancelar"}</Button></AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle className="font-display text-3xl font-normal">Cancelar este pedido?</AlertDialogTitle>
+                      <AlertDialogTitle className="type-sub text-plum">Cancelar este pedido?</AlertDialogTitle>
                       <AlertDialogDescription className="font-body text-base text-brown">Se ele já foi pago, o valor volta para o mesmo meio de pagamento em 5 a 10 dias úteis.</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

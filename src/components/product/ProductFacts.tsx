@@ -28,13 +28,18 @@ const Roast = ({ roast }: { roast: string }) => {
   return <>{known.label} <span aria-hidden="true" className="ml-1 tracking-[0.15em]">{"◆".repeat(known.marks)}{"◇".repeat(ROAST_MARKS - known.marks)}</span></>;
 };
 
+/** @example placeName("Campestre-MG") // "Campestre, MG" */
+export const placeName = (text: string) => text.replace(/\s*-\s*([A-Z]{2})$/, ", $1");
+/** @example altitude("1370m") // "1.370 m" */
+export const altitude = (text: string) => text.replace(/^(\d{1,2})\.?(\d{3})\s*m$/i, "$1.$2 m");
+
 const link = "font-semibold text-gold-ink underline underline-offset-4";
 
 /** What is known about the coffee, one subject at a time. A line without information is left out instead of shown empty. */
 const ProductFacts = ({ product }: { product: Produto }) => {
   const facts: [string, ReactNode][] = ([
-    ["Origem", product.origem],
-    ["Altitude", product.altitude],
+    ["Origem", product.origem && placeName(product.origem)],
+    ["Altitude", product.altitude && altitude(product.altitude)],
     ["Variedade", product.variedade],
     ["Processo", product.processo],
     ["Safra", product.safra],

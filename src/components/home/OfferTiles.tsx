@@ -23,7 +23,7 @@ interface TileProps {
 
 /** The photo is the button: it carries the name and the price, and all of it opens the purchase. */
 const Tile = ({ slug, to, photo, name, detail, price, photoClass }: TileProps) => {
-  const look = "group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-2xl bg-brown-deep p-3 font-body text-white ring-1 ring-inset ring-white/15 transition-transform duration-200 active:scale-[0.97] motion-reduce:transition-none lg:p-5";
+  const look = "group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-2xl bg-brown-deep p-3 font-body text-white  transition-transform duration-200 active:scale-[0.97] motion-reduce:transition-none lg:p-5";
   const face = (
     <>
     {photo && (
@@ -31,9 +31,9 @@ const Tile = ({ slug, to, photo, name, detail, price, photoClass }: TileProps) =
         className={cn("absolute inset-x-0 top-0 -z-20 h-[88%] w-full object-cover transition-transform [mask-image:linear-gradient(to_bottom,black_62%,transparent)] duration-700 motion-safe:group-hover:scale-105", photoClass)} />
     )}
     <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-[55%] bg-gradient-to-t from-brown-deep via-brown-deep/60 to-transparent" />
-    <strong className="font-display text-[1.05rem] font-normal leading-[1.05] lg:text-[1.75rem]">{name}</strong>
-    <span className="mt-1 text-[0.9375rem] leading-tight text-cream-300 lg:mt-1.5 lg:text-lg">{detail}</span>
-    <span className="text-[0.9375rem] font-semibold tabular-nums leading-tight text-gold-light lg:text-xl">{price}</span>
+    <strong className="type-name">{name}</strong>
+    <span className="mt-0.5 text-[0.9375rem] leading-tight text-cream-300 lg:text-lg">{detail}</span>
+    <span className="text-[0.9375rem] font-semibold tabular-nums leading-tight text-marigold lg:text-xl">{price}</span>
     </>
   );
   return slug ? <QuickBuyLink slug={slug} className={look}>{face}</QuickBuyLink> : <Link to={to} className={look}>{face}</Link>;

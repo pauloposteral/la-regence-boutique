@@ -78,14 +78,14 @@ const AssinaturaPage = () => {
 
       <AlbumFrame photo={<AlbumPhoto src={CLUB_PHOTO.url} alt={CLUB_PHOTO.alt_text ?? ""} eager className="object-[50%_82%] lg:object-[50%_100%]" />}>
         <p className="font-body text-sm font-semibold text-cherry lg:text-base">Clube La Regence</p>
-        <h1 className="mt-1 font-display text-[clamp(2.75rem,13vw,4.25rem)] leading-[0.96] text-brown-dark lg:text-[clamp(3.5rem,5.6vw,6.25rem)]">Café bom todo mês</h1>
-        <p className="mt-3 max-w-[36ch] font-body text-lg leading-snug text-brown lg:mt-6 lg:text-xl">Moído do seu jeito, com frete incluído e sem fidelidade.</p>
+        <h1 className="type-page mt-1 text-plum">Café bom todo mês</h1>
+        <p className="mt-3 max-w-[36ch] font-body text-lg leading-snug text-brown lg:mt-6 lg:text-xl">Moído do seu jeito e entregue em casa, com o frete no preço. Sem fidelidade.</p>
 
         <div id="planos" className="mt-7 scroll-mt-24 lg:mt-12">
           {subscription ? <ActiveSubscription subscription={subscription} /> : (
             <div className="space-y-8">
               <div>
-                <h2 className="mb-3 font-display text-2xl text-brown-dark lg:text-3xl">Quanto café por mês?</h2>
+                <h2 className="type-sub mb-3 text-plum">Quanto café por mês?</h2>
                 <ClubPlanCards selected={planKey} onSelect={setPlanKey} />
               </div>
               <ClubPreferences coffees={coffees} coffeeId={coffee?.id ?? null} onCoffee={(id) => setCoffeeSlug(coffees.find((item) => item.id === id)?.slug ?? null)} methodId={methodId} onMethod={setMethodId} />
@@ -105,7 +105,7 @@ const AssinaturaPage = () => {
             <li key={step.title} className="flex items-center gap-4 lg:gap-6">
               <TiaoPose pose={step.pose} size={88} />
               <div>
-                <h2 className="font-display text-2xl text-plum lg:text-3xl">{step.title}</h2>
+                <h2 className="type-sub text-plum">{step.title}</h2>
                 <p className="mt-0.5 font-body text-base leading-snug text-plum lg:text-lg">{step.text}</p>
               </div>
             </li>
@@ -116,7 +116,7 @@ const AssinaturaPage = () => {
       <div className="mx-auto grid gap-10 px-5 py-10 lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)] lg:items-start lg:gap-0 lg:px-0 lg:py-20">
         <div className="lg:pl-[4.5vw]"><LabelTable {...CLUB_TABLE} strong={2} /></div>
         <section className="lg:px-[4.5vw]">
-          <h2 className="mb-4 font-display text-3xl text-brown-dark lg:mb-6 lg:text-5xl">Dúvidas sobre o Clube</h2>
+          <h2 className="type-section mb-4 text-plum lg:mb-6">Dúvidas sobre o Clube</h2>
           <QuestionList questions={CLUB_QUESTIONS} />
         </section>
       </div>

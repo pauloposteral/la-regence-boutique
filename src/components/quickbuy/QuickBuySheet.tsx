@@ -69,7 +69,7 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
             <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96),hsl(var(--scrim)/0.7)_26%,transparent_58%)]" />
             {product && (
               <div className="absolute inset-x-0 bottom-0 p-5 text-white lg:p-8">
-                <p className="font-display text-[2.25rem] leading-[0.95] lg:text-5xl">{coffeeName(product.nome)}</p>
+                <p className="type-section">{coffeeName(product.nome)}</p>
                 <p className="mt-1.5 font-body text-base leading-snug text-cream-200">{product.nome.slice(coffeeName(product.nome).length).trim()}{product.notas_sensoriais?.length ? `, notas de ${listNotes(product.notas_sensoriais)}` : ""}</p>
               </div>
             )}
@@ -78,7 +78,7 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
           <div className="flex min-h-0 flex-1 flex-col lg:h-full">
             <div className={cn("z-10 flex items-center gap-2 px-3 pt-2 lg:static lg:px-8 lg:pt-6", step === CHOOSE && "absolute inset-x-0 top-0 lg:relative")}>
               {step !== CHOOSE && <button type="button" onClick={quickBuy.back} aria-label="Voltar um passo" className={cn(round, "text-brown-dark hover:bg-cream-300")}><ChevronLeft className="h-6 w-6" /></button>}
-              <Dialog.Title className={cn("min-w-0 flex-1 font-display text-[1.45rem] leading-none min-[360px]:text-[1.75rem] text-brown-dark lg:pl-2 lg:text-4xl", step === CHOOSE && "opacity-0 lg:opacity-100")}>{TITLES[step]}</Dialog.Title>
+              <Dialog.Title className={cn("min-w-0 flex-1 type-sub text-plum lg:pl-2", step === CHOOSE && "opacity-0 lg:opacity-100")}>{TITLES[step]}</Dialog.Title>
               <button type="button" onClick={quickBuy.close} aria-label="Fechar a compra" className={cn(round, "text-brown-dark hover:bg-cream-300", step === CHOOSE && "bg-background/90 lg:bg-transparent")}><X className="h-5 w-5" /></button>
             </div>
             <ol aria-label="Passos da compra" className="grid shrink-0 grid-cols-3 gap-1.5 px-5 pb-3 pt-3 lg:px-10 lg:pb-5">

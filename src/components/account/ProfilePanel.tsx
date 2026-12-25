@@ -77,7 +77,7 @@ const ProfilePanel = ({ user, onDeleted }: ProfilePanelProps) => {
           <AlertDialogTrigger asChild><button type="button" className="min-h-11 font-body text-base text-destructive underline underline-offset-4">Excluir minha conta</button></AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle className="font-display text-3xl font-normal">Excluir a conta de vez?</AlertDialogTitle>
+              <AlertDialogTitle className="type-sub text-plum">Excluir a conta de vez?</AlertDialogTitle>
               <AlertDialogDescription className="font-body text-base text-brown">Não dá para desfazer. Seus dados pessoais, favoritos, endereços e histórico são apagados. Pedidos antigos ficam sem o seu nome.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

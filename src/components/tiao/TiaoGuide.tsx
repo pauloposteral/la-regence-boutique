@@ -154,7 +154,7 @@ const TiaoGuide = () => {
           <div className="flex shrink-0 items-center gap-4 pr-8">
             <TiaoPose pose={screen.name === "cafe" && !suggestion ? "atencao" : POSES[screen.name]} size={talking ? 48 : 88} />
             <div className="min-w-0">
-              <SheetTitle className="font-display text-xl leading-snug text-brown-dark">{titles[screen.name]}</SheetTitle>
+              <SheetTitle className="type-name text-plum">{titles[screen.name]}</SheetTitle>
               <SheetDescription className={cn("font-body text-sm text-muted-foreground", !talking && "mt-1", screen.name !== "inicio" && !talking && "sr-only")}>
                 {talking ? "Barista da casa, com inteligência artificial" : "Barista da casa. Como posso ajudar?"}
               </SheetDescription>

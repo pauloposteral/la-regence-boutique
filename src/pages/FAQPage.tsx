@@ -29,7 +29,7 @@ const FAQPage = () => {
         {/* WHY hidden and not removed: every answer stays in the page for search engines. */}
         {FAQ_SECTIONS.map((section, index) => (
           <section key={section.title} hidden={index !== current} className="mt-5 lg:mt-9">
-            <h2 className="mb-3 font-display text-[1.75rem] leading-tight text-brown-dark lg:text-4xl">{section.title}</h2>
+            <h2 className="mb-3 type-section text-plum">{section.title}</h2>
             <QuestionList questions={section.items} />
           </section>
         ))}

@@ -24,7 +24,7 @@ const Block = ({ block, title }: { block: ArticleBlock; title: string }) => {
         <ol className="mt-4 grid gap-3.5 lg:mt-6 lg:gap-5">
           {block.items.map((item, index) => (
             <li key={index} className="grid grid-cols-[2.5rem_1fr] items-baseline gap-3 leading-snug lg:grid-cols-[3.25rem_1fr]">
-              <span aria-hidden="true" className="font-display text-[2rem] leading-none text-cherry lg:text-5xl">{index + 1}</span><span><Runs text={item} /></span>
+              <span aria-hidden="true" className="type-section text-cherry">{index + 1}</span><span><Runs text={item} /></span>
             </li>
           ))}
         </ol>
@@ -39,8 +39,8 @@ const Block = ({ block, title }: { block: ArticleBlock; title: string }) => {
       return <p className="mt-3"><Runs text={block.text} /></p>;
     case "heading":
       return block.level === 2
-        ? <h2 className="mt-9 font-display text-[2rem] leading-tight text-brown-dark first:mt-0 lg:mt-12 lg:text-5xl">{block.text}</h2>
-        : <h3 className="mt-7 font-display text-2xl leading-tight text-brown-dark lg:text-3xl">{block.text}</h3>;
+        ? <h2 className="type-section mt-9 text-plum first:mt-0 lg:mt-14">{block.text}</h2>
+        : <h3 className="type-sub mt-7 text-plum">{block.text}</h3>;
   }
 };
 

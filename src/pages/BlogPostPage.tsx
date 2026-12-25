@@ -54,7 +54,7 @@ const BlogPostPage = () => {
       <AlbumFrame photo={<AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager />}>
         <article>
           <Link to="/blog" className="inline-flex min-h-11 items-center font-body text-sm font-semibold text-gold-ink underline-offset-4 hover:underline lg:text-base">Guias de café</Link>
-          <h1 className="mt-1 font-display text-[clamp(2.25rem,10vw,3.5rem)] leading-none text-brown-dark lg:text-[clamp(3rem,4.4vw,4.75rem)]">{article.titulo}</h1>
+          <h1 className="type-article mt-1 text-plum">{article.titulo}</h1>
           {article.resumo && <p className="mt-3 font-body text-lg leading-snug text-brown lg:mt-5 lg:text-xl">{article.resumo}</p>}
           <div className="mt-8"><ArticleBody text={article.conteudo ?? ""} /></div>
         </article>

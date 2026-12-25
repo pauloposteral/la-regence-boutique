@@ -27,7 +27,7 @@ const edge = (isStrong: boolean) => (isStrong ? "" : "last:pr-0");
 const LabelTable = ({ caption, captionHidden = false, head, rows, strong, note, className }: LabelTableProps) => (
   <div className={cn("stamp-paper bg-label px-4 pb-6 pt-5 text-plum lg:px-8 lg:pb-9 lg:pt-8", className)}>
     <table className="w-full border-collapse text-left font-body text-[0.9375rem] lg:text-lg">
-      <caption className={cn("pb-3 text-left font-display text-[1.5rem] leading-tight text-plum lg:pb-5 lg:text-[2.25rem]", captionHidden && "sr-only")}>{caption}</caption>
+      <caption className={cn("pb-3 text-left type-sub text-plum lg:pb-5", captionHidden && "sr-only")}>{caption}</caption>
       {head && (
         <thead>
           <tr className="border-y border-plum/60">

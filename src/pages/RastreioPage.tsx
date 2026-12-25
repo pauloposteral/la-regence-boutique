@@ -56,7 +56,7 @@ const RastreioPage = () => {
 
         {tracking && (
           <section aria-live="polite" className="mt-9 border-t border-cream-500 pt-6">
-            <h2 className="font-display text-[2rem] leading-tight text-brown-dark lg:text-5xl">{STATUS_LABELS[tracking.pedido.status] ?? tracking.pedido.status}</h2>
+            <h2 className="type-section text-plum">{STATUS_LABELS[tracking.pedido.status] ?? tracking.pedido.status}</h2>
             <p className="mt-1 font-body text-base text-muted-foreground">Pedido {tracking.pedido.numero.replace("#", "")}</p>
             {tracking.pedido.codigoRastreamento && <TrackingCode code={tracking.pedido.codigoRastreamento} />}
             <ol className="mt-4 divide-y divide-cream-500 border-y border-cream-500">
