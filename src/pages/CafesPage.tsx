@@ -15,6 +15,7 @@ import { SEARCH_FROM, isCoffee, sortForStorefront } from "@/lib/catalog";
 import { CLUB_FROM_PRICE } from "@/lib/clubPlans";
 import { formatBRL } from "@/lib/money";
 import { CLUB_PHOTO } from "@/lib/productPhotos";
+import { seoFor } from "@/lib/seoPages";
 import { absoluteUrl } from "@/lib/storeInfo";
 
 const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -54,10 +55,7 @@ const CafesPage = () => {
 
   return (
     <Layout>
-      <SEOHead
-        title="Cafés especiais em grãos e moídos"
-        description="Compre café especial da torrefação La Regence, em Andradina, SP. Em grãos ou moído para coador, espresso, italiana e prensa. Entrega em todo o Brasil."
-      />
+      <SEOHead {...seoFor("/cafes")} />
       <SEOBreadcrumb items={[{ name: "Início", url: absoluteUrl("/") }, { name: "Cafés", url: absoluteUrl("/cafes") }]} />
 
       <div className="px-5 pb-12 pt-6 lg:px-[4.5vw] lg:pb-20 lg:pt-14">
