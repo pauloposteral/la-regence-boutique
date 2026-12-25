@@ -47,7 +47,7 @@ const HeroFilm = () => {
           className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-700 ${visible ? "opacity-100" : "opacity-0"}`}
         />
       )}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.94)_8%,hsl(var(--scrim)/0.62)_48%,hsl(var(--scrim)/0.12)_82%)] lg:bg-[linear-gradient(to_right,hsl(var(--scrim)/0.92)_6%,hsl(var(--scrim)/0.55)_42%,hsl(var(--scrim)/0)_72%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96)_10%,hsl(var(--scrim)/0.74)_52%,hsl(var(--scrim)/0.1)_78%)] lg:bg-[linear-gradient(to_right,hsl(var(--scrim)/0.92)_6%,hsl(var(--scrim)/0.55)_42%,hsl(var(--scrim)/0)_72%)]" />
 
       <div className="mx-auto w-full max-w-[90rem] px-5 pb-6 text-cream-100 lg:px-[4.5vw] lg:pb-0">
         <p className="font-body text-sm font-medium text-gold-light lg:text-lg">Torrefação artesanal desde {STORE.foundedYear}</p>

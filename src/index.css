@@ -97,6 +97,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
+    font-feature-settings: "lnum" 1;
     overflow-wrap: anywhere;
     text-wrap: balance;
     font-weight: 700;
@@ -288,7 +289,7 @@
 
 @layer components {
   /* Playfair carries names and titles; lining figures keep prices level with the text. */
-  .font-display { font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+  .font-display { font-weight: 700; letter-spacing: -0.01em; font-feature-settings: "lnum" 1; }
 
   /* Loading spinner for buttons */
   .btn-spinner {
