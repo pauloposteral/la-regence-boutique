@@ -2,6 +2,9 @@ import type { Produto } from "@/hooks/useProdutos";
 
 type CatalogItem = Pick<Produto, "estoque" | "destaque" | "preco" | "preco_promocional" | "categoria" | "notas_sensoriais">;
 
+/** Below this many products the shelves are quicker to read than a search box. */
+export const SEARCH_FROM = 8;
+
 /** Coffee, as opposed to mugs, kits and brewers. */
 export function isCoffee(product: Pick<Produto, "categoria">): boolean {
   return /caf[eé]s/i.test(product.categoria?.nome ?? "");

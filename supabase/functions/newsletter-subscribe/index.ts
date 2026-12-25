@@ -80,26 +80,16 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Build confirm URL
-    const origin =
-      req.headers.get("origin") ||
-      "https://lojalaregence.lovable.app";
-    const confirmUrl = `${origin}/newsletter/confirmar?token=${token}`;
-
-    // Best-effort: enqueue confirmation email via existing send-email function
-    try {
-      await admin.functions.invoke("send-email", {
-        body: {
-          type: "welcome",
-          to: cleaned,
-          data: { name: "", confirmUrl },
-        },
+    const { error: emailError } = await admin.functions.invoke("send-email", {
+      body: { type: "newsletter_confirm", to: cleaned, data: { token } },
+    });
+    if (emailError) {
+      console.error("[newsletter] confirmação não enviada", emailError);
+      return new Response(JSON.stringify({ error: "Não deu para mandar o e-mail de confirmação. Tente de novo em alguns minutos." }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
-    } catch (e) {
-      console.warn("send-email failed (non-blocking):", e);
     }
-
-    console.log(`📧 Newsletter confirmation pending for ${cleaned} → ${confirmUrl}`);
 
     return new Response(
       JSON.stringify({ success: true, message: "Confirme seu e-mail para concluir a inscrição." }),

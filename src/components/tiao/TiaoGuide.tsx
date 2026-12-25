@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, MessageCircle, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/contexts/CartContext";
 import { useProdutos } from "@/hooks/useProdutos";
-import { useScrollingDown } from "@/hooks/useScrollingDown";
 import { useTiaoChat } from "@/hooks/useTiaoChat";
 import { cupsPerMonth, planForCups } from "@/lib/clubPlans";
 import { BREW_METHODS } from "@/lib/grind";
@@ -12,6 +11,7 @@ import { formatBRL } from "@/lib/money";
 import { whatsappUrl } from "@/lib/storeInfo";
 import { brewMethod, hidesTiao, productLink, suggestCoffee, type Amount } from "@/lib/tiaoGuide";
 import { cn } from "@/lib/utils";
+import { openTiao, setTiaoOpen, useTiaoOpen } from "./tiaoDoor";
 import TiaoAsk from "./TiaoAsk";
 import TiaoConversation from "./TiaoConversation";
 import TiaoPose, { type TiaoPoseName } from "./TiaoPose";
@@ -41,9 +41,9 @@ const POSES: Record<Screen["name"], TiaoPoseName> = {
 };
 
 const optionClass =
-  "flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-cream-500 bg-card px-4 py-3 text-left font-body text-[15px] font-medium text-brown-dark transition-colors hover:border-gold hover:bg-gold/5";
+  "flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-cream-500 bg-card px-4 py-3 text-left font-body text-[15px] font-medium text-brown-dark transition-colors hover:border-gold hover:bg-gold/5";
 const primaryClass =
-  "flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 font-body text-[15px] font-semibold text-brown-deep transition-colors hover:bg-gold-light";
+  "flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-body text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-espresso-light";
 
 const Option = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => (
   <button type="button" onClick={onClick} className={optionClass}>
@@ -61,22 +61,34 @@ const TiaoGuide = () => {
   const { pathname } = useLocation();
   const { isOpen: cartOpen } = useCart();
   const { data: products = [] } = useProdutos();
-  const [open, setOpen] = useState(false);
+  const open = useTiaoOpen();
   const [greeting, setGreeting] = useState(false);
   const chat = useTiaoChat();
-  const reading = useScrollingDown();
   const [screen, setScreen] = useState<Screen>({ name: "inicio" });
   const hidden = hidesTiao(pathname);
   const [params, setParams] = useSearchParams();
   const called = params.get("tiao") === "cafe";
+  const wanted = useRef<Screen | null>(null);
 
   // A link with `?tiao=cafe` (the old quiz, a campaign) opens him at the first question.
   useEffect(() => {
     if (!called) return;
-    setScreen({ name: "metodo" });
-    setOpen(true);
+    wanted.current = { name: "metodo" };
+    setTiaoOpen(true);
     setParams((current) => { const next = new URLSearchParams(current); next.delete("tiao"); return next; }, { replace: true });
   }, [called, setParams]);
+
+  // The page that had him may go away while he talks; the next one starts with him quiet.
+  useEffect(() => () => setTiaoOpen(false), []);
+
+  // He opens where the last talk stopped, or at the beginning, unless a link asked for something else.
+  useLayoutEffect(() => {
+    if (!open) return;
+    setGreeting(false);
+    setScreen(wanted.current ?? (chat.messages.length > 0 ? { name: "conversa" } : { name: "inicio" }));
+    wanted.current = null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- WHY: only the moment he opens decides the screen.
+  }, [open]);
 
   useEffect(() => {
     if (hidden || open || alreadyGreeted()) return;
@@ -91,15 +103,9 @@ const TiaoGuide = () => {
 
   if (hidden) return null;
 
-  const changeOpen = (next: boolean) => {
-    setGreeting(false);
-    if (next) setScreen(chat.messages.length > 0 ? { name: "conversa" } : { name: "inicio" });
-    setOpen(next);
-  };
-  const close = () => setOpen(false);
+  const close = () => setTiaoOpen(false);
   const ask = (text: string) => { setScreen({ name: "conversa" }); void chat.send(text); };
   const talking = screen.name === "conversa";
-  const onProductPage = pathname.startsWith("/cafe/");
   const method = screen.name === "cafe" ? brewMethod(screen.method) : undefined;
   const plan = screen.name === "plano" ? planForCups(screen.cups) : undefined;
 
@@ -116,17 +122,12 @@ const TiaoGuide = () => {
 
   return (
     <>
+      {/* On the phone he lives in the menu at the bottom or in the bar of the product; on the computer he fits in the page margin. He never covers a button. */}
       {!cartOpen && !open && (
-        <div
-          className={cn(
-            "fixed right-3 z-40 flex items-end gap-2 transition-all duration-300 sm:right-6 lg:bottom-6",
-            reading && "max-lg:pointer-events-none max-lg:translate-y-6 max-lg:opacity-0",
-            onProductPage ? "bottom-[calc(var(--bottom-nav)+5.25rem)]" : "bottom-[calc(var(--bottom-nav)+0.5rem)]",
-          )}
-        >
+        <div className="fixed bottom-4 right-2 z-40 hidden items-end gap-2 lg:flex xl:right-3">
           {greeting && (
-            <div className="mb-2 flex max-w-[15rem] items-start gap-1 rounded-2xl rounded-br-sm border border-cream-400 bg-card py-2 pl-4 pr-1 shadow-lg motion-safe:animate-fade-in">
-              <button type="button" onClick={() => changeOpen(true)} className="py-1 text-left font-body text-sm leading-snug text-brown-dark">
+            <div className="mb-2 flex max-w-[15rem] items-start gap-1 rounded-2xl rounded-br-sm border border-cream-600 bg-background py-2 pl-4 pr-1 motion-safe:animate-fade-in">
+              <button type="button" onClick={openTiao} className="py-1 text-left font-body text-sm leading-snug text-brown-dark">
                 Quer ajuda para escolher seu café?
               </button>
               <button type="button" onClick={() => setGreeting(false)} aria-label="Fechar recado do Tião" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-brown-dark">
@@ -136,24 +137,24 @@ const TiaoGuide = () => {
           )}
           <button
             type="button"
-            onClick={() => changeOpen(true)}
+            onClick={openTiao}
             aria-label="Pedir ajuda ao Tião"
-            className="h-16 w-16 overflow-hidden rounded-full border-2 border-gold bg-brown-deep shadow-lg transition-transform hover:scale-105"
+            className="h-[3.25rem] w-[3.25rem] overflow-hidden rounded-full border-2 border-gold bg-brown-deep transition-transform hover:scale-105"
           >
-            <TiaoPose pose="rosto" size={64} className="h-full w-full object-cover" />
+            <TiaoPose pose="rosto" size={52} className="h-full w-full object-cover" />
           </button>
         </div>
       )}
 
-      <Sheet open={open} onOpenChange={changeOpen}>
+      <Sheet open={open} onOpenChange={setTiaoOpen}>
         <SheetContent
           side="bottom"
-          className={cn("flex max-h-[88dvh] flex-col gap-0 rounded-t-3xl border-cream-400 bg-cream-50 p-5 pb-safe sm:p-6 lg:bottom-6 lg:left-auto lg:right-6 lg:w-[25rem] lg:rounded-3xl lg:border", talking && "h-[88dvh] lg:h-[40rem]")}
+          className={cn("flex max-h-[88dvh] flex-col gap-0 rounded-t-3xl border-cream-400 bg-background p-5 pb-safe sm:p-6 lg:bottom-6 lg:left-auto lg:right-6 lg:w-[25rem] lg:rounded-3xl lg:border", talking && "h-[88dvh] lg:h-[40rem]")}
         >
           <div className="flex shrink-0 items-center gap-4 pr-8">
             <TiaoPose pose={screen.name === "cafe" && !suggestion ? "atencao" : POSES[screen.name]} size={talking ? 48 : 88} />
             <div className="min-w-0">
-              <SheetTitle className="font-display text-xl font-semibold leading-snug text-brown-dark">{titles[screen.name]}</SheetTitle>
+              <SheetTitle className="font-display text-xl leading-snug text-brown-dark">{titles[screen.name]}</SheetTitle>
               <SheetDescription className={cn("font-body text-sm text-muted-foreground", !talking && "mt-1", screen.name !== "inicio" && !talking && "sr-only")}>
                 {talking ? "Barista da casa, com inteligência artificial" : "Barista da casa. Como posso ajudar?"}
               </SheetDescription>

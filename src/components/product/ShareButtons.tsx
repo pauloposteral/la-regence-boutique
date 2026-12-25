@@ -1,48 +1,42 @@
-import { Share2, Copy, MessageCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Link2, MessageCircle, Share2 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
-interface Props {
+interface ShareButtonsProps {
   url: string;
   title: string;
 }
 
-const ShareButtons = ({ url, title }: Props) => {
+/** The phone's own share sheet when there is one; WhatsApp and the link otherwise. */
+const ShareButtons = ({ url, title }: ShareButtonsProps) => {
   const fullUrl = `${window.location.origin}${url}`;
-  const encodedUrl = encodeURIComponent(fullUrl);
-  const encodedTitle = encodeURIComponent(title);
 
-  const copyLink = async () => {
-    await navigator.clipboard.writeText(fullUrl);
-    toast.success("Link copiado!");
+  const share = async () => {
+    try {
+      await navigator.share({ title, url: fullUrl });
+    } catch (cause: unknown) {
+      if (cause instanceof DOMException && cause.name === "AbortError") return;
+      console.error("[produto] compartilhar", cause);
+      toast.error("Não deu para compartilhar agora.");
+    }
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      toast.success("Link copiado");
+    } catch (cause: unknown) {
+      console.error("[produto] copiar link", cause);
+      toast.error("Não deu para copiar o link.");
+    }
   };
 
+  if (typeof navigator.share === "function") {
+    return <Button variant="outline" onClick={() => void share()}><Share2 /> Compartilhar este café</Button>;
+  }
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs font-body text-muted-foreground mr-1">Compartilhar:</span>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8"
-        onClick={() => window.open(`https://wa.me/?text=${encodedTitle}%20${encodedUrl}`, "_blank")}
-        aria-label="Compartilhar no WhatsApp"
-      >
-        <MessageCircle className="w-4 h-4" />
-      </Button>
-      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={copyLink} aria-label="Copiar link">
-        <Copy className="w-4 h-4" />
-      </Button>
-      {navigator.share && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8"
-          onClick={() => navigator.share({ title, url: fullUrl })}
-          aria-label="Compartilhar"
-        >
-          <Share2 className="w-4 h-4" />
-        </Button>
-      )}
+    <div className="flex flex-wrap gap-2.5">
+      <Button asChild variant="outline"><a href={`https://wa.me/?text=${encodeURIComponent(`${title} ${fullUrl}`)}`} target="_blank" rel="noopener noreferrer"><MessageCircle /> Enviar no WhatsApp</a></Button>
+      <Button variant="outline" onClick={() => void copy()}><Link2 /> Copiar link</Button>
     </div>
   );
 };

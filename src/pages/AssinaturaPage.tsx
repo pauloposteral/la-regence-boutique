@@ -2,6 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import ActionBar from "@/components/album/ActionBar";
+import AlbumFrame from "@/components/album/AlbumFrame";
+import AlbumPhoto from "@/components/album/AlbumPhoto";
 import ActiveSubscription, { type Subscription } from "@/components/club/ActiveSubscription";
 import ClubAddressDialog from "@/components/club/ClubAddressDialog";
 import ClubPlanCards from "@/components/club/ClubPlanCards";
@@ -19,6 +22,7 @@ import { CLUB_FROM_PRICE, CLUB_PLANS, planFromParam, type PlanKey } from "@/lib/
 import { CLUB_QUESTIONS, faqJsonLd } from "@/lib/faq";
 import { BREW_METHODS } from "@/lib/grind";
 import { formatBRL } from "@/lib/money";
+import { CLUB_PHOTO } from "@/lib/productPhotos";
 import { packGrams } from "@/lib/tiaoGuide";
 
 const STEPS: { pose: TiaoPoseName; title: string; text: string }[] = [
@@ -62,85 +66,65 @@ const AssinaturaPage = () => {
     navigate(`/auth?next=${encodeURIComponent(`/assinatura?${choices}#planos`)}`);
   };
 
+  const packs = plan.packs === 1 ? "1 pacote" : `${plan.packs} pacotes`;
+  const summary = `${packs} de 250 g, ${coffee ? coffeeName(coffee.nome) : "surpresa do mês"}, ${method.grind === "graos" ? "em grãos" : `moído para ${method.phrase}`}`;
+
   return (
-    <Layout>
+    <Layout overPhoto actionBar={!subscription}>
       <SEOHead
         title="Clube de assinatura de café"
         description={`Receba café especial todo mês, em grãos ou moído, com frete incluído. Planos a partir de ${formatBRL(CLUB_FROM_PRICE)}, sem fidelidade.`}
-        image="/images/loja/clube-caixa-1600.webp"
+        image="/images/loja/clube-mesa-1200.webp"
         jsonLd={faqJsonLd(CLUB_QUESTIONS)}
       />
 
-      <section className="bg-brown-deep text-cream-100">
-        <div className="container mx-auto grid items-center gap-8 px-5 py-10 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-16">
-          <img
-            src="/images/loja/clube-caixa-1080.webp"
-            srcSet="/images/loja/clube-caixa-640.webp 640w, /images/loja/clube-caixa-1080.webp 1080w, /images/loja/clube-caixa-1600.webp 1600w"
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            width={1080}
-            height={810}
-            alt="Caixa do Clube La Regence aberta, com dois pacotes de café de 250 g"
-            className="aspect-[4/3] w-full rounded-2xl object-cover lg:order-2"
-          />
-          <div>
-            <h1 className="font-display text-4xl font-semibold leading-[1.1] text-white lg:text-6xl">Café bom todo mês, sem você lembrar de comprar</h1>
-            <p className="mt-5 max-w-lg font-body text-base leading-relaxed text-cream-300 lg:text-lg">
-              O Clube La Regence manda o seu café na moagem certa, com frete incluído. A partir de {formatBRL(CLUB_FROM_PRICE)} por mês, sem fidelidade.
-            </p>
-            <Button asChild size="lg" className="mt-7 min-h-[3.25rem] w-full bg-gold px-8 text-base font-semibold text-brown-deep hover:bg-gold-light sm:w-auto">
-              <a href="#planos">{subscription ? "Ver minha assinatura" : "Escolher meu plano"} <ArrowRight /></a>
-            </Button>
-          </div>
-        </div>
-      </section>
+      <AlbumFrame photo={<AlbumPhoto src={CLUB_PHOTO.url} alt={CLUB_PHOTO.alt_text ?? ""} eager className="object-[50%_82%] lg:object-[50%_100%]" />}>
+        <p className="font-body text-sm font-semibold text-gold-ink lg:text-base">Clube La Regence</p>
+        <h1 className="mt-1 font-display text-[clamp(2.75rem,13vw,4.25rem)] leading-[0.96] text-brown-dark lg:text-[clamp(3.5rem,5.6vw,6.25rem)]">Café bom todo mês</h1>
+        <p className="mt-3 max-w-[36ch] font-body text-lg leading-snug text-brown lg:mt-6 lg:text-xl">Moído do seu jeito, com frete incluído e sem fidelidade.</p>
 
-      <section aria-label="Como funciona" className="border-b border-cream-400 bg-cream-50">
-        <ol className="container mx-auto grid gap-6 px-5 py-10 sm:grid-cols-3 lg:gap-12 lg:px-8 lg:py-14">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="flex items-center gap-4 sm:flex-col sm:items-start">
+        <div id="planos" className="mt-7 scroll-mt-24 lg:mt-12">
+          {subscription ? <ActiveSubscription subscription={subscription} /> : (
+            <div className="space-y-8">
+              <div>
+                <h2 className="mb-3 font-display text-2xl text-brown-dark lg:text-3xl">Quanto café por mês?</h2>
+                <ClubPlanCards selected={planKey} onSelect={setPlanKey} />
+              </div>
+              <ClubPreferences coffees={coffees} coffeeId={coffee?.id ?? null} onCoffee={(id) => setCoffeeSlug(coffees.find((item) => item.id === id)?.slug ?? null)} methodId={methodId} onMethod={setMethodId} />
+              <div className="border-t border-cream-500 pt-5">
+                <p className="font-body text-base leading-relaxed text-brown" aria-live="polite"><strong className="font-semibold text-brown-dark">Todo mês você recebe</strong> {summary}.</p>
+                <p className="mt-1 font-body text-base text-brown">Cobrado no cartão. Cancele quando quiser.</p>
+                <Button size="lg" onClick={subscribe} className="mt-5 hidden w-full lg:inline-flex">Assinar por {formatBRL(plan.price)} por mês <ArrowRight /></Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </AlbumFrame>
+
+      <section aria-label="Como funciona" className="border-t border-cream-500 bg-cream-200 px-5 py-9 lg:px-[4.5vw] lg:py-16">
+        <ol className="grid gap-5 sm:grid-cols-3 lg:gap-12">
+          {STEPS.map((step) => (
+            <li key={step.title} className="flex items-center gap-4 lg:gap-6">
               <TiaoPose pose={step.pose} size={88} />
               <div>
-                <h2 className="font-display text-xl font-semibold text-brown-dark lg:text-2xl">{i + 1}. {step.title}</h2>
-                <p className="mt-1 font-body text-base leading-relaxed text-brown">{step.text}</p>
+                <h2 className="font-display text-2xl text-brown-dark lg:text-3xl">{step.title}</h2>
+                <p className="mt-0.5 font-body text-base leading-snug text-brown lg:text-lg">{step.text}</p>
               </div>
             </li>
           ))}
         </ol>
       </section>
 
-      <section id="planos" className="scroll-mt-24 bg-background py-14 lg:py-20">
-        <div className="container mx-auto max-w-6xl px-5 lg:px-8">
-          {subscription ? <ActiveSubscription subscription={subscription} /> : (
-            <div className="space-y-10 lg:space-y-14">
-              <div>
-                <h2 className="mb-5 font-display text-3xl font-semibold text-brown-dark lg:text-4xl">Quanto café por mês?</h2>
-                <ClubPlanCards selected={planKey} onSelect={setPlanKey} />
-              </div>
-              <ClubPreferences coffees={coffees} coffeeId={coffee?.id ?? null} onCoffee={(id) => setCoffeeSlug(coffees.find((item) => item.id === id)?.slug ?? null)} methodId={methodId} onMethod={setMethodId} />
-              <div className="flex flex-col gap-5 rounded-2xl bg-brown-deep p-6 text-cream-100 sm:flex-row sm:items-center sm:justify-between lg:p-8">
-                <div className="font-body leading-relaxed" aria-live="polite">
-                  <p className="text-2xl font-semibold tabular-nums text-white">{formatBRL(plan.price)} <span className="text-base font-normal text-cream-300">por mês, frete incluído</span></p>
-                  <p className="mt-1 text-base text-cream-300">
-                    {plan.packs === 1 ? "1 pacote" : `${plan.packs} pacotes`} de 250 g, {coffee ? coffeeName(coffee.nome) : "surpresa do mês"}, {method.grind === "graos" ? "em grãos" : `moído para ${method.phrase}`}.
-                  </p>
-                </div>
-                <div className="shrink-0">
-                  <Button size="lg" onClick={subscribe} className="min-h-[3.25rem] w-full bg-gold px-8 text-base font-semibold text-brown-deep hover:bg-gold-light">Assinar agora <ArrowRight /></Button>
-                  <p className="mt-2 text-center font-body text-sm text-cream-300">Cancele quando quiser</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+      <section className="px-5 py-10 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-[4.5vw] lg:px-[4.5vw] lg:py-20">
+        <h2 className="mb-5 font-display text-3xl text-brown-dark lg:text-6xl">Dúvidas sobre o Clube</h2>
+        <QuestionList questions={CLUB_QUESTIONS} />
       </section>
 
-      <section className="bg-cream-200 py-14 lg:py-20">
-        <div className="container mx-auto grid max-w-6xl gap-8 px-5 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-8">
-          <h2 className="font-display text-3xl font-semibold text-brown-dark lg:text-4xl">Dúvidas sobre o Clube</h2>
-          <QuestionList questions={CLUB_QUESTIONS} />
-        </div>
-      </section>
-
+      {!subscription && (
+        <ActionBar value={`${formatBRL(plan.price)} por mês`} detail={`${packs}, frete incluído`}>
+          <Button onClick={subscribe}>Assinar</Button>
+        </ActionBar>
+      )}
       {user && <ClubAddressDialog open={addressOpen} onOpenChange={setAddressOpen} user={user} plan={plan} grind={method.grind} coffeeId={coffee?.id ?? null} />}
     </Layout>
   );

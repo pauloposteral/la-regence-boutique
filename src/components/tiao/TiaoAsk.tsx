@@ -23,7 +23,7 @@ const TiaoAsk = ({ onAsk, disabled = false, autoFocus = false }: { onAsk: (text:
           <Mic className="h-5 w-5" aria-hidden="true" />
         </button>
       )}
-      <button type="submit" aria-label="Enviar" disabled={disabled || !text.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold text-brown-deep transition-opacity disabled:opacity-40">
+      <button type="submit" aria-label="Enviar" disabled={disabled || !text.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:opacity-40">
         <SendHorizontal className="h-5 w-5" aria-hidden="true" />
       </button>
     </form>

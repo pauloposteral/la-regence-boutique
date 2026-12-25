@@ -14,12 +14,12 @@ describe("BAM-181 newsletter accessibility regression", () => {
     const input = screen.getByRole("textbox", { name: "Seu e-mail para receber novidades" });
     expect(input).toHaveAttribute("type", "email");
     expect(input).toHaveAttribute("autocomplete", "email");
-    expect(input).toHaveClass("text-base", "h-11", "min-w-0");
+    expect(input).toHaveClass("text-base", "h-12", "min-w-0");
   });
   it("keeps the CTA readable without subscribing during rendering", () => {
     render(<NewsletterFooter />);
     const button = screen.getByRole("button", { name: "Inscrever" });
-    expect(button).toHaveClass("text-foreground", "min-h-[44px]");
+    expect(button).toHaveClass("text-primary-foreground", "min-h-12");
     expect(button).toHaveAttribute("aria-busy", "false");
     expect(supabase.functions.invoke).not.toHaveBeenCalled();
   });

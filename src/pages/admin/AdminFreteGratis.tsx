@@ -89,7 +89,7 @@ const AdminFreteGratis = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold flex items-center gap-2">
+          <h1 className="font-display text-2xl flex items-center gap-2">
             <Truck className="w-5 h-5 text-gold" /> Frete Grátis
           </h1>
           <p className="font-body text-xs text-muted-foreground mt-1">

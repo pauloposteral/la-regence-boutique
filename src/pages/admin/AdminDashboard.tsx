@@ -189,7 +189,7 @@ const AdminDashboard = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="font-display text-2xl font-semibold">Dashboard</h1>
+        <h1 className="font-display text-2xl">Dashboard</h1>
         <div className="flex items-center gap-2 flex-wrap">
           {PRESETS.map((p) => (
             <Button
@@ -230,7 +230,7 @@ const AdminDashboard = () => {
                 <p className="font-body text-[11px] text-muted-foreground">{c.label}</p>
                 <c.icon className={`w-4 h-4 ${c.color}`} />
               </div>
-              <p className="font-display text-xl font-bold">{c.value}</p>
+              <p className="font-display text-xl">{c.value}</p>
               {c.change !== undefined && c.change !== 0 && (
                 <div className={`flex items-center gap-1 mt-1 text-[10px] font-body font-medium ${c.change > 0 ? "text-green-600" : "text-destructive"}`}>
                   {c.change > 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}

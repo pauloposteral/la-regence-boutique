@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import Layout from "@/components/layout/Layout";
+import Notice from "@/components/Notice";
+import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
+import { serverReason } from "@/lib/functionError";
 
 type Status = "loading" | "ok" | "error";
 
@@ -16,7 +18,7 @@ const NewsletterConfirmPage = () => {
     const token = params.get("token");
     if (!token) {
       setStatus("error");
-      setMessage("Link inválido. Token ausente.");
+      setMessage("Este link está incompleto. Abra de novo pelo e-mail que mandamos.");
       return;
     }
     (async () => {
@@ -28,52 +30,29 @@ const NewsletterConfirmPage = () => {
         if (data?.error) throw new Error(data.error);
         setStatus("ok");
         setMessage(data?.email ? `Inscrição confirmada para ${data.email}` : "Inscrição confirmada");
-      } catch (e: any) {
+      } catch (cause: unknown) {
+        console.error("[novidades] confirmação", cause);
         setStatus("error");
-        setMessage(e?.message || "Não foi possível confirmar sua inscrição.");
+        setMessage(await serverReason(cause, "O link pode ter vencido. Faça a inscrição de novo no rodapé da loja."));
       }
     })();
   }, [params]);
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-24 max-w-lg text-center">
-        <div className="bg-card rounded-2xl border border-cream-300 p-10">
-          {status === "loading" && (
-            <>
-              <Loader2 className="w-12 h-12 text-gold-ink mx-auto animate-spin mb-4" />
-              <h1 className="font-display text-2xl text-brown-dark">Confirmando…</h1>
-            </>
-          )}
-          {status === "ok" && (
-            <>
-              <div className="w-16 h-16 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-4 border border-gold/30">
-                <CheckCircle2 className="w-8 h-8 text-gold-ink" />
-              </div>
-              <h1 className="font-display text-2xl text-brown-dark mb-2">Inscrição confirmada</h1>
-              <p className="font-body text-sm text-muted-foreground mb-6">{message}</p>
-              <p className="font-body text-xs text-gold-ink mb-6">
-                Use o cupom <strong>BEMVINDO10</strong> para 10% off na sua primeira compra.
-              </p>
-              <Button asChild className="rounded-full bg-gold hover:bg-gold-light text-brown-deep">
-                <Link to="/cafes">Explorar cafés</Link>
-              </Button>
-            </>
-          )}
-          {status === "error" && (
-            <>
-              <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-4">
-                <XCircle className="w-8 h-8 text-destructive" />
-              </div>
-              <h1 className="font-display text-2xl text-brown-dark mb-2">Não foi possível confirmar</h1>
-              <p className="font-body text-sm text-muted-foreground mb-6">{message}</p>
-              <Button asChild variant="outline" className="rounded-full">
-                <Link to="/">Voltar para o início</Link>
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+      <SEOHead title="Novidades da torrefação" noIndex />
+      {status === "loading" && <Notice pose="preparo" title="Confirmando…" />}
+      {status === "ok" && (
+        <Notice pose="festa" title="Inscrição confirmada" actions={<Button asChild size="lg"><Link to="/cafes">Ver os cafés</Link></Button>}>
+          <p>{message}</p>
+          <p>O cupom <strong className="font-semibold text-brown-dark">BEMVINDO10</strong> tira 10% das compras a partir de R$ 80.</p>
+        </Notice>
+      )}
+      {status === "error" && (
+        <Notice pose="atencao" title="Não deu para confirmar" actions={<Button asChild size="lg" variant="outline"><Link to="/">Ir para a loja</Link></Button>}>
+          <p>{message}</p>
+        </Notice>
+      )}
     </Layout>
   );
 };

@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Lock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Layout from "@/components/layout/Layout";
+import Notice from "@/components/Notice";
+import PageTitle from "@/components/PageTitle";
+import SEOHead from "@/components/SEOHead";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { translateAuthError, MIN_PASSWORD_LENGTH } from "@/lib/authRules";
@@ -49,54 +50,32 @@ const ResetPasswordPage = () => {
     }
   };
 
-  if (!isRecovery && checking) {
-    return (
-      <Layout>
-        <div className="container mx-auto px-4 py-20 text-center font-body text-muted-foreground animate-pulse">Validando link…</div>
-      </Layout>
-    );
-  }
-
   if (!isRecovery) {
     return (
       <Layout>
-        <div className="container mx-auto px-4 py-20 text-center">
-          <p className="font-display text-2xl mb-4">Link inválido ou expirado</p>
-          <Button variant="outline" className="rounded-full" onClick={() => navigate("/auth")}>Voltar ao login</Button>
-        </div>
+        <SEOHead title="Nova senha" noIndex />
+        {checking ? <Notice pose="preparo" title="Conferindo o link…" /> : (
+          <Notice pose="atencao" title="Este link venceu" actions={<Button size="lg" onClick={() => navigate("/auth")}>Pedir um link novo</Button>}>
+            <p>Por segurança, o link da senha vale por pouco tempo e só uma vez.</p>
+          </Notice>
+        )}
       </Layout>
     );
   }
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-16 max-w-md">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-card border border-border rounded-lg p-8"
-        >
-          <h1 className="font-display text-2xl font-semibold text-center mb-6">Nova Senha</h1>
-          <form onSubmit={handleReset} className="space-y-4">
-            <div>
-              <Label className="font-body text-xs">Nova senha</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 font-body"
-                  placeholder={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres`}
-                  autoComplete="new-password"
-                />
-              </div>
-            </div>
-            <Button type="submit" className="w-full font-body bg-gold text-brown-deep hover:bg-gold-light rounded-full tracking-wider uppercase" disabled={loading}>
-              {loading ? "Aguarde..." : <>Alterar Senha <ArrowRight className="w-4 h-4 ml-2" /></>}
-            </Button>
-          </form>
-        </motion.div>
+      <SEOHead title="Nova senha" noIndex />
+      <div className="mx-auto max-w-md px-5 py-10 lg:py-20">
+        <PageTitle title="Crie a nova senha" />
+        <form onSubmit={handleReset} className="mt-7 space-y-5">
+          <div>
+            <Label htmlFor="new-password" className="mb-1.5 block font-body text-[15px] font-semibold text-brown-dark">Nova senha</Label>
+            <Input id="new-password" type="password" required autoComplete="new-password" aria-describedby="new-password-rule" value={password} onChange={(e) => setPassword(e.target.value)} className="h-[3.25rem] px-4 text-base md:text-base" />
+            <p id="new-password-rule" className="mt-1.5 font-body text-[15px] text-muted-foreground">Mínimo de {MIN_PASSWORD_LENGTH} caracteres.</p>
+          </div>
+          <Button type="submit" size="lg" className="w-full" disabled={loading}>{loading ? "Salvando…" : "Salvar a nova senha"}</Button>
+        </form>
       </div>
     </Layout>
   );

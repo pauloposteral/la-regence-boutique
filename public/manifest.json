@@ -4,8 +4,8 @@
   "description": "Cafés especiais da La Regence, em Andradina, SP, em grãos, moídos ou por assinatura",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf5ef",
-  "theme_color": "#FAF7F2",
+  "background_color": "#FCF6EC",
+  "theme_color": "#FCF6EC",
   "orientation": "portrait-primary",
   "icons": [
     {

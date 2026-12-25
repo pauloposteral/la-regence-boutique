@@ -10,7 +10,7 @@ import { formatBRL, safePixPrice, variantPromo } from "@/lib/money";
 import { whatsappUrl } from "@/lib/storeInfo";
 
 const boxClass = "rounded-2xl border border-cream-400 bg-card p-3 font-body";
-const buttonClass = "flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-gold px-4 py-2.5 text-[15px] font-semibold text-brown-deep transition-colors hover:bg-gold-light";
+const buttonClass = "flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-espresso-light";
 const linkClass = "flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-cream-500 bg-card px-4 py-3 font-body text-[15px] font-medium text-brown-dark";
 
 interface CardProps { onDone: () => void }
@@ -43,7 +43,7 @@ const CoffeeOffer = ({ slug, grind, onDone }: CardProps & { slug: string; grind:
       <div className="flex items-center gap-3">
         {photo && <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-cream-200"><OptimizedImage src={photo.url} alt={photo.alt_text || product.nome} sizes="64px" /></div>}
         <div className="min-w-0 leading-snug">
-          <p className="font-display text-lg font-semibold text-brown-dark">{product.nome}</p>
+          <p className="font-display text-lg text-brown-dark">{product.nome}</p>
           <p className="text-[15px] text-brown"><strong className="text-brown-dark">{formatBRL(current)}</strong>, {formatBRL(safePixPrice(current))} no Pix</p>
           {chosen && variant && <p className="text-sm text-muted-foreground">{GRIND_LABELS[chosen]}</p>}
         </div>
@@ -68,7 +68,7 @@ const TiaoCards = ({ cards, onDone }: CardProps & { cards: TiaoCard[] }) => (
             const plan = CLUB_PLANS.find((item) => item.tipo === card.plano);
             return plan ? (
               <div key={i} className={boxClass}>
-                <p className="font-display text-lg font-semibold text-brown-dark">Clube {plan.label}</p>
+                <p className="font-display text-lg text-brown-dark">Clube {plan.label}</p>
                 <p className="text-[15px] leading-snug text-brown">{plan.packs === 1 ? "1 pacote" : `${plan.packs} pacotes`} de 250 g por mês, <strong className="text-brown-dark">{formatBRL(plan.price)}</strong> com frete incluído</p>
                 <Link to={`/assinatura?plano=${plan.tipo}#planos`} onClick={onDone} className={`${buttonClass} mt-3`}>Montar minha assinatura <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               </div>

@@ -1,4 +1,4 @@
-// Regras compartilhadas do Clube La Régence: rótulos de plano, criação de
+// Regras compartilhadas do Clube La Regence: rótulos de plano, criação de
 // ciclos de entrega, tokens de endereço e disparo das notificações.
 import { adminClient, notify, notifyAdmins } from "./notify.ts";
 import { shipByDate, formatShipBy } from "./businessDays.ts";
@@ -20,7 +20,7 @@ export const MOAGEM_LABELS: Record<string, string> = {
 };
 
 export function planLabel(tipo?: string | null) {
-  return PLAN_LABELS[tipo || ""] || tipo || "Clube La Régence";
+  return PLAN_LABELS[tipo || ""] || tipo || "Clube La Regence";
 }
 
 export function brl(v: number | string | null | undefined) {

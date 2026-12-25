@@ -253,7 +253,7 @@ const AdminProdutos = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="font-display text-2xl font-semibold">Produtos</h1>
+        <h1 className="font-display text-2xl">Produtos</h1>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" className="gap-1.5 font-body text-xs" onClick={exportCSV}>
             <Download className="w-3.5 h-3.5" /> Exportar CSV

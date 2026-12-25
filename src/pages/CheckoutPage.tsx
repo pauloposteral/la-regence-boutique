@@ -9,7 +9,7 @@ import PaymentStep from "@/components/checkout/PaymentStep";
 import { EMPTY_FORM, shippingSelection, type CheckoutForm, type ShippingOption, type UpdateForm } from "@/components/checkout/types";
 import Layout from "@/components/layout/Layout";
 import SEOHead from "@/components/SEOHead";
-import TiaoPose from "@/components/tiao/TiaoPose";
+import Notice from "@/components/Notice";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -135,12 +135,9 @@ const CheckoutPage = () => {
     return (
       <Layout>
         <SEOHead title="Finalizar compra" noIndex />
-        <div className="container mx-auto flex flex-col items-center px-5 py-20 text-center">
-          <TiaoPose pose="ouvir" size={136} />
-          <h1 className="mt-5 font-display text-3xl font-semibold text-brown-dark">Seu carrinho está vazio</h1>
-          <p className="mt-2 font-body text-base text-brown">Escolha um café e volte aqui para fechar o pedido.</p>
-          <Button asChild size="lg" className="mt-7 min-h-[3.25rem] bg-gold px-8 text-base font-semibold text-brown-deep hover:bg-gold-light"><Link to="/cafes">Ver os cafés</Link></Button>
-        </div>
+        <Notice pose="ouvir" title="Seu carrinho está vazio" actions={<Button asChild size="lg"><Link to="/cafes">Ver os cafés</Link></Button>}>
+          <p>Escolha um café e volte aqui para fechar o pedido.</p>
+        </Notice>
       </Layout>
     );
   }
@@ -148,21 +145,21 @@ const CheckoutPage = () => {
   return (
     <Layout>
       <SEOHead title="Finalizar compra" noIndex />
-      <div ref={top} className="container mx-auto max-w-6xl scroll-mt-24 px-5 pb-20 pt-8 lg:px-8 lg:pt-12">
-        <h1 className="font-display text-3xl font-semibold text-brown-dark lg:text-4xl">Finalizar compra</h1>
-        <ol className="mt-6 grid max-w-xl grid-cols-3 gap-2">
+      <div ref={top} className="mx-auto max-w-[76rem] scroll-mt-24 px-5 pb-12 pt-6 lg:px-8 lg:pb-24 lg:pt-14">
+        <h1 className="font-display text-[2.5rem] leading-none text-brown-dark lg:text-6xl">Finalizar compra</h1>
+        <ol className="mt-5 grid max-w-xl grid-cols-3 gap-2 lg:mt-8">
           {STEPS.map((label, index) => (
             <li key={label} aria-current={index === step ? "step" : undefined}>
               <button type="button" disabled={index >= step} onClick={() => goTo(index)}
-                className={`min-h-11 w-full border-t-4 pt-2 text-left font-body text-[15px] ${index <= step ? "border-gold" : "border-cream-400"} ${index === step ? "font-semibold text-brown-dark" : index < step ? "text-gold-ink underline underline-offset-4" : "text-muted-foreground"}`}>
+                className={`min-h-11 w-full border-t-[3px] pt-2 text-left font-body text-base ${index <= step ? "border-gold" : "border-cream-500"} ${index === step ? "font-semibold text-brown-dark" : index < step ? "text-gold-ink underline underline-offset-4" : "text-muted-foreground"}`}>
                 {label}
               </button>
             </li>
           ))}
         </ol>
 
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_24rem] lg:gap-12">
-          <form noValidate onSubmit={(e) => { e.preventDefault(); if (step === PAYMENT) void pay(); else next(); }} className="rounded-2xl border border-cream-400 bg-card p-5 sm:p-8">
+        <div className="mt-5 grid items-start gap-7 lg:mt-10 lg:grid-cols-[1fr_24rem] lg:gap-16">
+          <form noValidate onSubmit={(e) => { e.preventDefault(); if (step === PAYMENT) void pay(); else next(); }} className="min-w-0">
             {step === CUSTOMER && <CustomerStep form={form} errors={errors} update={update} signedIn={Boolean(user)} />}
             {step === DELIVERY && <DeliveryStep form={form} errors={errors} update={update} quote={quote} />}
             {step === PAYMENT && <PaymentStep form={form} update={update} pixDiscount={pixDiscount} onEdit={goTo} />}
@@ -175,9 +172,9 @@ const CheckoutPage = () => {
 
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
               {step === CUSTOMER
-                ? <Button asChild variant="ghost" className="min-h-12 text-base"><Link to="/cafes"><ChevronLeft /> Ver mais cafés</Link></Button>
-                : <Button type="button" variant="ghost" className="min-h-12 text-base" onClick={() => goTo(step - 1)}><ChevronLeft /> Voltar</Button>}
-              <Button type="submit" size="lg" disabled={submitting || (step === PAYMENT && !shippingReady)} className="min-h-[3.25rem] bg-gold px-8 text-base font-semibold text-brown-deep hover:bg-gold-light">
+                ? <Button asChild variant="ghost"><Link to="/cafes"><ChevronLeft /> Ver mais cafés</Link></Button>
+                : <Button type="button" variant="ghost" onClick={() => goTo(step - 1)}><ChevronLeft /> Voltar</Button>}
+              <Button type="submit" size="lg" disabled={submitting || (step === PAYMENT && !shippingReady)} className="px-8">
                 {step !== PAYMENT ? <>Continuar <ArrowRight /></>
                   : submitting ? <><Loader2 className="animate-spin" /> Abrindo o pagamento…</>
                   : quote.loading ? <><Loader2 className="animate-spin" /> Atualizando o frete…</>

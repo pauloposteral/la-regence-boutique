@@ -25,11 +25,11 @@ const ProductFacts = ({ product }: { product: Produto }) => {
   if (!product.descricao && facts.length === 0 && profile.length === 0) return null;
 
   return (
-    <section className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+    <section className="space-y-8">
       {product.descricao && (
         <div>
-          <h2 className="font-display text-2xl font-semibold text-brown-dark lg:text-3xl">Sobre este produto</h2>
-          <p className="mt-4 max-w-prose font-body text-base leading-relaxed text-brown">{product.descricao}</p>
+          <h2 className="font-display text-3xl text-brown-dark lg:text-4xl">Sobre o café</h2>
+          <p className="mt-3 max-w-prose font-body text-base leading-relaxed text-brown">{product.descricao}</p>
           {product.descricao_sensorial && <p className="mt-3 max-w-prose font-body text-base leading-relaxed text-brown">{product.descricao_sensorial}</p>}
         </div>
       )}
@@ -42,7 +42,7 @@ const ProductFacts = ({ product }: { product: Produto }) => {
                 <dd className="flex gap-1.5">
                   <span className="sr-only">{product[item.key]} de 5</span>
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <span key={n} aria-hidden="true" className={`h-2 flex-1 rounded-full ${n <= (product[item.key] ?? 0) ? "bg-gold" : "bg-cream-400"}`} />
+                    <span key={n} aria-hidden="true" className={`h-1.5 flex-1 rounded-full ${n <= (product[item.key] ?? 0) ? "bg-gold-ink" : "bg-cream-500"}`} />
                   ))}
                 </dd>
               </div>

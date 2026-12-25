@@ -17,19 +17,19 @@ const Field = ({ id, label, error, hint, wrapperClassName, onChange, className, 
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className={wrapperClassName}>
-      <Label htmlFor={id} className="font-body text-sm font-medium text-brown-dark">{label}</Label>
+      <Label htmlFor={id} className="font-body text-[15px] font-semibold text-brown-dark">{label}</Label>
       <Input
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
         onChange={(e) => onChange(e.target.value)}
-        className={cn("mt-1.5 h-12 rounded-lg bg-background font-body text-base md:text-base", error && "border-destructive", className)}
+        className={cn("mt-1.5 h-[3.25rem] px-4 font-body text-base md:text-base", error && "border-destructive", className)}
         {...input}
       />
       {error ? (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 font-body text-sm text-destructive">{error}</p>
+        <p id={`${id}-error`} role="alert" className="mt-1.5 font-body text-[15px] text-destructive">{error}</p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 font-body text-sm text-muted-foreground">{hint}</p>
+        <p id={`${id}-hint`} className="mt-1.5 font-body text-[15px] text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );

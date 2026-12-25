@@ -21,7 +21,7 @@ export const FAQ_SECTIONS: { title: string; items: Question[] }[] = [
     items: [
       { q: "Como posso pagar?", a: "Com cartão de crédito ou Pix. No Pix, os produtos têm 10% de desconto." },
       { q: "Como uso um cupom?", a: "Abra o carrinho, escreva o código no campo de cupom e toque em Aplicar." },
-      { q: "Posso cancelar um pedido?", a: "Pode, enquanto ele não foi enviado. Fale com a gente no WhatsApp ou por e-mail." },
+      { q: "Posso cancelar um pedido?", a: "Pode, enquanto ele não foi enviado. Abra o pedido em Minha conta e toque em Cancelar, ou fale com a gente no WhatsApp." },
       { q: "Preciso ter conta para comprar?", a: "Não. A conta só é necessária para assinar o Clube, e ajuda a acompanhar seus pedidos." },
     ],
   },
@@ -29,7 +29,7 @@ export const FAQ_SECTIONS: { title: string; items: Question[] }[] = [
     title: "Entrega",
     items: [
       { q: "Quanto custa o frete?", a: "O valor aparece na página do café e no fechamento do pedido, com o prazo de cada transportadora. Basta o CEP." },
-      { q: "Quando o frete é grátis?", a: "Nas compras acima de R$ 100 para o estado de São Paulo e acima de R$ 150 para o resto do Brasil. No Clube, o frete está sempre incluído." },
+      { q: "Quando o frete é grátis?", a: "Nas compras a partir de R$ 100 para o estado de São Paulo e a partir de R$ 150 para o resto do Brasil. No Clube, o frete está sempre incluído." },
       { q: "Vocês entregam em todo o Brasil?", a: "Sim, pelos Correios e por transportadoras parceiras." },
       { q: "Como acompanho a entrega?", a: "O código de rastreio chega no seu e-mail quando o pacote sai. Você também pode consultar na página Rastrear pedido." },
     ],

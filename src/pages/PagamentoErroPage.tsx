@@ -1,70 +1,42 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, RefreshCcw, MessageCircle, ShoppingBag } from "lucide-react";
-import { motion } from "framer-motion";
+import { MessageCircle } from "lucide-react";
 import Layout from "@/components/layout/Layout";
+import Notice from "@/components/Notice";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
+import { whatsappUrl } from "@/lib/storeInfo";
 
-const MOTIVOS = [
-  "O banco pode ter recusado por limite ou por segurança — vale tentar outro cartão.",
-  "Confira número, validade e CVV; um dígito errado já barra a compra.",
-  "No Pix, o código expira em alguns minutos — gere um novo.",
+const REASONS = [
+  "O banco pode recusar por limite ou segurança. Outro cartão costuma resolver.",
+  "Um número errado no cartão, na validade ou no código já barra a compra.",
+  "O código do Pix vence em alguns minutos. Ao tentar de novo, sai um novo.",
 ];
 
 const PagamentoErroPage = () => {
-  const [searchParams] = useSearchParams();
-  const pedidoId = searchParams.get("pedido");
-
+  const [params] = useSearchParams();
+  const order = params.get("pedido")?.slice(0, 8).toUpperCase();
   return (
     <Layout>
-      <SEOHead title="Pagamento não concluído" description="Seu pagamento não foi concluído. Veja como finalizar seu pedido na La Regence." />
-      <div className="container mx-auto px-4 py-20 max-w-lg text-center">
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", stiffness: 200, damping: 15 }}
-          className="w-20 h-20 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-6"
-        >
-          <AlertCircle className="w-10 h-10 text-destructive" />
-        </motion.div>
-
-        <h1 className="font-display text-3xl font-semibold mb-3">Pagamento não concluído</h1>
-        <p className="font-body text-sm text-muted-foreground mb-2">
-          Nada foi cobrado e seu carrinho continua salvo. É só tentar de novo.
-        </p>
-        {pedidoId && (
-          <p className="font-body text-xs text-muted-foreground mb-6">
-            Pedido: <span className="font-mono text-gold-ink">{pedidoId.slice(0, 8).toUpperCase()}</span>
-          </p>
-        )}
-
-        <div className="bg-card border border-border rounded-xl p-5 text-left mb-8">
-          <p className="font-body text-sm font-semibold text-gold-ink mb-3">O que costuma resolver</p>
-          <ul className="space-y-2">
-            {MOTIVOS.map((m) => (
-              <li key={m} className="font-body text-sm text-muted-foreground leading-relaxed">• {m}</li>
-            ))}
+      <SEOHead title="Pagamento não concluído" noIndex />
+      <Notice
+        pose="atencao"
+        title="O pagamento não passou"
+        footnote={
+          <ul className="divide-y divide-cream-500 border-y border-cream-500 mt-8 text-left font-body text-base leading-snug text-brown">
+            {REASONS.map((reason) => <li key={reason} className="py-3">{reason}</li>)}
           </ul>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Button asChild className="rounded-full bg-gold text-brown-deep hover:bg-gold-light font-body text-sm font-semibold">
-            <Link to="/checkout"><RefreshCcw className="w-4 h-4 mr-2" /> Tentar novamente</Link>
-          </Button>
-          <Button asChild variant="outline" className="rounded-full font-body text-sm font-semibold">
-            <Link to="/cafes"><ShoppingBag className="w-4 h-4 mr-2" /> Ver cafés</Link>
-          </Button>
-        </div>
-
-        <a
-          href="https://wa.me/5518996540883?text=Oi! Tive um problema no pagamento do meu pedido."
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 font-body text-xs text-gold-ink hover:underline mt-6"
-        >
-          <MessageCircle className="w-3.5 h-3.5" /> Falar com a gente no WhatsApp
-        </a>
-      </div>
+        }
+        actions={
+          <>
+            <Button asChild size="lg"><Link to="/checkout">Tentar de novo</Link></Button>
+            <Button asChild size="lg" variant="outline">
+              <a href={whatsappUrl(`Oi! Tive um problema no pagamento${order ? ` do pedido ${order}` : ""}.`)} target="_blank" rel="noopener noreferrer"><MessageCircle /> Falar com a equipe</a>
+            </Button>
+          </>
+        }
+      >
+        <p>Nada foi cobrado e o seu carrinho continua salvo.</p>
+      </Notice>
     </Layout>
   );
 };

@@ -1,67 +1,51 @@
-import { formatItemCount } from "@/lib/cartSanitize";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Coffee, PackageOpen, ShoppingBag, User } from "lucide-react";
+import { Coffee, Home, PackageOpen, ShoppingBag, User, type LucideIcon } from "lucide-react";
+import TiaoPose from "@/components/tiao/TiaoPose";
+import { openTiao } from "@/components/tiao/tiaoDoor";
 import { useCart } from "@/contexts/CartContext";
+import { formatItemCount } from "@/lib/cartSanitize";
+import { hidesTiao } from "@/lib/tiaoGuide";
+import { cn } from "@/lib/utils";
 
-const navItems = [
-  { icon: Home, label: "Início", href: "/" },
-  { icon: Coffee, label: "Cafés", href: "/cafes" },
-  { icon: PackageOpen, label: "Clube", href: "/assinatura" },
-  { icon: ShoppingBag, label: "Carrinho", href: "__cart__" },
-  { icon: User, label: "Conta", href: "/conta" },
-];
+const itemClass = "relative flex min-h-[3.75rem] w-full flex-col items-center justify-center gap-1 font-body text-xs transition-colors";
 
+const PlaceLink = ({ icon: Icon, label, to, active }: { icon: LucideIcon; label: string; to: string; active: boolean }) => (
+  <Link to={to} aria-current={active ? "page" : undefined} className={cn(itemClass, active ? "font-semibold text-brown-dark before:absolute before:inset-x-4 before:top-0 before:h-0.5 before:bg-gold" : "text-brown")}>
+    <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" /> {label}
+  </Link>
+);
+
+/** The store at the thumb. The Tião has the middle: he helps from any page without covering it. */
 const BottomNav = () => {
-  const location = useLocation();
-  const { totalItems, openCart, isOpen: isCartOpen } = useCart();
+  const { pathname } = useLocation();
+  const { totalItems, openCart, isOpen: cartOpen } = useCart();
 
-  if (/^\/(admin|checkout)(\/|$)/.test(location.pathname)) return null;
-  if (isCartOpen) return null;
+  if (/^\/(admin|checkout)(\/|$)/.test(pathname) || cartOpen) return null;
 
   return (
-    <nav aria-label="Atalhos" className="fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-cream-50/90 backdrop-blur-2xl border-t border-cream-400/60 pb-safe">
-      <div className="flex items-center justify-around h-14">
-        {navItems.map(({ icon: Icon, label, href }) => {
-          const isCart = href === "__cart__";
-          const isActive = !isCart && location.pathname === href;
-
-          if (isCart) {
-            return (
-              <button
-                key={label}
-                onClick={openCart}
-                className="flex flex-col items-center gap-0.5 relative text-brown min-w-[44px] min-h-[44px] justify-center"
-              >
-                <div className="relative">
-                  <Icon className="w-5 h-5" />
-                  {totalItems > 0 && (
-                    <span
-                      key={totalItems}
-                      className="absolute -top-1.5 -right-2 h-[18px] min-w-[18px] bg-gold text-brown-deep text-[11px] font-bold rounded-full flex items-center justify-center badge-bounce"
-                    >
-                      {formatItemCount(totalItems)}
-                    </span>
-                  )}
-                </div>
-                <span className="text-[11px] font-body">{label}</span>
-              </button>
-            );
-          }
-
-          return (
-            <Link
-              key={label}
-              to={href}
-              className={`flex flex-col items-center gap-0.5 transition-colors min-w-[44px] min-h-[44px] justify-center ${
-                isActive ? "text-gold-ink font-semibold" : "text-brown"
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              <span className="text-[11px] font-body">{label}</span>
-            </Link>
-          );
-        })}
-      </div>
+    <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 border-t border-cream-500 bg-background pb-safe lg:hidden">
+      <ul className="grid grid-cols-5">
+        <li><PlaceLink icon={Home} label="Início" to="/" active={pathname === "/"} /></li>
+        <li><PlaceLink icon={PackageOpen} label="Clube" to="/assinatura" active={pathname.startsWith("/assinatura")} /></li>
+        <li>
+          {hidesTiao(pathname) ? <PlaceLink icon={Coffee} label="Cafés" to="/cafes" active={false} /> : (
+            <button type="button" onClick={openTiao} aria-label="Perguntar ao Tião" className={cn(itemClass, "text-brown")}>
+              <span className="-mt-5 block h-12 w-12 overflow-hidden rounded-full border-2 border-gold bg-brown-deep"><TiaoPose pose="rosto" size={48} className="h-full w-full object-cover" /></span>
+              Tião
+            </button>
+          )}
+        </li>
+        <li>
+          <button type="button" onClick={openCart} aria-label={totalItems > 0 ? `Carrinho, ${totalItems} ${totalItems === 1 ? "item" : "itens"}` : "Carrinho"} className={cn(itemClass, "text-brown")}>
+            <span className="relative">
+              <ShoppingBag className="h-[22px] w-[22px]" strokeWidth={1.8} aria-hidden="true" />
+              {totalItems > 0 && <span key={totalItems} className="badge-bounce absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[11px] font-bold text-brown-deep">{formatItemCount(totalItems)}</span>}
+            </span>
+            Carrinho
+          </button>
+        </li>
+        <li><PlaceLink icon={User} label="Conta" to="/conta" active={/^\/(conta|auth)(\/|$)/.test(pathname)} /></li>
+      </ul>
     </nav>
   );
 };

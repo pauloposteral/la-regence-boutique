@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import RowLink from "@/components/RowLink";
 import { useCart } from "@/contexts/CartContext";
 import { useProdutos } from "@/hooks/useProdutos";
 import { isAvailable, sortForStorefront } from "@/lib/catalog";
@@ -16,19 +15,11 @@ const CrossSellProducts = () => {
   if (suggestions.length === 0) return null;
 
   return (
-    <section className="border-t border-cream-400 py-5">
-      <h3 className="font-display text-lg font-semibold text-brown-dark lg:text-lg">Leve também</h3>
-      <ul className="mt-2">
-        {suggestions.map((product) => (
-          <li key={product.id}>
-            <Link to={`/cafe/${product.slug}`} onClick={closeCart} className="group flex min-h-[4.5rem] items-center gap-4 font-body">
-              <img src={product.imagens![0].url} alt="" width={48} height={60} loading="lazy" className="h-[60px] w-12 rounded-lg bg-cream-300 object-cover" />
-              <span className="flex-1 leading-snug"><span className="block text-base font-medium text-brown-dark">{product.nome}</span><span className="text-[15px] text-brown">{formatBRL(effectivePrice(product.preco, product.preco_promocional))}</span></span>
-              <ArrowRight className="h-4 w-4 text-gold-ink transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <section className="border-t border-cream-500 py-4" onClickCapture={closeCart}>
+      <h3 className="font-body text-base font-semibold text-brown-dark">Leve também</h3>
+      {suggestions.map((product) => (
+        <RowLink key={product.id} to={`/cafe/${product.slug}`} photo={product.imagens![0].url} title={product.nome} text={formatBRL(effectivePrice(product.preco, product.preco_promocional))} />
+      ))}
     </section>
   );
 };

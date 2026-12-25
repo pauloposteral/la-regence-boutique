@@ -46,16 +46,10 @@ Deno.serve(async (req) => {
       if (!email) continue;
 
       try {
-        await admin.functions.invoke("send-email", {
-          body: {
-            type: "status_update",
-            to: email,
-            data: {
-              orderId: p.id,
-              status: "Carrinho aguardando — VOLTE5 dá 5% off",
-            },
-          },
+        const { error: emailError } = await admin.functions.invoke("send-email", {
+          body: { type: "order_pending", to: email, data: { orderId: p.id } },
         });
+        if (emailError) throw emailError;
         await admin
           .from("pedidos")
           .update({ abandoned_email_sent_at: new Date().toISOString() })

@@ -1,20 +1,21 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
+import BrewMethods from "@/components/home/BrewMethods";
 import CoffeeCard from "@/components/product/CoffeeCard";
 import Layout from "@/components/layout/Layout";
+import RowLink from "@/components/RowLink";
 import SEOBreadcrumb from "@/components/SEOBreadcrumb";
 import SEOHead from "@/components/SEOHead";
-import StoreBreadcrumb from "@/components/StoreBreadcrumb";
 import TiaoPose from "@/components/tiao/TiaoPose";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useProdutos, type Produto } from "@/hooks/useProdutos";
-import { isCoffee, sortForStorefront } from "@/lib/catalog";
+import { SEARCH_FROM, isCoffee, sortForStorefront } from "@/lib/catalog";
+import { CLUB_FROM_PRICE } from "@/lib/clubPlans";
+import { formatBRL } from "@/lib/money";
+import { CLUB_PHOTO } from "@/lib/productPhotos";
 import { absoluteUrl } from "@/lib/storeInfo";
-
-/** Below this many products the shelves are quicker to read than a search box. */
-const SEARCH_FROM = 8;
 
 const plain = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
@@ -23,9 +24,8 @@ function matches(product: Produto, term: string): boolean {
 }
 
 const Shelf = ({ title, products, eager = false }: { title: string; products: Produto[]; eager?: boolean }) => (
-  <section className="mb-14 lg:mb-20">
-    <h2 className="mb-6 font-display text-2xl font-semibold text-brown-dark lg:text-4xl">{title}</h2>
-    <div className={`grid gap-5 sm:grid-cols-2 lg:gap-8 ${products.length > 2 ? "lg:grid-cols-3" : ""}`}>
+  <section aria-label={title}>
+    <div className={`grid grid-cols-2 gap-x-4 gap-y-9 lg:gap-x-10 lg:gap-y-14 ${products.length > 2 ? "lg:grid-cols-3" : ""}`}>
       {products.map((product, i) => <CoffeeCard key={product.id} product={product} eager={eager && i < 2} />)}
     </div>
   </section>
@@ -60,24 +60,23 @@ const CafesPage = () => {
       />
       <SEOBreadcrumb items={[{ name: "Início", url: absoluteUrl("/") }, { name: "Cafés", url: absoluteUrl("/cafes") }]} />
 
-      <div className="container mx-auto px-5 lg:px-8">
-        <StoreBreadcrumb current="Cafés" />
-        <header className="mb-10 flex flex-wrap items-end justify-between gap-6 lg:mb-14">
+      <div className="px-5 pb-12 pt-6 lg:px-[4.5vw] lg:pb-20 lg:pt-14">
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-6 lg:mb-12">
           <div>
-            <h1 className="font-display text-4xl font-semibold text-brown-dark lg:text-6xl">Nossos cafés</h1>
-            <p className="mt-3 max-w-lg font-body text-base leading-relaxed text-brown lg:text-lg">Torrados na La Regence. Escolha o seu e diga como você prepara, que a gente mói certo.</p>
+            <h1 className="font-display text-5xl leading-none text-brown-dark lg:text-8xl">Nossos cafés</h1>
+            <p className="mt-3 max-w-lg font-body text-lg leading-snug text-brown lg:mt-5 lg:text-xl">Torrados na La Regence. Diga como você prepara e a gente mói certo.</p>
           </div>
           {(products.length > SEARCH_FROM || term) && (
-            <div className="relative w-full sm:w-80">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <Input type="search" aria-label="Buscar na loja" placeholder="Buscar na loja" value={term} onChange={(e) => search(e.target.value)} className="h-12 rounded-full bg-card pl-11 font-body text-base" />
+            <div className="relative w-full sm:w-80" id="buscar">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input type="search" aria-label="Buscar na loja" placeholder="Buscar na loja" value={term} onChange={(e) => search(e.target.value)} className="h-12 rounded-full bg-card pl-12 text-base md:text-base" />
             </div>
           )}
         </header>
 
         {isLoading ? (
-          <div className="mb-20 grid gap-5 sm:grid-cols-2 lg:gap-8" aria-busy="true" aria-label="Carregando os cafés">
-            {[0, 1].map((i) => <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-cream-300" />)}
+          <div className="grid grid-cols-2 gap-4 lg:gap-10" aria-busy="true" aria-label="Carregando os cafés">
+            {[0, 1].map((i) => <div key={i} className="aspect-square animate-pulse rounded-xl bg-cream-400 motion-reduce:animate-none" />)}
           </div>
         ) : isError ? (
           <div className="py-16 text-center">
@@ -91,12 +90,21 @@ const CafesPage = () => {
             {term && <Button variant="outline" className="mt-5" onClick={() => search("")}>Ver a loja toda</Button>}
           </div>
         ) : (
-          <>
+          <div className="space-y-10 lg:space-y-16">
             {coffees.length > 0 && <Shelf title="Cafés" products={coffees} eager />}
-            {others.length > 0 && <Shelf title="Para acompanhar o café" products={others} />}
-          </>
+            <div className="border-y border-cream-500">
+              <RowLink large to="/assinatura" photo={CLUB_PHOTO.url} title="Receba todo mês" text={`Clube a partir de ${formatBRL(CLUB_FROM_PRICE)}, com frete incluído`} />
+            </div>
+            {others.length > 0 && (
+              <div>
+                <h2 className="mb-6 font-display text-3xl text-brown-dark lg:text-5xl">Para acompanhar o café</h2>
+                <Shelf title="Para acompanhar o café" products={others} />
+              </div>
+            )}
+          </div>
         )}
       </div>
+      <BrewMethods />
     </Layout>
   );
 };

@@ -62,7 +62,7 @@ const AdminCupons = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold">Cupons</h1>
+        <h1 className="font-display text-2xl">Cupons</h1>
         <Button size="sm" className="gap-1.5 font-body text-xs" onClick={openCreate}><Plus className="w-4 h-4" /> Novo Cupom</Button>
       </div>
 
