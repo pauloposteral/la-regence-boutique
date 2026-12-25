@@ -8,6 +8,7 @@ import FavoriteButton from "@/components/product/FavoriteButton";
 import PackPicker from "@/components/product/PackPicker";
 import ShippingCalculator from "@/components/product/ShippingCalculator";
 import RowLink from "@/components/RowLink";
+import StoreIcon, { type StoreIconName } from "@/components/StoreIcon";
 import { MonthlyOffer, PurchaseMode, type Mode } from "@/components/product/PurchaseMode";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
@@ -31,6 +32,7 @@ interface ProductBuyBoxProps {
 const GRIND_FOR: Record<Grind, string> = {
   graos: "Em grãos", grossa: "Prensa francesa", media: "Coador ou V60", fina: "Espresso ou italiana", extra_fina: "Café turco",
 };
+const GRIND_ICONS: Record<Grind, StoreIconName> = { graos: "grao", grossa: "prensa", media: "coador", fina: "espresso", extra_fina: "moido" };
 const GRIND_ORDER = Object.keys(GRIND_LABELS) as Grind[];
 
 /** Everything needed to decide and buy: price, grind, quantity, delivery and the club as an alternative. */
@@ -97,9 +99,9 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
           <legend className="font-body text-base font-semibold text-brown-dark">Como você prepara?</legend>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {grinds.map((item) => (
-              <label key={item} className={choicePill(item === grind)}>
+              <label key={item} className={choicePill(item === grind, "gap-2 py-1 pl-2")}>
                 <input type="radio" name="moagem" value={item} aria-label={item === "graos" ? "Em grãos, para moer em casa" : `${GRIND_FOR[item]}, moagem ${GRIND_LABELS[item]}`} checked={item === grind} onChange={() => setChosenGrind(item)} className="sr-only" />
-                {GRIND_FOR[item]}
+                <StoreIcon name={GRIND_ICONS[item]} className="h-9 w-9" /> {GRIND_FOR[item]}
               </label>
             ))}
           </div>

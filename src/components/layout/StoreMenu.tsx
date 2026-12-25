@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
-import { MessageCircle, Store } from "lucide-react";
+import StoreIcon, { type StoreIconName } from "@/components/StoreIcon";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
 import { CAFETERIA_ORDER_URL } from "@/lib/cafeteria";
 import { whatsappUrl } from "@/lib/storeInfo";
 import { HELP_LINKS, MAIN_LINKS } from "./storeLinks";
+
+const PLACE_ICONS: Record<string, StoreIconName> = { "/cafes": "pacote", "/assinatura": "todo-mes", "/sobre": "torrador", "/blog": "guia" };
 
 interface StoreMenuProps {
   open: boolean;
@@ -28,7 +30,7 @@ const StoreMenu = ({ open, onOpenChange }: StoreMenuProps) => {
         <nav aria-label="Páginas da loja" className="mt-2">
           <ul className="divide-y divide-cream-500 border-y border-cream-500">
             {MAIN_LINKS.map((link) => (
-              <li key={link.to}><Link to={link.to} onClick={close} className="flex min-h-[3.75rem] items-center font-display text-[2rem] leading-none text-brown-dark">{link.label}</Link></li>
+              <li key={link.to}><Link to={link.to} onClick={close} className="flex min-h-[4.25rem] items-center gap-4 font-display text-[1.75rem] leading-none text-brown-dark">{PLACE_ICONS[link.to] && <StoreIcon name={PLACE_ICONS[link.to]} className="h-14 w-14" />}{link.label}</Link></li>
             ))}
           </ul>
           <ul className="mt-4 grid grid-cols-2 gap-x-4">
@@ -38,8 +40,8 @@ const StoreMenu = ({ open, onOpenChange }: StoreMenuProps) => {
           </ul>
         </nav>
         <div className="mt-auto border-t border-cream-500 py-2">
-          <a href={CAFETERIA_ORDER_URL} className={outside}><Store className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" /> Pedir na cafeteria em Andradina</a>
-          <a href={whatsappUrl("Oi! Vim da loja virtual da La Regence.")} target="_blank" rel="noopener noreferrer" className={outside}><MessageCircle className="h-5 w-5 shrink-0 text-gold-ink" aria-hidden="true" /> Falar com a equipe no WhatsApp</a>
+          <a href={CAFETERIA_ORDER_URL} className={outside}><StoreIcon name="casa" className="h-10 w-10" /> Pedir na cafeteria em Andradina</a>
+          <a href={whatsappUrl("Oi! Vim da loja virtual da La Regence.")} target="_blank" rel="noopener noreferrer" className={outside}><StoreIcon name="conversa" className="h-10 w-10" /> Falar com a equipe no WhatsApp</a>
         </div>
       </SheetContent>
     </Sheet>

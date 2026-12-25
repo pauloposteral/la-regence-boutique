@@ -1,10 +1,9 @@
-import { Link } from "react-router-dom";
 import AlbumFrame from "@/components/album/AlbumFrame";
 import AlbumPhoto from "@/components/album/AlbumPhoto";
+import OfferTiles from "@/components/home/OfferTiles";
 import Layout from "@/components/layout/Layout";
 import SEOHead from "@/components/SEOHead";
-import { Button } from "@/components/ui/button";
-import { CAFETERIA_ORDER_URL } from "@/lib/cafeteria";
+import StoreIcon, { type StoreIconName } from "@/components/StoreIcon";
 import { seoFor } from "@/lib/seoPages";
 
 const MILESTONES = [
@@ -13,11 +12,11 @@ const MILESTONES = [
   { year: "2022", text: "A casa passa a torrar o próprio café e abre a Escola de Baristas La Regence." },
 ];
 
-const STEPS = [
-  { title: "Escolha do grão", text: "Só entram lotes com mais de 80 pontos na escala da SCA, a associação que avalia cafés especiais." },
-  { title: "Torra", text: "Cada lote tem o seu ponto. A torra média preserva a doçura do grão sem deixar amargo." },
-  { title: "Moagem", text: "Em grãos ou moído para o seu preparo, na hora de separar o pedido." },
-  { title: "Envio", text: "O pacote tem válvula, que protege o aroma, e o código de rastreio vai para o seu e-mail." },
+const STEPS: { icon: StoreIconName; title: string; text: string }[] = [
+  { icon: "grao", title: "Escolha do grão", text: "Só entram lotes com mais de 80 pontos na escala da SCA, a associação que avalia cafés especiais." },
+  { icon: "torrador", title: "Torra", text: "Cada lote tem o seu ponto. A torra média preserva a doçura do grão sem deixar amargo." },
+  { icon: "moido", title: "Moagem", text: "Em grãos ou moído para o seu preparo, na hora de separar o pedido." },
+  { icon: "entrega", title: "Envio", text: "O pacote tem válvula, que protege o aroma, e o código de rastreio vai para o seu e-mail." },
 ];
 
 const QUOTES = [
@@ -44,9 +43,12 @@ const SobrePage = () => (
       </ol>
 
       <h2 className={headingClass}>Do lote ao seu pacote</h2>
-      <ol className="mt-3 divide-y divide-cream-500 lg:mt-5">
+      <ol className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 lg:mt-6 lg:gap-8">
         {STEPS.map((step) => (
-          <li key={step.title} className="py-3.5 font-body text-base leading-snug text-brown lg:text-lg"><strong className="block font-semibold text-brown-dark">{step.title}</strong>{step.text}</li>
+          <li key={step.title} className="font-body text-[0.9375rem] leading-snug text-brown lg:text-lg">
+            <StoreIcon name={step.icon} className="-ml-1 h-16 w-16 lg:h-24 lg:w-24" />
+            <strong className="mt-1 block text-base font-semibold text-brown-dark lg:text-xl">{step.title}</strong>{step.text}
+          </li>
         ))}
       </ol>
 
@@ -60,10 +62,7 @@ const SobrePage = () => (
         ))}
       </div>
 
-      <div className="mt-8 flex flex-col gap-2.5 sm:flex-row">
-        <Button asChild size="lg"><Link to="/cafes">Ver os cafés</Link></Button>
-        <Button asChild size="lg" variant="outline"><a href={CAFETERIA_ORDER_URL}>Pedir na cafeteria</a></Button>
-      </div>
+      <OfferTiles className="mt-8 h-[11.25rem] lg:mt-12 lg:h-[17rem]" />
     </AlbumFrame>
   </Layout>
 );

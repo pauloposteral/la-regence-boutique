@@ -30,10 +30,10 @@ const Links = ({ links }: { links: readonly StoreLink[] }) => (
 
 const Footer = () => (
   <footer className="border-t border-cream-500 bg-cream-200">
-    <div className="mx-auto max-w-[90rem] px-5 pb-8 pt-8 lg:px-[4.5vw] lg:pb-10 lg:pt-14">
+    <div className="mx-auto max-w-[90rem] px-5 pb-5 pt-6 lg:px-[4.5vw] lg:pb-10 lg:pt-14">
       <div className="lg:grid lg:grid-cols-[1.6fr_1fr_1fr_1.3fr] lg:gap-12">
         <NewsletterFooter />
-        <div className="mt-6 border-t border-cream-500 lg:contents">
+        <div className="mt-4 border-t border-cream-500 lg:contents">
           <Group title="Loja"><Links links={MAIN_LINKS} /></Group>
           <Group title="Ajuda"><Links links={HELP_LINKS} /></Group>
           <Group title="Contato">
@@ -44,7 +44,7 @@ const Footer = () => (
           </Group>
         </div>
       </div>
-      <div className="mt-6 space-y-1 font-body text-sm leading-relaxed text-muted-foreground lg:mt-12 lg:flex lg:flex-wrap lg:gap-x-8 lg:space-y-0 lg:border-t lg:border-cream-500 lg:pr-24 lg:pt-5">
+      <div className="mt-3 font-body text-sm leading-relaxed text-muted-foreground lg:mt-12 lg:flex lg:flex-wrap lg:gap-x-8 lg:border-t lg:border-cream-500 lg:pr-24 lg:pt-5">
         <p>{STORE.legalName}, CNPJ {STORE.cnpj}</p>
         <p>{STORE.addressLine}, {STORE.city}, {STORE.state}</p>
         <p>Cartão e Pix, pagamento processado pela Stripe</p>

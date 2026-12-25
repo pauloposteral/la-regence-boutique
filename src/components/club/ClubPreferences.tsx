@@ -1,4 +1,5 @@
 import type { Produto } from "@/hooks/useProdutos";
+import StoreIcon, { STORE_ICONS } from "@/components/StoreIcon";
 import { BREW_METHODS, type Grind } from "@/lib/grind";
 import { coffeeName } from "@/lib/catalog";
 import { choicePill, choiceRow } from "@/lib/choice";
@@ -44,9 +45,9 @@ const ClubPreferences = ({ coffees, coffeeId, onCoffee, methodId, onMethod }: Cl
       <legend className="font-display text-2xl text-brown-dark lg:text-3xl">Como você prepara?</legend>
       <div className="mt-3 flex flex-wrap gap-2">
         {BREW_METHODS.map((method) => (
-          <label key={method.id} className={choicePill(methodId === method.id)}>
+          <label key={method.id} className={choicePill(methodId === method.id, "gap-2 py-1 pl-2")}>
             <input type="radio" name="club-method" checked={methodId === method.id} onChange={() => onMethod(method.id, method.grind)} className="sr-only" />
-            {method.id === "moedor" ? "Tenho moedor, em grãos" : method.label}
+            <StoreIcon name={STORE_ICONS.find((name) => name === method.id) ?? "xicara"} className="h-9 w-9" /> {method.id === "moedor" ? "Tenho moedor, em grãos" : method.label}
           </label>
         ))}
       </div>

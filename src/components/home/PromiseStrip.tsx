@@ -1,22 +1,19 @@
-import { Coffee, Flame, QrCode, Truck } from "lucide-react";
+import StoreIcon, { type StoreIconName } from "@/components/StoreIcon";
 
-const PROMISES = [
-  { icon: Flame, title: "Torrefação própria", text: "em Andradina, SP" },
-  { icon: Coffee, title: "Moído do seu jeito", text: "ou em grãos" },
-  { icon: Truck, title: "Frete grátis", text: "a partir de R$\u00a0100 em SP e de R$\u00a0150 fora" },
-  { icon: QrCode, title: "10% no Pix", text: "na compra avulsa" },
+const PROMISES: { icon: StoreIconName; title: string; text: string }[] = [
+  { icon: "entrega", title: "Frete grátis", text: "desde R$\u00a0100 em SP, R$\u00a0150 fora" },
+  { icon: "pix", title: "10% no Pix", text: "na compra avulsa" },
+  { icon: "moido", title: "Moído do seu jeito", text: "ou em grãos" },
+  { icon: "torrador", title: "Torra da casa", text: "em Andradina, SP" },
 ];
 
 const PromiseStrip = () => (
-  <section aria-label="Vantagens da loja" className="bg-brown-dark text-cream-300">
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-5 px-5 py-9 lg:mx-auto lg:max-w-[90rem] lg:grid-cols-4 lg:px-[4.5vw] lg:py-14">
-      {PROMISES.map(({ icon: Icon, title, text }) => (
-        <li key={title} className="flex items-start gap-3">
-          <Icon className="mt-0.5 h-6 w-6 shrink-0 text-gold" strokeWidth={1.6} aria-hidden="true" />
-          <span className="font-body text-[15px] leading-snug lg:text-lg">
-            <strong className="block font-semibold text-white">{title}</strong>
-            {text}
-          </span>
+  <section aria-label="Vantagens da loja" className="bg-background">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-3 px-4 pb-6 pt-3 lg:mx-auto lg:max-w-[90rem] lg:grid-cols-4 lg:gap-8 lg:px-[4.5vw] lg:pb-10 lg:pt-0">
+      {PROMISES.map(({ icon, title, text }) => (
+        <li key={title} className="flex items-center gap-2 font-body text-[0.9375rem] leading-tight text-brown lg:gap-4 lg:text-lg">
+          <StoreIcon name={icon} className="h-12 w-12 lg:h-20 lg:w-20" />
+          <span><strong className="block font-semibold text-brown-dark">{title}</strong> {text}</span>
         </li>
       ))}
     </ul>

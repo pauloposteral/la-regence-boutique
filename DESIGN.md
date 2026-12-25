@@ -7,7 +7,7 @@ colors:
   gold-ink: "hsl(34 47% 29%)"
 typography:
   display:
-    fontFamily: "Playfair Display, serif"
+    fontFamily: "La Regence Display, serif"
   body:
     fontFamily: "Outfit, sans-serif"
 rounded:
@@ -25,11 +25,13 @@ store looks ships only after Paulo sees the before and after and says yes.
 
 ## Colors
 Light background, dark brown text. The main button is gold with `brown-deep` text. Dark surfaces (`brown-deep`) are the
-cinema: the opening, the strip, the club band. Video content owns the whole TV viewport; chrome is quiet.
+cinema: the opening, the strip, the club panel. Video content owns the whole TV viewport; chrome is quiet.
 
 ## Typography
-Playfair Display for names, titles and prices, with lining figures; Outfit for instructions and controls. The second line
-of a title may go in gold italics, as the store has always done.
+La Regence Display is the store's own letter: Playfair Display Black (OFL, renamed) with coffee beans for the acute accents.
+It carries names, titles and prices, with lining figures; Outfit does instructions and controls. The class `beans` turns every "o"
+into a whole bean, only in titles of 2.5rem or more. The second line of a title may go in gold, never in italics.
+The file is made by `scripts/fonts/la_regence_display.py`.
 Use actual localized Portuguese copy rather than decorative marketing filler.
 
 ## Layout
@@ -59,8 +61,12 @@ Honor reduced motion for chrome; the requested TV videos themselves continue pla
 Existing app-wide UX/lint debt is outside this feature's scope.
 
 ## Store
-- **Home** (`src/pages/Index.tsx`): `HeroFilm`, `CuriosityStrip`, `CoffeeShelf`, `ClubBand`, `StorySection`, `BrewPicker`,
-  `TiaoInvite`, `PromiseStrip`. Buying once and receiving every month are offered together from the first screen on.
+- **Home** (`src/pages/Index.tsx`), two screens: `HeroFilm` with `OfferTiles` (the coffees and the club) and `HomePanels` (club, brewing,
+  history, Tião), side by side on the phone and all in view on the computer. Then `PromiseStrip`. A new subject becomes a panel, not a section.
+- **The photo is the button** (Paulo, 25/12/2026: no calls to action, little scroll). What leads somewhere is a photo or an icon with its name
+  and price. Gold buttons are left for what finishes something: add to the cart, subscribe, pay, sign in, send.
+- **Icons** (`StoreIcon`): one library, espresso brown and copper, shared with the order site; origin in `public/images/icones/biblioteca.json`.
+  Only on light surfaces. Line icons stay for controls: menu, close, arrows, plus and minus.
 - **Film** (`HeroFilm`): the first frame is a photo; the film comes after it and never on data saving, 2G or reduced motion.
   It always has a pause button.
 - **Photo page** (`AlbumFrame`): the photo fills the top of the phone or the left half of the computer, edge to edge.

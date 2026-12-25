@@ -29,8 +29,8 @@ const NewsletterFooter = () => {
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); void subscribe(); }}>
       <h2 className="font-display text-2xl text-brown-dark lg:text-3xl">Novidades da torrefação</h2>
-      <p className="mt-1 font-body text-base text-brown">Dicas de preparo e aviso quando chega café novo.</p>
-      <div className="mt-4 flex max-w-md gap-2">
+      <p className="mt-1 hidden font-body text-base text-brown lg:block">Dicas de preparo e aviso quando chega café novo.</p>
+      <div className="mt-3 flex max-w-md gap-2 lg:mt-4">
         <Input
           type="email"
           aria-label="Seu e-mail para receber novidades"

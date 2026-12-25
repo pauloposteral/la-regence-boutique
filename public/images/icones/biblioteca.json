@@ -1,0 +1,39 @@
+{
+  "sobre": "Biblioteca única de ícones da La Regence: a mesma família do site de pedidos (LR PDV, apps/web/public/la-regence/biblioteca).",
+  "folhas": {
+    "folha 1": "Higgsfield, Nano Banana Pro, trabalho 81f483d9-c2b4-4154-9f35-d218d42d1134, 25/12/2026",
+    "folha 2": "Higgsfield, Nano Banana Pro, trabalho 3f0cb1d9-bfc6-4721-852a-217eeac1c40c, 25/12/2026",
+    "casa": "Recortados das folhas do site de pedidos, sem redesenho"
+  },
+  "regra": "Só sobre fundo claro. Um ícone que muda ganha nome novo de arquivo.",
+  "icons": {
+    "caixa": "folha 1",
+    "cartao": "casa",
+    "casa": "casa",
+    "chaleira": "folha 1",
+    "coador": "folha 1",
+    "conversa": "casa",
+    "coracao": "casa",
+    "cupom": "casa",
+    "entrega": "folha 1",
+    "envelope": "folha 2",
+    "espresso": "folha 1",
+    "etiqueta": "folha 2",
+    "grao": "folha 1",
+    "guia": "folha 1",
+    "italiana": "folha 1",
+    "lupa": "folha 2",
+    "moedor": "folha 1",
+    "moido": "folha 1",
+    "pacote": "folha 1",
+    "perfil": "folha 2",
+    "pix": "casa",
+    "prensa": "folha 1",
+    "presente": "folha 1",
+    "recibo": "casa",
+    "sacola": "casa",
+    "todo-mes": "folha 1",
+    "torrador": "folha 1",
+    "xicara": "folha 1"
+  }
+}

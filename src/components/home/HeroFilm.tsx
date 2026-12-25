@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Pause, Play } from "lucide-react";
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { CLUB_FROM_PRICE } from "@/lib/clubPlans";
+import { Pause, Play } from "lucide-react";
+import OfferTiles from "@/components/home/OfferTiles";
 import { HERO_FILM } from "@/lib/heroFilm";
-import { formatBRL } from "@/lib/money";
-import { STORE } from "@/lib/storeInfo";
 
 const ON_COMPUTER = "(min-width: 1024px)";
 
@@ -17,7 +13,7 @@ function filmForThisScreen(): string | null {
   return HERO_FILM[window.matchMedia(ON_COMPUTER).matches ? "computer" : "phone"].film;
 }
 
-/** The opening of the store: the roast, filmed, and the two ways of buying. */
+/** The opening of the store: the roast, filmed, and everything on sale at the foot of it. */
 const HeroFilm = () => {
   const video = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string | null>(null);
@@ -35,7 +31,7 @@ const HeroFilm = () => {
   };
 
   return (
-    <section className="relative isolate flex h-[calc(100svh-var(--header)-var(--bottom-nav)-3.25rem)] min-h-[30rem] items-end overflow-hidden bg-brown-deep lg:h-[calc(100svh-var(--header)-4rem)] lg:min-h-[36rem] lg:items-center">
+    <section className="relative isolate flex h-[calc(100svh-var(--header)-var(--bottom-nav)-3.25rem)] min-h-[30rem] items-end overflow-hidden bg-brown-deep lg:h-[calc(100svh-var(--header)-4rem)] lg:min-h-[36rem] lg:items-end">
       <picture>
         <source media={ON_COMPUTER} srcSet={HERO_FILM.computer.photo} />
         <img src={HERO_FILM.phone.photo} alt="" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover" />
@@ -47,26 +43,20 @@ const HeroFilm = () => {
           className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-700 ${visible ? "opacity-100" : "opacity-0"}`}
         />
       )}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96)_10%,hsl(var(--scrim)/0.78)_60%,hsl(var(--scrim)/0.1)_88%)] lg:bg-[linear-gradient(to_right,hsl(var(--scrim)/0.92)_6%,hsl(var(--scrim)/0.55)_42%,hsl(var(--scrim)/0)_72%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96)_18%,hsl(var(--scrim)/0.72)_58%,hsl(var(--scrim)/0.08)_84%)] lg:bg-[linear-gradient(to_top,hsl(var(--scrim)/0.92),hsl(var(--scrim)/0.45)_45%,hsl(var(--scrim)/0.1)_80%)]" />
 
-      <div className="mx-auto w-full max-w-[90rem] px-5 pb-6 text-cream-100 lg:px-[4.5vw] lg:pb-0">
-        <p className="font-body text-sm font-medium text-gold-light lg:text-lg">Torrefação artesanal desde {STORE.foundedYear}</p>
-        <h1 className="mt-2 max-w-[13ch] font-display text-[clamp(2.35rem,12.2vw,4rem)] leading-[1.02] text-white lg:mt-5 lg:text-[clamp(4rem,6.4vw,7rem)]">
-          Cada xícara, <em className="block font-medium text-gold-light">uma experiência</em>
-        </h1>
-        <p className="mt-3 max-w-[34ch] font-body text-[17px] leading-snug text-cream-200 lg:mt-6 lg:text-xl lg:leading-relaxed">
-          Café especial torrado em Andradina, moído para o seu preparo e entregue em todo o Brasil.
-        </p>
-        <div className="mt-5 grid gap-2.5 sm:flex lg:mt-9 lg:gap-4">
-          <Button asChild size="lg" className="lg:min-h-14 lg:px-10 lg:text-lg"><Link to="/cafes">Comprar café <ArrowRight aria-hidden="true" /></Link></Button>
-          <Button asChild size="lg" variant="outline" className="border-white/60 bg-brown-deep/30 text-white backdrop-blur-sm hover:border-white hover:bg-white/10 lg:min-h-14 lg:px-10 lg:text-lg">
-            <Link to="/assinatura">Assinar por {formatBRL(CLUB_FROM_PRICE)} ao mês</Link>
-          </Button>
+      <div className="mx-auto w-full max-w-[90rem] pb-4 text-cream-100 lg:flex lg:items-end lg:justify-between lg:gap-[4vw] lg:px-[4.5vw] lg:pb-12">
+        <div className="min-w-0 px-5 lg:px-0">
+          <h1 className="beans font-display text-[clamp(2.75rem,14.6vw,4.5rem)] leading-[0.92] text-white lg:text-[clamp(3.4rem,calc(10.5vw-3.3rem),6.2rem)]">
+            Cada xícara, <em className="block text-gold-light">uma experiência</em>
+          </h1>
+          <p className="mt-2.5 font-body text-[17px] leading-snug text-cream-200 lg:mt-6 lg:text-2xl">Torrado em Andradina, moído do seu jeito.</p>
         </div>
+        <OfferTiles className="mt-4 h-[12.5rem] px-5 lg:mt-0 lg:h-[19rem] lg:shrink-0 lg:px-0" />
       </div>
 
       {src && visible && (
-        <button type="button" onClick={toggle} aria-label={paused ? "Continuar o vídeo" : "Pausar o vídeo"} className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-brown-deep/50 text-white backdrop-blur-sm transition-colors hover:bg-brown-deep/80 lg:bottom-6 lg:right-[4.5vw] lg:top-auto">
+        <button type="button" onClick={toggle} aria-label={paused ? "Continuar o vídeo" : "Pausar o vídeo"} className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-brown-deep/50 text-white backdrop-blur-sm transition-colors hover:bg-brown-deep/80 lg:right-[4.5vw] lg:top-6">
           {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
         </button>
       )}

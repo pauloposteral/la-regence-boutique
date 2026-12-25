@@ -15,9 +15,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
+        display: ['"La Regence Display"', 'Georgia', 'serif'],
         body: ['"Outfit"', 'system-ui', 'sans-serif'],
-        accent: ['"Playfair Display"', 'Georgia', 'serif'],
+        accent: ['"La Regence Display"', 'Georgia', 'serif'],
         // WHY: prices use the text face with tabular figures; a code font made them look like a receipt.
         mono: ['"Outfit"', 'system-ui', 'sans-serif'],
       },

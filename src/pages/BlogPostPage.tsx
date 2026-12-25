@@ -4,6 +4,7 @@ import AlbumFrame from "@/components/album/AlbumFrame";
 import AlbumPhoto from "@/components/album/AlbumPhoto";
 import ArticleBody from "@/components/ArticleBody";
 import Layout from "@/components/layout/Layout";
+import OfferTiles from "@/components/home/OfferTiles";
 import Notice from "@/components/Notice";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,7 @@ const BlogPostPage = () => {
           {article.resumo && <p className="mt-3 font-body text-lg leading-snug text-brown lg:mt-5 lg:text-xl">{article.resumo}</p>}
           <div className="mt-8"><ArticleBody text={article.conteudo ?? ""} /></div>
         </article>
-        <Button asChild size="lg" className="mt-9"><Link to="/cafes">Ver os cafés</Link></Button>
+        <OfferTiles className="mt-9 h-[11.25rem] lg:mt-12 lg:h-[17rem]" />
       </AlbumFrame>
     </Layout>
   );

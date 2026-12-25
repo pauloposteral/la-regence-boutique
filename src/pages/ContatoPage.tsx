@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import Field from "@/components/checkout/Field";
+import Disclosure from "@/components/Disclosure";
 import FactList from "@/components/FactList";
+import HelpTiles from "@/components/HelpTiles";
 import Layout from "@/components/layout/Layout";
 import PageTitle from "@/components/PageTitle";
 import SEOHead from "@/components/SEOHead";
@@ -9,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { STORE, whatsappUrl } from "@/lib/storeInfo";
+import { STORE } from "@/lib/storeInfo";
 import { seoFor } from "@/lib/seoPages";
 
 const linkClass = "font-semibold text-gold-ink underline underline-offset-4";
@@ -40,7 +42,7 @@ const ContatoPage = () => {
       <SEOHead {...seoFor("/contato")} />
       <div className="mx-auto max-w-2xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
         <PageTitle title="Fale com a gente">De segunda a sábado, das 8h às 18h.</PageTitle>
-        <Button asChild size="lg" className="mt-5 w-full sm:w-auto"><a href={whatsappUrl("Olá! Vim pela loja da La Regence.")} target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a></Button>
+        <HelpTiles message="Olá! Vim pela loja da La Regence." className="mt-5 lg:mt-8" />
         <div className="mt-6">
           <FactList
             facts={[
@@ -51,7 +53,7 @@ const ContatoPage = () => {
           />
         </div>
 
-        <h2 className="mt-10 font-display text-[2rem] leading-tight text-brown-dark lg:text-5xl">Escreva por aqui</h2>
+        <Disclosure title="Escrever por aqui">
         {sent ? <p role="status" className="mt-3 font-body text-lg text-brown">Mensagem enviada. A resposta chega no seu e-mail.</p> : (
           <form onSubmit={(event) => void send(event)} className="mt-4 space-y-5" aria-busy={sending}>
             <input type="text" name="website" value={trap} onChange={(event) => setTrap(event.target.value)} className="absolute h-0 w-0 overflow-hidden opacity-0" tabIndex={-1} autoComplete="off" aria-hidden="true" />
@@ -64,6 +66,7 @@ const ContatoPage = () => {
             <Button type="submit" size="lg" disabled={sending} className="w-full sm:w-auto">{sending ? "Enviando…" : "Enviar mensagem"}</Button>
           </form>
         )}
+        </Disclosure>
       </div>
     </Layout>
   );

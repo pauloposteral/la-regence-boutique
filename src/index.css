@@ -1,6 +1,6 @@
 /* The store's own faces, served from this domain: no third-party request before the first paint. */
-@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("/fonts/playfair-display-latin-wght-normal.woff2") format("woff2"); }
-@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("/fonts/playfair-display-latin-wght-italic.woff2") format("woff2"); }
+/* La Regence Display is the house's letter: one heavy weight, coffee beans for accents. The range keeps browsers from thickening it again. */
+@font-face { font-family: "La Regence Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("/fonts/la-regence-display.woff2") format("woff2"); }
 @font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2"); }
 
 @tailwind base;
@@ -101,7 +101,7 @@
     overflow-wrap: anywhere;
     text-wrap: balance;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
   }
   :is(h1, h2, h3, h4, h5, h6):is(.font-body, :has(> .font-body)) { letter-spacing: 0; }
   .font-mono { letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -288,8 +288,10 @@
 }
 
 @layer components {
-  /* Playfair carries names and titles; lining figures keep prices level with the text. */
-  .font-display { font-weight: 700; letter-spacing: -0.01em; font-feature-settings: "lnum" 1; }
+  /* La Regence Display carries names and titles; lining figures keep prices level with the text. */
+  .font-display { font-weight: 700; letter-spacing: -0.005em; font-feature-settings: "lnum" 1; font-synthesis: none; }
+  /* The "o" as a whole bean. WHY only in large titles: small, the crease closes and the word is harder to read. */
+  .beans { font-feature-settings: "lnum" 1, "ss01" 1; }
 
   /* Loading spinner for buttons */
   .btn-spinner {

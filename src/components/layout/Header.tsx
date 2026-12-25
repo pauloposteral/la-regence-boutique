@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Menu, Search, ShoppingBag, User } from "lucide-react";
+import { Menu } from "lucide-react";
+import StoreIcon from "@/components/StoreIcon";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useProdutos } from "@/hooks/useProdutos";
@@ -48,10 +49,10 @@ const Header = () => {
 
           <div className="flex items-center justify-end">
             <a href={CAFETERIA_ORDER_URL} className="mr-3 hidden min-h-11 items-center rounded-full border border-gold px-5 font-body text-base font-medium text-gold-ink transition-colors hover:bg-gold/15 xl:inline-flex">Pedir na cafeteria</a>
-            {products.length > SEARCH_FROM && <button type="button" onClick={() => navigate("/cafes#buscar")} aria-label="Buscar" className={iconButton}><Search className="h-[22px] w-[22px]" strokeWidth={1.7} /></button>}
-            <Link to={user ? "/conta" : "/auth"} aria-label={user ? "Minha conta" : "Entrar"} className={iconButton}><User className="h-[22px] w-[22px]" strokeWidth={1.7} /></Link>
+            {products.length > SEARCH_FROM && <button type="button" onClick={() => navigate("/cafes#buscar")} aria-label="Buscar" className={iconButton}><StoreIcon name="lupa" className="h-8 w-8" /></button>}
+            <Link to={user ? "/conta" : "/auth"} aria-label={user ? "Minha conta" : "Entrar"} className={iconButton}><StoreIcon name="perfil" className="h-8 w-8" /></Link>
             <button type="button" onClick={openCart} aria-label={totalItems > 0 ? `Carrinho, ${totalItems} ${totalItems === 1 ? "item" : "itens"}` : "Carrinho"} className={iconButton}>
-              <ShoppingBag className="h-[22px] w-[22px]" strokeWidth={1.7} />
+              <StoreIcon name="sacola" className="h-8 w-8" />
               {totalItems > 0 && <span key={totalItems} aria-hidden="true" className="badge-bounce absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-xs font-bold text-brown-deep">{formatItemCount(totalItems)}</span>}
             </button>
           </div>
