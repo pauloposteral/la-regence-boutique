@@ -1,21 +1,18 @@
 -- Catálogo da loja em dezembro de 2026: LR Mel 500 g (R$ 79,90) e LR Caramelo 250 g (R$ 44,90).
 -- Rodar no banco da loja, como postgres. Pode rodar mais de uma vez: o resultado é o mesmo.
--- ANTES DE RODAR: preencher as duas quantidades com o que existe de verdade na prateleira.
+-- Estoque: a torrefação produz sob demanda (Paulo, 25/12/2026: "estoque ilimitado"). 9999 é o "sem limite" do banco:
+-- a loja só avisa "restam X" com 5 ou menos.
 
 begin;
 
 do $$
 declare
-  v_estoque_mel      integer := null;  -- pacotes de 500 g
-  v_estoque_caramelo integer := null;  -- pacotes de 250 g
+  v_estoque_mel      constant integer := 9999;  -- pacotes de 500 g
+  v_estoque_caramelo constant integer := 9999;  -- pacotes de 250 g
   v_cafes    uuid;
   v_mel      uuid;
   v_caramelo uuid;
 begin
-  if v_estoque_mel is null or v_estoque_caramelo is null then
-    raise exception 'Preencha o estoque do Mel e do Caramelo antes de rodar.';
-  end if;
-
   select id into strict v_cafes from public.categorias where slug = 'cafes-especiais';
 
   update public.produtos
