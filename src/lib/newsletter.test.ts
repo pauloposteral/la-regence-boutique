@@ -65,6 +65,12 @@ describe("e-mails of the news", () => {
     expect(editionLogType(slug)).toBe(`newsletter_edition:${slug}`);
   });
 
+  it("should keep the width of the phone when the pictures are blocked", () => {
+    const outer = [...renderEmail("order_shipped", { orderId: token, trackingCode: "AN123456789BR" })!.html.matchAll(/<table role="presentation" width="100%"[^>]*style="[^"]*(?:max-width:600px|table-layout:fixed)[^"]*"/g)];
+    expect(outer).toHaveLength(2);
+    for (const [table] of outer) expect(table).toContain("table-layout:fixed");
+  });
+
   it("should use only pictures that the store has", () => {
     const pages = [renderEmail("newsletter_edition", { edition: NEWS_EDITIONS[0].slug, token }), renderEmail("newsletter_welcome", { token }), renderEmail("order_confirmation", { orderId: token, total: "79,90" }), renderEmail("subscription_confirmed", {})];
     const pictures = pages.flatMap((email) => [...email!.html.matchAll(/https:\/\/cafelaregence\.com\.br(\/images\/[^"')]+)/g)].map((match) => match[1]));

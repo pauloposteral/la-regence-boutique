@@ -52,8 +52,9 @@ export const button = (href: string, label: string) =>
   `<p style="margin:24px 0 16px"><a href="${href}" style="display:inline-block;background:${GOLD};color:${ON_GOLD};text-decoration:none;padding:15px 30px;border-radius:999px;font:600 17px/1.3 ${SANS}">${label}</a></p>`;
 
 const edge = (name: string) => `<img src="${PICTURES}/${name}.png" width="600" height="8" alt="" style="display:block;width:100%;height:8px;border:0">`;
-/** WHY the break inside a word: a tracking code or an address of e-mail is wider than the column of a small phone. */
-const cell = `font:400 16px/1.4 ${SANS};color:${PLUM};vertical-align:top;text-align:left;overflow-wrap:anywhere;word-break:break-word`;
+const cell = `font:400 16px/1.4 ${SANS};color:${PLUM};vertical-align:top;text-align:left`;
+/** WHY only in the values of an order: a tracking code or an address of e-mail is wider than the column of a small phone. */
+const longWord = "overflow-wrap:anywhere;word-break:break-word";
 
 /** The label of the pack: stamped edges and thin rules, around one real table. */
 function label(caption: string, head: string, rows: string): string {
@@ -65,7 +66,7 @@ function label(caption: string, head: string, rows: string): string {
 export function facts(pairs: readonly (readonly [string, string])[], caption = ""): string {
   const rows = pairs.filter(([, value]) => value).map(([name, value], index) => {
     const rule = `border-top:1px solid ${index === 0 ? PLUM : "#c9b07c"}`;
-    return `<tr><th scope="row" style="padding:10px 14px 10px 0;${rule};${cell};font-weight:600;width:36%">${name}</th><td style="padding:10px 0;${rule};${cell}">${value}</td></tr>`;
+    return `<tr><th scope="row" style="padding:10px 14px 10px 0;${rule};${cell};font-weight:600;width:36%">${name}</th><td style="padding:10px 0;${rule};${cell};${longWord}">${value}</td></tr>`;
   });
   return rows.length ? label(caption, "", rows.join("")) : "";
 }
