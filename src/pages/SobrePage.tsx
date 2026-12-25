@@ -28,7 +28,7 @@ const QUOTES = [
 const headingClass = "mt-10 font-display text-[2rem] leading-tight text-brown-dark lg:mt-16 lg:text-5xl";
 
 const SobrePage = () => (
-  <Layout overPhoto>
+  <Layout>
     <SEOHead
       title="Nossa história"
       description={`Conheça a La Regence: cafeteria aberta em ${STORE.foundedYear} em Andradina, SP, com torrefação própria de cafés especiais e escola de baristas.`}

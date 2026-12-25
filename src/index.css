@@ -1,6 +1,7 @@
-/* Brand fonts, the same two files as the La Regence cakes catalogue inside Caféria. Served here: no third-party request. */
-@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/fraunces-latin-wght.woff2") format("woff2"); }
-@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap; src: url("/fonts/dm-sans-latin-wght.woff2") format("woff2"); }
+/* The store's own faces, served from this domain: no third-party request before the first paint. */
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("/fonts/playfair-display-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("/fonts/playfair-display-latin-wght-italic.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2"); }
 
 @tailwind base;
 @tailwind components;
@@ -8,63 +9,64 @@
 
 @layer base {
   :root {
-    /* The album: warm paper, roasted ink, a thin rule and bronze. Gold marks what is chosen, never a button. */
-    --background: 38 73% 96%;
-    --foreground: 18 44% 15%;
+    /* Warm gold and brown, the colors the store has had since March 2026. Gold is the button; espresso is the cinema. */
+    --background: 37 33% 97%;
+    --foreground: 30 28% 15%;
 
-    --card: 40 100% 98%;
-    --card-foreground: 18 44% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 30 28% 15%;
 
-    --popover: 40 100% 98%;
-    --popover-foreground: 18 44% 15%;
+    --popover: 36 30% 99%;
+    --popover-foreground: 30 28% 15%;
 
-    --primary: 19 41% 12%;
-    --primary-foreground: 40 60% 95%;
+    --primary: 38 45% 58%;
+    --primary-foreground: 30 40% 9%;
 
-    --secondary: 37 48% 90%;
-    --secondary-foreground: 20 34% 24%;
+    --secondary: 37 28% 92%;
+    --secondary-foreground: 32 29% 24%;
 
-    --muted: 37 48% 91%;
-    --muted-foreground: 23 28% 35%;
+    --muted: 37 25% 92%;
+    --muted-foreground: 30 18% 36%;
 
-    --accent: 39 58% 59%;
-    --accent-foreground: 18 44% 15%;
+    --accent: 38 42% 58%;
+    --accent-foreground: 30 40% 9%;
 
-    --destructive: 6 62% 42%;
+    --destructive: 0 62% 44%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 35 38% 84%;
-    --input: 34 28% 70%;
-    --ring: 27 54% 34%;
+    --border: 36 26% 88%;
+    --input: 35 22% 72%;
+    --ring: 34 43% 31%;
 
     --radius: 0.5rem;
 
     /* Custom tokens */
     --bottom-nav: calc(3.75rem + max(env(safe-area-inset-bottom, 0px), 0.5rem));
-    --gold: 39 58% 59%;
-    --gold-light: 40 70% 74%;
-    --gold-dark: 36 55% 44%;
-    --gold-ink: 27 54% 32%;
-    --focus: 25 72% 27%;
-    --scrim: 19 41% 9%;
-    --cream: 38 73% 96%;
-    --cream-dark: 35 33% 77%;
-    --photo: 37 51% 83%;
-    --espresso: 19 41% 12%;
-    --espresso-light: 19 34% 19%;
-    --mocha: 22 30% 34%;
-    --latte: 27 24% 50%;
+    --header: 4rem;
+    --gold: 38 45% 58%;
+    --gold-light: 39 52% 67%;
+    --gold-dark: 37 38% 48%;
+    --gold-ink: 34 47% 29%;
+    --focus: 30 32% 20%;
+    --scrim: 30 35% 8%;
+    --cream: 37 33% 97%;
+    --cream-dark: 33 22% 78%;
+    --photo: 34 32% 88%;
+    --espresso: 30 35% 8%;
+    --espresso-light: 30 28% 15%;
+    --mocha: 30 24% 38%;
+    --latte: 30 20% 55%;
     --success: 142 50% 30%;
     --success-foreground: 0 0% 100%;
 
-    --sidebar-background: 19 41% 12%;
-    --sidebar-foreground: 40 60% 95%;
-    --sidebar-primary: 39 58% 59%;
-    --sidebar-primary-foreground: 18 44% 15%;
-    --sidebar-accent: 19 34% 19%;
-    --sidebar-accent-foreground: 40 60% 95%;
-    --sidebar-border: 19 34% 19%;
-    --sidebar-ring: 39 58% 59%;
+    --sidebar-background: 30 35% 10%;
+    --sidebar-foreground: 37 33% 96%;
+    --sidebar-primary: 38 42% 58%;
+    --sidebar-primary-foreground: 30 40% 9%;
+    --sidebar-accent: 30 30% 17%;
+    --sidebar-accent-foreground: 37 33% 96%;
+    --sidebar-border: 30 30% 17%;
+    --sidebar-ring: 38 42% 58%;
   }
 
 }
@@ -76,6 +78,10 @@
 
   html {
     overflow-x: clip;
+  }
+
+  @media (min-width: 1024px) {
+    :root { --header: 5rem; }
   }
 
   body {
@@ -91,10 +97,11 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
+    font-feature-settings: "lnum" 1;
     overflow-wrap: anywhere;
     text-wrap: balance;
-    font-weight: 480;
-    letter-spacing: -0.035em;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
   :is(h1, h2, h3, h4, h5, h6):is(.font-body, :has(> .font-body)) { letter-spacing: 0; }
   .font-mono { letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -281,8 +288,8 @@
 }
 
 @layer components {
-  /* Fraunces in one voice: the size gives the hierarchy, not the weight. */
-  .font-display { font-weight: 480; letter-spacing: -0.035em; }
+  /* Playfair carries names and titles; lining figures keep prices level with the text. */
+  .font-display { font-weight: 700; letter-spacing: -0.01em; font-feature-settings: "lnum" 1; }
 
   /* Loading spinner for buttons */
   .btn-spinner {

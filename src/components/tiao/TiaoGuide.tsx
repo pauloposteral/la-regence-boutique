@@ -43,7 +43,7 @@ const POSES: Record<Screen["name"], TiaoPoseName> = {
 const optionClass =
   "flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-cream-500 bg-card px-4 py-3 text-left font-body text-[15px] font-medium text-brown-dark transition-colors hover:border-gold hover:bg-gold/5";
 const primaryClass =
-  "flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-body text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-espresso-light";
+  "flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-body text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-gold-light";
 
 const Option = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => (
   <button type="button" onClick={onClick} className={optionClass}>

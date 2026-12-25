@@ -35,7 +35,7 @@ const BlogPostPage = () => {
 
   const photo = articlePhoto(article);
   return (
-    <Layout overPhoto>
+    <Layout>
       <SEOHead title={article.titulo} description={article.resumo || `${article.titulo}, nos guias da La Regence`} image={photo} type="article" />
       <AlbumFrame photo={<AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager />}>
         <article>

@@ -9,9 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-espresso-light",
-        // WHY: on a dark surface the espresso button disappears; there, and only there, it is gold.
-        gold: "bg-gold text-brown-deep hover:bg-gold-light",
+        default: "bg-primary text-primary-foreground hover:bg-gold-light",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline: "border border-input bg-transparent text-foreground hover:border-foreground hover:bg-secondary/60",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",

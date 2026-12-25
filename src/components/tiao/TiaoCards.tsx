@@ -10,7 +10,7 @@ import { formatBRL, safePixPrice, variantPromo } from "@/lib/money";
 import { whatsappUrl } from "@/lib/storeInfo";
 
 const boxClass = "rounded-2xl border border-cream-400 bg-card p-3 font-body";
-const buttonClass = "flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-espresso-light";
+const buttonClass = "flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-gold-light";
 const linkClass = "flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-cream-500 bg-card px-4 py-3 font-body text-[15px] font-medium text-brown-dark";
 
 interface CardProps { onDone: () => void }
