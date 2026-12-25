@@ -3,18 +3,18 @@ import { ArrowRight, Pause, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { CLUB_FROM_PRICE } from "@/lib/clubPlans";
+import { HERO_FILM } from "@/lib/heroFilm";
 import { formatBRL } from "@/lib/money";
 import { STORE } from "@/lib/storeInfo";
 
 const ON_COMPUTER = "(min-width: 1024px)";
-const film = (width: 720 | 1600, type: "mp4" | "webp") => `/videos/hero-torra-${width}.${type}`;
 
 /** The film only comes when it helps: never on data saving, on a 2G signal or for who asked for less motion. */
 function filmForThisScreen(): string | null {
   if (typeof window.matchMedia !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return null;
-  return film(window.matchMedia(ON_COMPUTER).matches ? 1600 : 720, "mp4");
+  return HERO_FILM[window.matchMedia(ON_COMPUTER).matches ? "computer" : "phone"].film;
 }
 
 /** The opening of the store: the roast, filmed, and the two ways of buying. */
@@ -37,8 +37,8 @@ const HeroFilm = () => {
   return (
     <section className="relative isolate flex h-[calc(100svh-var(--header)-var(--bottom-nav)-3.25rem)] min-h-[30rem] items-end overflow-hidden bg-brown-deep lg:h-[calc(100svh-var(--header)-4rem)] lg:min-h-[36rem] lg:items-center">
       <picture>
-        <source media={ON_COMPUTER} srcSet={film(1600, "webp")} />
-        <img src={film(720, "webp")} alt="" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <source media={ON_COMPUTER} srcSet={HERO_FILM.computer.photo} />
+        <img src={HERO_FILM.phone.photo} alt="" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover" />
       </picture>
       {src && (
         <video
