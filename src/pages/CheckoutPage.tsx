@@ -14,13 +14,15 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useShippingQuote, type CouponPreview } from "@/hooks/useShippingQuote";
-import { supabase } from "@/integrations/supabase/client";
 import { trackBeginCheckout } from "@/lib/analytics";
+import { recallCep } from "@/lib/cepMemory";
+import { requestPayment } from "@/lib/checkoutPayment";
 import { loadSavedCustomer, saveAddress } from "@/lib/checkoutPrefill";
-import { errorBody, serverReason } from "@/lib/functionError";
-import { formatBRL, moneyValue } from "@/lib/money";
+import { serverReason } from "@/lib/functionError";
+import { maskCep } from "@/lib/masks";
+import { formatBRL } from "@/lib/money";
 import { addressSchema, customerSchema, fieldErrors } from "@/lib/validation";
-import { amountCents, checkoutTotals } from "../../supabase/functions/_shared/checkoutAmounts";
+import { checkoutTotals } from "../../supabase/functions/_shared/checkoutAmounts";
 
 const STEPS = ["Dados", "Entrega", "Pagamento"] as const;
 const [CUSTOMER, DELIVERY, PAYMENT] = [0, 1, 2];
@@ -73,6 +75,8 @@ const CheckoutPage = () => {
 
   const goTo = (next: number) => {
     setErrors({});
+    // The CEP already typed on the coffee page. Only on an empty form: a saved address wins.
+    if (next === DELIVERY && !form.cep && !form.logradouro && recallCep()) update({ cep: maskCep(recallCep()) });
     setStep(next);
     top.current?.scrollIntoView?.({ block: "start" });
   };
@@ -101,28 +105,15 @@ const CheckoutPage = () => {
       trackBeginCheckout(total, items.map((item) => ({ id: item.produtoId, name: item.nome, price: item.precoPromocional ?? item.preco, quantity: item.quantidade })));
       // Fresh prices right before charging: a change has to be seen by the customer first.
       if (await validatePricesNow()) { toast.info("Os preços do carrinho mudaram. Confira antes de continuar."); return; }
-      // The server recalculates everything. It only receives the items, the coupon CODE and the
-      // total shown here, which serves to detect a difference and is never charged.
-      const { data, error } = await supabase.functions.invoke("create-checkout-payment", {
-        body: { items, form, cupomCodigo: cupom, metodoPagamento: form.metodoPagamento, freteServicoId: form.frete, idempotencyKey: crypto.randomUUID(), expectedTotal: total },
-      });
-      const drift = await readTotalDrift(error);
-      if (drift != null) {
-        toast.error(`O total confirmado é ${formatBRL(drift)}. Confira os valores e o frete antes de pagar.`);
+      const payment = await requestPayment({ items, form, coupon: cupom, total });
+      if (payment.status === "changed") {
+        toast.error(`O total confirmado é ${formatBRL(payment.total)}. Confira os valores e o frete antes de pagar.`);
         quote.refresh();
         goTo(DELIVERY);
         return;
       }
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      if (!data?.url) throw new Error("A página de pagamento não abriu.");
-      const confirmed = moneyValue(data.validated?.total);
-      if (amountCents(confirmed) !== amountCents(total)) {
-        toast.error(`O total confirmado é ${formatBRL(confirmed)}. Confira os valores e o frete antes de pagar.`);
-        return;
-      }
       if (user) await saveAddress(user.id, form);
-      window.location.href = data.url;
+      window.location.href = payment.url;
     } catch (cause: unknown) {
       console.error("[checkout] pagamento", cause);
       toast.error(await serverReason(cause, "O pagamento não abriu. Tente de novo ou fale com a gente no WhatsApp."));
@@ -145,7 +136,7 @@ const CheckoutPage = () => {
   return (
     <Layout>
       <SEOHead title="Finalizar compra" noIndex />
-      <div ref={top} className="mx-auto max-w-[76rem] scroll-mt-24 px-5 pb-12 pt-6 lg:px-8 lg:pb-24 lg:pt-14">
+      <div ref={top} className="mx-auto max-w-[90rem] px-5 scroll-mt-24 pb-12 pt-6 lg:px-[4.5vw] lg:pb-24 lg:pt-14">
         <h1 className="font-display text-[2.5rem] leading-none text-brown-dark lg:text-6xl">Finalizar compra</h1>
         <ol className="mt-5 grid max-w-xl grid-cols-3 gap-2 lg:mt-8">
           {STEPS.map((label, index) => (
@@ -194,13 +185,6 @@ const CheckoutPage = () => {
 /** What the customer typed before the saved data arrived wins over the saved data. */
 function typedFields(form: CheckoutForm): Partial<CheckoutForm> {
   return Object.fromEntries(Object.entries(form).filter(([key, value]) => value !== EMPTY_FORM[key as keyof CheckoutForm])) as Partial<CheckoutForm>;
-}
-
-/** Reads the server's 409 total_drift response (thrown by functions.invoke as an HTTP error). */
-async function readTotalDrift(error: unknown): Promise<number | null> {
-  const failure = await errorBody(error);
-  if (failure?.status !== 409 || failure.body.code !== "total_drift") return null;
-  return moneyValue((failure.body.validated as { total?: unknown } | undefined)?.total);
 }
 
 export default CheckoutPage;

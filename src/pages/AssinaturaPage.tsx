@@ -9,6 +9,7 @@ import ActiveSubscription, { type Subscription } from "@/components/club/ActiveS
 import ClubAddressDialog from "@/components/club/ClubAddressDialog";
 import ClubPlanCards from "@/components/club/ClubPlanCards";
 import ClubPreferences from "@/components/club/ClubPreferences";
+import LabelTable from "@/components/LabelTable";
 import Layout from "@/components/layout/Layout";
 import QuestionList from "@/components/QuestionList";
 import SEOHead from "@/components/SEOHead";
@@ -24,6 +25,7 @@ import { BREW_METHODS } from "@/lib/grind";
 import { formatBRL } from "@/lib/money";
 import { CLUB_PHOTO } from "@/lib/productPhotos";
 import { seoFor } from "@/lib/seoPages";
+import { CLUB_TABLE } from "@/lib/storeTables";
 import { packGrams } from "@/lib/tiaoGuide";
 
 const STEPS: { pose: TiaoPoseName; title: string; text: string }[] = [
@@ -75,7 +77,7 @@ const AssinaturaPage = () => {
       <SEOHead {...seoFor("/assinatura")} />
 
       <AlbumFrame photo={<AlbumPhoto src={CLUB_PHOTO.url} alt={CLUB_PHOTO.alt_text ?? ""} eager className="object-[50%_82%] lg:object-[50%_100%]" />}>
-        <p className="font-body text-sm font-semibold text-gold-ink lg:text-base">Clube La Regence</p>
+        <p className="font-body text-sm font-semibold text-cherry lg:text-base">Clube La Regence</p>
         <h1 className="mt-1 font-display text-[clamp(2.75rem,13vw,4.25rem)] leading-[0.96] text-brown-dark lg:text-[clamp(3.5rem,5.6vw,6.25rem)]">Café bom todo mês</h1>
         <p className="mt-3 max-w-[36ch] font-body text-lg leading-snug text-brown lg:mt-6 lg:text-xl">Moído do seu jeito, com frete incluído e sem fidelidade.</p>
 
@@ -97,24 +99,27 @@ const AssinaturaPage = () => {
         </div>
       </AlbumFrame>
 
-      <section aria-label="Como funciona" className="border-t border-cream-500 bg-cream-200 px-5 py-9 lg:px-[4.5vw] lg:py-16">
-        <ol className="grid gap-5 sm:grid-cols-3 lg:gap-12">
+      <section aria-label="Como funciona" className="stamp-paper bg-marigold">
+        <ol className="grid gap-5 px-5 py-9 sm:grid-cols-3 lg:gap-12 lg:px-[4.5vw] lg:py-14">
           {STEPS.map((step) => (
             <li key={step.title} className="flex items-center gap-4 lg:gap-6">
               <TiaoPose pose={step.pose} size={88} />
               <div>
-                <h2 className="font-display text-2xl text-brown-dark lg:text-3xl">{step.title}</h2>
-                <p className="mt-0.5 font-body text-base leading-snug text-brown lg:text-lg">{step.text}</p>
+                <h2 className="font-display text-2xl text-plum lg:text-3xl">{step.title}</h2>
+                <p className="mt-0.5 font-body text-base leading-snug text-plum lg:text-lg">{step.text}</p>
               </div>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="px-5 py-10 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-[4.5vw] lg:px-[4.5vw] lg:py-20">
-        <h2 className="mb-5 font-display text-3xl text-brown-dark lg:text-6xl">Dúvidas sobre o Clube</h2>
-        <QuestionList questions={CLUB_QUESTIONS} />
-      </section>
+      <div className="mx-auto grid gap-10 px-5 py-10 lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)] lg:items-start lg:gap-0 lg:px-0 lg:py-20">
+        <div className="lg:pl-[4.5vw]"><LabelTable {...CLUB_TABLE} strong={2} /></div>
+        <section className="lg:px-[4.5vw]">
+          <h2 className="mb-4 font-display text-3xl text-brown-dark lg:mb-6 lg:text-5xl">Dúvidas sobre o Clube</h2>
+          <QuestionList questions={CLUB_QUESTIONS} />
+        </section>
+      </div>
 
       {!subscription && (
         <ActionBar value={`${formatBRL(plan.price)} por mês`} detail={`${packs}, frete incluído`}>

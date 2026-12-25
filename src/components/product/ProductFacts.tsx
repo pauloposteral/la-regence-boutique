@@ -1,6 +1,19 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import Disclosure from "@/components/Disclosure";
+import LabelTable from "@/components/LabelTable";
 import type { Produto } from "@/hooks/useProdutos";
+import { isCoffee } from "@/lib/catalog";
+import { GRAMS_PER_CUP } from "@/lib/clubPlans";
+import { BREW_METHODS, GRIND_LABELS } from "@/lib/grind";
+import { formatBRL } from "@/lib/money";
+import { FREE_SHIPPING } from "@/lib/storeInfo";
 
-const ROAST_LABELS: Record<string, string> = { clara: "Clara", media: "Média", media_escura: "Média escura", escura: "Escura" };
+/** Name of the roast and how many of the four marks of the pack it fills. */
+const ROASTS: Record<string, { label: string; marks: number }> = {
+  clara: { label: "Clara", marks: 1 }, media: { label: "Média", marks: 2 }, media_escura: { label: "Média escura", marks: 3 }, escura: { label: "Escura", marks: 4 },
+};
+const ROAST_MARKS = 4;
 
 const PROFILE: { key: "docura" | "corpo" | "acidez" | "retrogosto"; label: string }[] = [
   { key: "docura", label: "Doçura" },
@@ -9,58 +22,69 @@ const PROFILE: { key: "docura" | "corpo" | "acidez" | "retrogosto"; label: strin
   { key: "retrogosto", label: "Retrogosto" },
 ];
 
-/** What is known about the coffee. A line without information is left out instead of shown empty. */
+const Roast = ({ roast }: { roast: string }) => {
+  const known = ROASTS[roast];
+  if (!known) return <>{roast}</>;
+  return <>{known.label} <span aria-hidden="true" className="ml-1 tracking-[0.15em]">{"◆".repeat(known.marks)}{"◇".repeat(ROAST_MARKS - known.marks)}</span></>;
+};
+
+const link = "font-semibold text-gold-ink underline underline-offset-4";
+
+/** What is known about the coffee, one subject at a time. A line without information is left out instead of shown empty. */
 const ProductFacts = ({ product }: { product: Produto }) => {
-  const facts = [
+  const facts: [string, ReactNode][] = ([
     ["Origem", product.origem],
     ["Altitude", product.altitude],
     ["Variedade", product.variedade],
     ["Processo", product.processo],
     ["Safra", product.safra],
-    ["Torra", product.origem && product.tipo_torra ? ROAST_LABELS[product.tipo_torra] ?? product.tipo_torra : null],
+    ["Torra", product.tipo_torra ? <Roast key="torra" roast={product.tipo_torra} /> : null],
     ["Pontuação SCA", product.sca_score ? `${product.sca_score} pontos` : null],
-  ].filter((fact): fact is [string, string] => Boolean(fact[1]));
+  ] as [string, ReactNode][]).filter((fact) => Boolean(fact[1]));
   const profile = PROFILE.filter((item) => product[item.key]);
-
-  if (!product.descricao && facts.length === 0 && profile.length === 0) return null;
+  const coffee = isCoffee(product);
+  const about = product.descricao || product.descricao_sensorial;
 
   return (
-    <section className="space-y-8">
-      {product.descricao && (
-        <div>
-          <h2 className="font-display text-3xl text-brown-dark lg:text-4xl">Sobre o café</h2>
-          <p className="mt-3 max-w-prose font-body text-base leading-relaxed text-brown">{product.descricao}</p>
-          {product.descricao_sensorial && <p className="mt-3 max-w-prose font-body text-base leading-relaxed text-brown">{product.descricao_sensorial}</p>}
-        </div>
+    <div className="border-t border-cream-500">
+      {about && (
+        <Disclosure title={coffee ? "Sobre o café" : "Sobre o produto"} open>
+          <p className="max-w-prose">{about}</p>
+          {profile.length > 0 && (
+            <dl className="mt-6 space-y-3">
+              {profile.map((item) => (
+                <div key={item.key} className="grid grid-cols-[7rem_1fr] items-center gap-4 text-[15px]">
+                  <dt>{item.label}</dt>
+                  <dd className="flex gap-1.5">
+                    <span className="sr-only">{product[item.key]} de 5</span>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <span key={n} aria-hidden="true" className={`h-2 flex-1 rounded-full ${n <= (product[item.key] ?? 0) ? "bg-marigold" : "bg-cream-500"}`} />
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </Disclosure>
       )}
-      <div className="space-y-8">
-        {profile.length > 0 && (
-          <dl className="space-y-3">
-            {profile.map((item) => (
-              <div key={item.key} className="grid grid-cols-[7rem_1fr] items-center gap-4 font-body text-[15px]">
-                <dt className="text-brown">{item.label}</dt>
-                <dd className="flex gap-1.5">
-                  <span className="sr-only">{product[item.key]} de 5</span>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <span key={n} aria-hidden="true" className={`h-1.5 flex-1 rounded-full ${n <= (product[item.key] ?? 0) ? "bg-gold-ink" : "bg-cream-500"}`} />
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {facts.length > 0 && (
-          <dl className="divide-y divide-cream-500 border-y border-cream-500">
-            {facts.map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-6 py-3 font-body text-[15px]">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className="text-right font-medium text-brown-dark">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </div>
-    </section>
+
+      {coffee && facts.length > 0 && (
+        <LabelTable className="my-5" caption="Ficha do café" rows={facts} />
+      )}
+
+      {coffee && (
+        <Disclosure title="Como preparar">
+          <p>Use {GRAMS_PER_CUP} g de café para cada 100 ml de água.</p>
+          <LabelTable className="mt-4" caption="Moagem para cada preparo" captionHidden head={["Preparo", "Moagem", "Dica"]} rows={BREW_METHODS.map((method) => [method.label, GRIND_LABELS[method.grind], method.tip])} />
+          <p className="mt-5">Guarde no próprio pacote, bem fechado, em lugar seco e longe da luz. Depois de aberto, o melhor é tomar em até 30 dias.</p>
+        </Disclosure>
+      )}
+
+      <Disclosure title="Entrega e devolução">
+        <p>Entregamos em todo o Brasil. O frete é grátis a partir de {formatBRL(FREE_SHIPPING.saoPaulo)} no estado de São Paulo e de {formatBRL(FREE_SHIPPING.brazil)} no resto do país. O código de rastreio chega no seu e-mail quando o pacote sai.</p>
+        <p className="mt-3">Você pode desistir da compra em até 7 dias depois de receber. <Link to="/trocas" className={link}>Como devolver</Link></p>
+      </Disclosure>
+    </div>
   );
 };
 

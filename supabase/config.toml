@@ -12,6 +12,12 @@ verify_jwt = false
 [functions.newsletter-confirm]
 verify_jwt = false
 
+[functions.newsletter-unsubscribe]
+verify_jwt = false
+
+[functions.newsletter-send]
+verify_jwt = true
+
 [functions.abandoned-cart-recovery]
 verify_jwt = false
 

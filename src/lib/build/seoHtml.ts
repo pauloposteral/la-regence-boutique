@@ -1,5 +1,8 @@
-import { SEO_PAGES, breadcrumbJsonLd, crumbsFor, fullTitle, type SeoPage } from "../seoPages";
+import { textRuns, type ArticleBlock } from "../article";
+import { breadcrumbJsonLd, crumbsFor, fullTitle, type SeoPage } from "../seoPages";
 import { STORE, absoluteUrl } from "../storeInfo";
+import type { StoreTable } from "../storeTables";
+import { SITE_PAGES, type SitePage } from "./sitePages";
 
 const HEAD_BLOCK = /<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/;
 const BODY_BLOCK = /<!-- seo:body -->[\s\S]*?<!-- \/seo:body -->/;
@@ -45,15 +48,34 @@ export function renderHead(page: SeoPage): string {
   ].join("\n    ");
 }
 
-/** The same content in plain text, for readers and assistants that do not run JavaScript. */
-export function renderBody(page: SeoPage): string {
-  const links = SEO_PAGES.filter((item) => !item.unlisted && item.path !== page.path)
+const MARK_TAGS = { bold: "strong", italic: "em" } as const;
+const renderRuns = (text: string) => textRuns(text).map(({ text: words, mark }) => (mark ? `<${MARK_TAGS[mark]}>${escapeHtml(words)}</${MARK_TAGS[mark]}>` : escapeHtml(words))).join("");
+const renderItems = (items: readonly string[]) => items.map((item) => `<li>${renderRuns(item)}</li>`).join("");
+
+function renderTable({ caption, head, rows }: Omit<StoreTable, "caption" | "head"> & { caption?: string; head: readonly string[] | null }): string {
+  const cells = (row: readonly string[], tag: "th" | "td") => `<tr>${row.map((cell) => `<${tag}>${renderRuns(cell)}</${tag}>`).join("")}</tr>`;
+  return `<table>${caption ? `<caption>${escapeHtml(caption)}</caption>` : ""}${head ? `<thead>${cells(head, "th")}</thead>` : ""}<tbody>${rows.map((row) => cells(row, "td")).join("")}</tbody></table>`;
+}
+
+function renderBlock(block: ArticleBlock): string {
+  switch (block.type) {
+    case "heading": return `<h${block.level}>${renderRuns(block.text)}</h${block.level}>`;
+    case "paragraph": return `<p>${renderRuns(block.text)}</p>`;
+    case "list": return `<ul>${renderItems(block.items)}</ul>`;
+    case "steps": return `<ol>${renderItems(block.items)}</ol>`;
+    case "table": return renderTable(block);
+  }
+}
+
+/** The same content without the design, for readers and assistants that do not run JavaScript. */
+export function renderBody(page: SitePage): string {
+  const links = SITE_PAGES.filter((item) => !item.unlisted && item.path !== page.path)
     .map((item) => `<li><a href="${item.path}">${escapeHtml(item.heading)}</a></li>`).join("");
-  const text = page.text.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("");
+  const text = [...page.text.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`), ...(page.blocks ?? []).map(renderBlock), ...(page.tables ?? []).map(renderTable)].join("");
   return `<noscript><main><h1>${escapeHtml(page.heading)}</h1>${text}<p>Para comprar por aqui, ative o JavaScript do navegador.</p><ul>${links}</ul></main></noscript>`;
 }
 
-export function pageHtml(template: string, page: SeoPage): string {
+export function pageHtml(template: string, page: SitePage): string {
   if (!HEAD_BLOCK.test(template) || !BODY_BLOCK.test(template)) throw new Error("index.html lost the seo:head or seo:body marks");
   // WHY functions: a "$&" inside a text would be read as a replacement pattern.
   return template
@@ -61,7 +83,7 @@ export function pageHtml(template: string, page: SeoPage): string {
     .replace(BODY_BLOCK, () => `<!-- seo:body -->${renderBody(page)}<!-- /seo:body -->`);
 }
 
-export function sitemapXml(pages: readonly SeoPage[] = SEO_PAGES): string {
+export function sitemapXml(pages: readonly SeoPage[] = SITE_PAGES): string {
   const rows = pages.filter((page) => !page.unlisted).map((page) => `  <url><loc>${absoluteUrl(page.path)}</loc><lastmod>${page.updated}</lastmod></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</urlset>\n`;
 }

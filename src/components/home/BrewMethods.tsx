@@ -1,20 +1,23 @@
+import StoreIcon, { STORE_ICONS, type StoreIconName } from "@/components/StoreIcon";
 import { BREW_METHODS, GRIND_LABELS } from "@/lib/grind";
 
+const iconOf = (id: string): StoreIconName => STORE_ICONS.find((name) => name === id) ?? "xicara";
+
 const BrewMethods = () => (
-  <section className="border-t border-cream-500 bg-cream-200 px-5 py-10 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-[4.5vw] lg:px-[4.5vw] lg:py-20">
-    <div>
-      <h2 className="font-display text-3xl text-brown-dark lg:text-6xl">Qual moagem pedir?</h2>
-      <p className="mt-2 max-w-sm font-body text-base leading-relaxed text-brown lg:mt-5 lg:text-lg">Depende de como você prepara. Escolha pelo seu método.</p>
-    </div>
-    <dl className="mt-5 divide-y divide-cream-500 border-y border-cream-500 lg:mt-0">
+  <section className="bg-leaf-soft">
+    <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-8 lg:px-[4.5vw] lg:pb-16 lg:pt-14">
+    <h2 className="font-display text-[2rem] leading-none text-leaf lg:text-6xl">Qual moagem pedir?</h2>
+    <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 lg:mt-8 lg:grid-cols-5 lg:gap-6">
       {BREW_METHODS.map((method) => (
-        <div key={method.id} className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-0.5 py-3 lg:grid-cols-[15rem_7rem_1fr] lg:py-4">
-          <dt className="font-body text-base font-semibold text-brown-dark lg:text-lg">{method.label}</dt>
-          <dd className="font-body text-base font-semibold text-gold-ink">{GRIND_LABELS[method.grind]}</dd>
-          <dd className="col-span-2 font-body text-[15px] text-muted-foreground lg:col-span-1 lg:text-base">{method.tip}</dd>
-        </div>
+        <li key={method.id} className="flex items-center gap-2 font-body leading-tight lg:flex-col lg:items-start lg:gap-3">
+          <StoreIcon name={iconOf(method.id)} className="h-14 w-14 lg:h-28 lg:w-28" />
+          <span className="text-[0.9375rem] text-brown lg:text-lg">
+            {method.label} <strong className="block text-base font-semibold text-brown-dark lg:text-2xl">{GRIND_LABELS[method.grind]}</strong>
+          </span>
+        </li>
       ))}
-    </dl>
+    </ul>
+    </div>
   </section>
 );
 

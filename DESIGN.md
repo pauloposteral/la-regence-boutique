@@ -5,9 +5,15 @@ colors:
   gold: "hsl(38 45% 58%)"
   gold-light: "hsl(39 52% 67%)"
   gold-ink: "hsl(34 47% 29%)"
+  # Colours of the LR Caramelo pack, since December 2026.
+  plum: "#312038"
+  marigold: "#ef9d12"
+  cherry: "#a81b1a"
+  leaf: "#1b473b"
+  label: "#ead299"
 typography:
   display:
-    fontFamily: "Playfair Display, serif"
+    fontFamily: "La Regence Display, serif"
   body:
     fontFamily: "Outfit, sans-serif"
 rounded:
@@ -25,11 +31,18 @@ store looks ships only after Paulo sees the before and after and says yes.
 
 ## Colors
 Light background, dark brown text. The main button is gold with `brown-deep` text. Dark surfaces (`brown-deep`) are the
-cinema: the opening, the strip, the club band. Video content owns the whole TV viewport; chrome is quiet.
+cinema: the opening. Video content owns the whole TV viewport; chrome is quiet.
+
+The colours that keep the store from being monotonous come from the LR Caramelo pack: the aubergine of the bag (`plum`), the orange of the
+print (`marigold`), the coffee cherry (`cherry`), its leaf (`leaf`) and the paper of the label (`label`). `src/lib/tones.ts` says which text goes on
+each one. A subject keeps its colour in every page: coffees marigold, club cherry, guides and contact leaf, returns cherry, tracking and legal
+pages plum, the foot of the store plum. On marigold the text is `plum`, never white. Gold stays for the button that finishes something.
 
 ## Typography
-Playfair Display for names, titles and prices, with lining figures; Outfit for instructions and controls. The second line
-of a title may go in gold italics, as the store has always done.
+La Regence Display is the store's own letter: Playfair Display Black (OFL, renamed) with coffee beans for the acute accents.
+It carries names, titles and prices, with lining figures; Outfit does instructions and controls. The class `beans` turns every "o"
+into a whole bean, only in titles of 2.5rem or more. The second line of a title may go in gold, never in italics.
+The file is made by `scripts/fonts/la_regence_display.py`.
 Use actual localized Portuguese copy rather than decorative marketing filler.
 
 ## Layout
@@ -59,12 +72,37 @@ Honor reduced motion for chrome; the requested TV videos themselves continue pla
 Existing app-wide UX/lint debt is outside this feature's scope.
 
 ## Store
-- **Home** (`src/pages/Index.tsx`): `HeroFilm`, `CuriosityStrip`, `CoffeeShelf`, `ClubBand`, `StorySection`, `BrewPicker`,
-  `TiaoInvite`, `PromiseStrip`. Buying once and receiving every month are offered together from the first screen on.
+- **Home** (`src/pages/Index.tsx`), two screens: `HeroFilm` with `OfferTiles` (the coffees and the club) and `HomePanels` (club, brewing,
+  history, Tião), side by side on the phone and all in view on the computer. Then `PromiseStrip`. A new subject becomes a panel, not a section.
+- **The photo is the button** (Paulo, 25/12/2026: no calls to action, little scroll). What leads somewhere is a photo or an icon with its name
+  and price. Gold buttons are left for what finishes something: add to the cart, subscribe, pay, sign in, send.
+- **Quick purchase** (`src/components/quickbuy`): touching the photo of a coffee opens the purchase over the page, in three steps: the coffee,
+  the address, the payment. It lives in the address (`?comprar=lr-caramelo-250g&moagem=media&pacotes=3`), so the back button walks through it and the
+  same link opens it from a story or a message. The payment step has two buttons, Pix and card, each with its final price; the wallet is named only
+  where the device has it. The cart and `/checkout` stay for several coffees, a coupon or a gift.
+- **Address** (`src/components/address`): the CEP brings the street, a pasted address fills everything, and "Não sei meu CEP" finds it by the street or by
+  the position of the phone. The checkout, the quick purchase and the club use the same one. The CPF is never written on the device.
+- **Logo** (`public/images/logo`): `la-regence.svg` is the crest without the ornaments, for the header and small sizes; `la-regence-brasao.svg` is the whole
+  crest, for 160px or more; `la-regence-linha*.svg` are the one-line versions. All of them redraw the official art; nothing was invented.
+- **Price** (`Price`): the number in the display letter with a small raised "R$". Prices inside a sentence stay in the body letter.
+- **Menus**: on the computer, resting on "Cafés" brings the coffees and the club; on the phone the menu opens with them, then the four places.
+- **Icons** (`StoreIcon`): one library, espresso brown and copper, shared with the order site; origin in `public/images/icones/biblioteca.json`.
+  Only on light surfaces. Line icons stay for controls: menu, close, arrows, plus and minus.
 - **Film** (`HeroFilm`): the first frame is a photo; the film comes after it and never on data saving, 2G or reduced motion.
-  It always has a pause button.
+  It always has a pause button. It shows the roaster of the house, with its own plate. On the computer the text and the tiles keep to the left, so
+  the machine and the beans are never covered.
 - **Photo page** (`AlbumFrame`): the photo fills the top of the phone or the left half of the computer, edge to edge.
   Coffee, club, history, sign-in and guides use it.
+- **Colour band** (`ColorBand`): opening of the pages without an album photo. One tone, the title, one sentence and an object photographed on
+  that very colour, so it stands on the page; without a photo, the coffee branch of the pack (`CoffeeBranch`).
+- **Stamped edge** (`stamp-foot`, `stamp-head`, `stamp-paper`): the edge of the label on the pack. It is the only way two colours meet.
+- **Tables** (`LabelTable`): every table is the paper label of the pack, a real `<table>` with caption and headers, at most three columns on the phone
+  when the cells have sentences. The contents live in `src/lib/storeTables.ts` and go to the page and to the HTML made at build time.
+- **Help pages** (`HelpPage`): shipping, returns, questions, contact, tracking and legal texts share one frame.
+- **One left edge**: on the computer everything starts where the logo row starts, `max-w-[90rem]` with `4.5vw` at the sides. A narrower
+  text limits its own width and keeps that edge. The photo pages start at the second half.
+- **Guides** (`src/content/guides.ts`): kept with the code, with their own photo, tables and steps. An article published in the admin with the same address wins.
+- **E-mails**: see `docs/emails.md`.
 - **Lines, not cards.** Lists are separated by hairlines (`FactList`, `RowLink`). A border around something means it can be chosen (`choiceRow`, `choicePill`).
 - **One action per screen.** On the phone the coffee and the club bring their own bar (`ActionBar`) with price and button, in place of
   the store menu. Nothing floats over it.

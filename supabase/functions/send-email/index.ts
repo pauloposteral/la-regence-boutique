@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { isStoreCaller, type AccessClient } from "../_shared/callerAccess.ts";
-import { renderEmail, type EmailData } from "../_shared/emailTemplates.ts";
+import { renderEmail, type Email, type EmailData } from "../_shared/emailTemplates.ts";
+import { leaveHeaders } from "../_shared/newsletter.ts";
 import { adminClient } from "../_shared/notify.ts";
 import { checkRateLimit, callerKey } from "../_shared/rateLimit.ts";
 
@@ -19,7 +20,10 @@ interface EmailRequest {
 // The sender's address needs to be verified in Resend. Override with the FROM_EMAIL secret.
 const FROM_EMAIL = Deno.env.get("FROM_EMAIL") || "Café La Regence <contato@cafelaregence.com.br>";
 
-async function sendViaResend(to: string, subject: string, html: string) {
+/** Where the answers of the customers go. */
+const REPLY_TO = "contato@cafelaregence.com.br";
+
+async function sendViaResend(to: string, email: Email, headers?: Record<string, string>) {
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
   const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
   if (!LOVABLE_API_KEY || !RESEND_API_KEY) {
@@ -32,7 +36,7 @@ async function sendViaResend(to: string, subject: string, html: string) {
       Authorization: `Bearer ${LOVABLE_API_KEY}`,
       "X-Connection-Api-Key": RESEND_API_KEY,
     },
-    body: JSON.stringify({ from: FROM_EMAIL, to: [to], subject, html }),
+    body: JSON.stringify({ from: FROM_EMAIL, to: [to], reply_to: REPLY_TO, ...email, ...(headers ? { headers } : {}) }),
   });
   if (!res.ok) {
     const body = await res.text();
@@ -79,7 +83,7 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const result = await sendViaResend(to, rendered.subject, rendered.html);
+    const result = await sendViaResend(to, rendered, leaveHeaders(type, data?.token, Deno.env.get("SUPABASE_URL") ?? ""));
     console.log("[send-email] enviado", { type, id: result?.id });
     return new Response(JSON.stringify({ success: true, id: result?.id }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

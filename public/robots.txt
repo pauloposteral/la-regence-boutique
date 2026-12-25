@@ -9,6 +9,6 @@ Disallow: /pagamento-sucesso
 Disallow: /pagamento-erro
 Disallow: /favoritos
 Disallow: /reset-password
-Disallow: /newsletter/confirmar
+Disallow: /newsletter/
 
 Sitemap: https://cafelaregence.com.br/sitemap.xml

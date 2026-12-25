@@ -4,19 +4,23 @@ import AlbumFrame from "@/components/album/AlbumFrame";
 import AlbumPhoto from "@/components/album/AlbumPhoto";
 import ArticleBody from "@/components/ArticleBody";
 import Layout from "@/components/layout/Layout";
+import OfferTiles from "@/components/home/OfferTiles";
 import Notice from "@/components/Notice";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { articlePhoto } from "@/lib/articlePhoto";
+import { guideBySlug } from "@/lib/articles";
 import { CLUB_PHOTO } from "@/lib/productPhotos";
 import { seoPage } from "@/lib/seoPages";
 import { articleJsonLd } from "@/lib/structuredData";
 
 async function loadArticle(slug: string) {
   const { data, error } = await supabase.from("blog_posts").select("titulo, slug, resumo, conteudo, imagem_url, created_at, updated_at").eq("slug", slug).eq("publicado", true).maybeSingle();
-  if (error) throw error;
-  return data;
+  const guide = guideBySlug(slug);
+  if (error && !guide) throw error;
+  if (error) console.warn("[guias] painel", error);
+  return data ?? guide ?? null;
 }
 
 const BlogPostPage = () => {
@@ -36,7 +40,7 @@ const BlogPostPage = () => {
   }
 
   const photo = articlePhoto(article);
-  const seo = seoPage(`/blog/${article.slug}`);
+  const seo = seoPage(`/blog/${article.slug}`) ?? guideBySlug(article.slug)?.seo;
   return (
     <Layout>
       <SEOHead
@@ -45,16 +49,16 @@ const BlogPostPage = () => {
         image={seo?.image ?? photo}
         imageAlt={seo?.imageAlt}
         type="article"
-        jsonLd={articleJsonLd(article, photo)}
+        jsonLd={articleJsonLd(article, seo?.image ?? photo)}
       />
       <AlbumFrame photo={<AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager />}>
         <article>
-          <Link to="/blog" className="inline-flex min-h-8 items-center font-body text-sm font-semibold text-gold-ink underline-offset-4 hover:underline lg:text-base">Guias de café</Link>
+          <Link to="/blog" className="inline-flex min-h-11 items-center font-body text-sm font-semibold text-gold-ink underline-offset-4 hover:underline lg:text-base">Guias de café</Link>
           <h1 className="mt-1 font-display text-[clamp(2.25rem,10vw,3.5rem)] leading-none text-brown-dark lg:text-[clamp(3rem,4.4vw,4.75rem)]">{article.titulo}</h1>
           {article.resumo && <p className="mt-3 font-body text-lg leading-snug text-brown lg:mt-5 lg:text-xl">{article.resumo}</p>}
           <div className="mt-8"><ArticleBody text={article.conteudo ?? ""} /></div>
         </article>
-        <Button asChild size="lg" className="mt-9"><Link to="/cafes">Ver os cafés</Link></Button>
+        <OfferTiles className="mt-9 h-[11.25rem] lg:mt-12 lg:h-[17rem] lg:auto-cols-fr" />
       </AlbumFrame>
     </Layout>
   );

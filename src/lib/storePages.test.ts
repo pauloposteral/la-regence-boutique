@@ -7,6 +7,7 @@ import { coffeeName } from "./catalog";
 import { FAQ_SECTIONS, faqJsonLd } from "./faq";
 import { productJsonLd } from "./productJsonLd";
 import { FREE_SHIPPING, STORE } from "./storeInfo";
+import { RETURNS_TABLE } from "./storeTables";
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 const product = { id: "p1", nome: "LR Mel 500 g", slug: "lr-mel-500g", descricao: "Café", preco: 79.9, preco_promocional: null, estoque: 3, imagens: [{ url: "/images/loja/mel.webp", alt_text: null, principal: true }] } as unknown as Produto;
@@ -17,6 +18,11 @@ describe("productJsonLd", () => {
     expect(data.offers).toMatchObject({ price: "79.90", priceCurrency: "BRL", priceValidUntil: "2027-01-24", availability: "https://schema.org/InStock" });
     expect(data.image).toEqual([`${STORE.siteUrl}/images/loja/mel.webp`]);
     expect(productJsonLd({ ...product, estoque: 0 }, undefined).offers.availability).toBe("https://schema.org/OutOfStock");
+  });
+
+  it("should tell the return policy that the page of the store promises", () => {
+    expect(productJsonLd(product, undefined).offers.hasMerchantReturnPolicy).toMatchObject({ merchantReturnDays: 7, applicableCountry: "BR", merchantReturnLink: `${STORE.siteUrl}/trocas` });
+    expect(RETURNS_TABLE.rows[0][1]).toContain("7 dias");
   });
 
   it("should not declare a rating when there is no approved review", () => {

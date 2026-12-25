@@ -7,6 +7,7 @@ import SEOHead from "@/components/SEOHead";
 import { useCart } from "@/contexts/CartContext";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPurchase } from "@/lib/analytics";
+import { quickOrderLink } from "@/lib/quickBuy";
 
 const PagamentoSucessoPage = () => {
   const { clearCart } = useCart();
@@ -15,8 +16,9 @@ const PagamentoSucessoPage = () => {
   const trackedRef = useRef(false);
 
   useEffect(() => {
-    clearCart();
-  }, [clearCart]);
+    // The quick purchase never touched the cart: what is there still waits for the customer.
+    if (!quickOrderLink(pedidoId)) clearCart();
+  }, [clearCart, pedidoId]);
 
   // Fire purchase event once per pedido (uses sessionStorage as idempotency guard)
   useEffect(() => {

@@ -8,6 +8,7 @@ import { CartProvider } from "@/contexts/CartContext";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import QuickBuy from "@/components/quickbuy/QuickBuy";
 import { basketsUrl } from "@/lib/basketsShortcut";
 
 // Eager: critical path
@@ -31,6 +32,7 @@ const PagamentoSucessoPage = lazy(() => import("./pages/PagamentoSucessoPage"));
 const FavoritosPage = lazy(() => import("./pages/FavoritosPage"));
 const FAQPage = lazy(() => import("./pages/FAQPage"));
 const NewsletterConfirmPage = lazy(() => import("./pages/NewsletterConfirmPage"));
+const NewsletterLeavePage = lazy(() => import("./pages/NewsletterLeavePage"));
 const RastreioPage = lazy(() => import("./pages/RastreioPage"));
 const PagamentoErroPage = lazy(() => import("./pages/PagamentoErroPage"));
 const VideoPage = lazy(() => import("./pages/VideoPage"));
@@ -48,6 +50,7 @@ const AdminAssinaturas = lazy(() => import("./pages/admin/AdminAssinaturas"));
 const AdminClientes = lazy(() => import("./pages/admin/AdminClientes"));
 const AdminBlog = lazy(() => import("./pages/admin/AdminBlog"));
 const AdminCollections = lazy(() => import("./pages/admin/AdminCollections"));
+const AdminNovidades = lazy(() => import("./pages/admin/AdminNovidades"));
 const AdminFreteGratis = lazy(() => import("./pages/admin/AdminFreteGratis"));
 
 const LazyPolitica = lazy(() => import("./pages/InstitucionalPages").then(m => ({ default: m.PoliticaPrivacidadePage })));
@@ -70,7 +73,7 @@ const queryClient = new QueryClient({
 
 const Loading = () => (
   <div className="flex min-h-screen items-center justify-center bg-background" role="status" aria-label="Carregando">
-    <img src="/images/logo-laregence-480.webp" alt="" width={96} height={83} className="w-24 animate-pulse opacity-60" />
+    <img src="/images/logo/la-regence.svg" alt="" width={96} height={75} className="w-24 animate-pulse opacity-60" />
   </div>
 );
 
@@ -131,6 +134,7 @@ const App = () => (
                   <Route path="/faq" element={<FAQPage />} />
                   <Route path="/comparar" element={<LegacyEntrance to="/cafes" />} />
                   <Route path="/newsletter/confirmar" element={<NewsletterConfirmPage />} />
+                  <Route path="/newsletter/sair" element={<NewsletterLeavePage />} />
                   <Route path="/contato" element={<LazyContato />} />
                   <Route path="/politica-privacidade" element={<LazyPolitica />} />
                   <Route path="/termos" element={<LazyTermos />} />
@@ -148,11 +152,13 @@ const App = () => (
                     <Route path="assinaturas" element={<AdminAssinaturas />} />
                     <Route path="clientes" element={<AdminClientes />} />
                     <Route path="blog" element={<AdminBlog />} />
+                    <Route path="novidades" element={<AdminNovidades />} />
                     <Route path="colecoes" element={<AdminCollections />} />
                   </Route>
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
+              <QuickBuy />
             </ErrorBoundary>
           </BrowserRouter>
         </TooltipProvider>

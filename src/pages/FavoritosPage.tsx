@@ -57,7 +57,7 @@ const FavoritosPage = () => {
   return (
     <Layout>
       <SEOHead title="Favoritos" noIndex />
-      <div className="mx-auto max-w-3xl px-5 py-8 lg:py-16">
+      <div className="mx-auto max-w-[90rem] px-5 py-8 lg:px-[4.5vw] lg:py-16 [&>*]:max-w-4xl">
         <PageTitle title="Favoritos" />
         {isLoading ? (
           <div className="mt-6 h-24 animate-pulse rounded-xl bg-cream-400 motion-reduce:animate-none" aria-busy="true" aria-label="Carregando os favoritos" />

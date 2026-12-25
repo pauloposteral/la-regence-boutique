@@ -36,7 +36,7 @@ const ContaPage = () => {
   return (
     <Layout>
       <SEOHead title="Minha conta" noIndex />
-      <div className="mx-auto max-w-4xl px-5 pb-12 pt-6 lg:pb-24 lg:pt-16">
+      <div className="mx-auto max-w-[90rem] px-5 pb-12 pt-6 lg:px-[4.5vw] lg:pb-24 lg:pt-16 [&>*]:max-w-4xl">
         <div className="flex items-end justify-between gap-4">
           <h1 className="font-display text-[2.75rem] leading-none text-brown-dark lg:text-7xl">Minha conta</h1>
           {user && <button type="button" onClick={() => void leave()} className="min-h-11 shrink-0 font-body text-base font-semibold text-gold-ink underline underline-offset-4">Sair</button>}

@@ -1,0 +1,51 @@
+import { MAX_ITEM_QUANTITY } from "./cartSanitize";
+import { grindFromParam, type Grind } from "./grind";
+
+/**
+ * The quick purchase lives in the address (`?comprar=lr-caramelo-250g`). WHY: the back button of the phone closes it,
+ * and the same address opens the purchase straight from a story, a message or the Tião.
+ */
+export interface QuickBuyRequest {
+  slug: string;
+  grind?: Grind | null;
+  packs?: number;
+}
+
+const PARAMS = ["comprar", "moagem", "pacotes"] as const;
+const ORDER_KEY = "lr-compra-rapida";
+
+export function quickBuySearch(current: string, { slug, grind, packs }: QuickBuyRequest): string {
+  const params = new URLSearchParams(withoutQuickBuy(current));
+  params.set("comprar", slug);
+  if (grind) params.set("moagem", grind);
+  if (packs) params.set("pacotes", String(packs));
+  return `?${params}`;
+}
+
+export function readQuickBuy(params: URLSearchParams): { slug: string; grind: Grind | null; packs: number } | null {
+  const slug = params.get("comprar") ?? "";
+  if (!/^[a-z0-9-]{2,120}$/.test(slug)) return null;
+  const packs = Number(params.get("pacotes"));
+  return { slug, grind: grindFromParam(params.get("moagem")), packs: Number.isInteger(packs) && packs >= 1 ? Math.min(packs, MAX_ITEM_QUANTITY) : 1 };
+}
+
+export function withoutQuickBuy(search: string): string {
+  const params = new URLSearchParams(search);
+  PARAMS.forEach((param) => params.delete(param));
+  return params.size > 0 ? `?${params}` : "";
+}
+
+/** Written before leaving to pay: an order bought this way never touched the cart, and has its own way back. */
+export function keepQuickOrder(orderId: string, request: QuickBuyRequest): void {
+  try { sessionStorage.setItem(ORDER_KEY, JSON.stringify({ orderId, link: `/${quickBuySearch("", request)}` })); }
+  catch (error: unknown) { console.warn("[compra] pedido rápido não guardado", error); }
+}
+
+/** The address that opens this same purchase again; null when the order came from the cart. */
+export function quickOrderLink(orderId: string | null): string | null {
+  if (!orderId) return null;
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(ORDER_KEY) ?? "null") as { orderId?: string; link?: string } | null;
+    return kept?.orderId === orderId && kept.link ? kept.link : null;
+  } catch { return null; } // Blocked storage: the page treats it as an order of the cart.
+}

@@ -1,7 +1,8 @@
 import type { Produto } from "@/hooks/useProdutos";
-import { BREW_METHODS, type Grind } from "@/lib/grind";
+import StoreIcon, { STORE_ICONS } from "@/components/StoreIcon";
+import { BREW_METHODS, GRIND_LABELS, type Grind } from "@/lib/grind";
 import { coffeeName } from "@/lib/catalog";
-import { choicePill, choiceRow } from "@/lib/choice";
+import { choicePiece, choiceRow } from "@/lib/choice";
 import { listNotes } from "@/lib/notes";
 import { thumbnail } from "@/lib/productPhotos";
 
@@ -14,7 +15,9 @@ interface ClubPreferencesProps {
   onMethod: (id: string, grind: Grind) => void;
 }
 
-const ClubPreferences = ({ coffees, coffeeId, onCoffee, methodId, onMethod }: ClubPreferencesProps) => (
+const ClubPreferences = ({ coffees, coffeeId, onCoffee, methodId, onMethod }: ClubPreferencesProps) => {
+  const chosen = BREW_METHODS.find((method) => method.id === methodId) ?? BREW_METHODS[0];
+  return (
   <div className="space-y-8">
     <fieldset>
       <legend className="font-display text-2xl text-brown-dark lg:text-3xl">Qual café?</legend>
@@ -42,16 +45,18 @@ const ClubPreferences = ({ coffees, coffeeId, onCoffee, methodId, onMethod }: Cl
 
     <fieldset>
       <legend className="font-display text-2xl text-brown-dark lg:text-3xl">Como você prepara?</legend>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 grid grid-cols-5 gap-1.5">
         {BREW_METHODS.map((method) => (
-          <label key={method.id} className={choicePill(methodId === method.id)}>
-            <input type="radio" name="club-method" checked={methodId === method.id} onChange={() => onMethod(method.id, method.grind)} className="sr-only" />
-            {method.id === "moedor" ? "Tenho moedor, em grãos" : method.label}
+          <label key={method.id} className={choicePiece(methodId === method.id)}>
+            <input type="radio" name="club-method" aria-label={method.id === "moedor" ? "Tenho moedor, em grãos" : method.label} checked={methodId === method.id} onChange={() => onMethod(method.id, method.grind)} className="sr-only" />
+            <StoreIcon name={STORE_ICONS.find((name) => name === method.id) ?? "xicara"} className="h-11 w-11 min-[360px]:h-12 min-[360px]:w-12 lg:h-16 lg:w-16" /> {method.short}
           </label>
         ))}
       </div>
+      <p className="mt-2.5 font-body text-[15px] text-muted-foreground">{chosen.grind === "graos" ? "Vai inteiro, para você moer na hora." : `A gente mói para você: moagem ${GRIND_LABELS[chosen.grind].toLowerCase()}.`}</p>
     </fieldset>
   </div>
-);
+  );
+};
 
 export default ClubPreferences;

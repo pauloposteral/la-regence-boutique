@@ -19,6 +19,8 @@ const DEAD_PHOTO_HOST = /(^|\/\/)(i\d\.wp\.com\/)?loja\.cafelaregence\.com\.br\/
  * phones keep the address of the photo of 25/12/2026. Deleting them would leave a hole in those carts.
  */
 const ALBUM_WIDTHS = [240, 480, 800, 1200, 1600] as const;
+/** The color photos: one object on one color of the pack. They open the guides and the help pages. */
+const GUIDE_WIDTHS = [240, 480, 800, 1200] as const;
 const LOCAL_WIDTHS: Record<string, readonly number[]> = {
   "mel-500g-mesa": ALBUM_WIDTHS,
   "caramelo-250g-mesa": ALBUM_WIDTHS,
@@ -26,6 +28,12 @@ const LOCAL_WIDTHS: Record<string, readonly number[]> = {
   "mel-500g-coado": [400, 800, 1120],
   "caramelo-250g-espresso": [400, 800, 1120],
   torrefacao: [480, 800, 1200],
+  "cafeteira-italiana": GUIDE_WIDTHS,
+  "cold-brew": GUIDE_WIDTHS,
+  "prensa-francesa": GUIDE_WIDTHS,
+  "ramo-de-cafe": GUIDE_WIDTHS,
+  "verde-e-torrado": GUIDE_WIDTHS,
+  xicara: GUIDE_WIDTHS,
 };
 
 const LOCAL_PHOTO = /^\/images\/loja\/([a-z0-9-]+)-(\d+)\.webp$/;
