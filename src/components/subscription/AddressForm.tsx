@@ -1,6 +1,6 @@
+import SmartAddress from "@/components/address/SmartAddress";
 import Field from "@/components/checkout/Field";
-import { CEP_MESSAGES, useCepLookup } from "@/hooks/useCepLookup";
-import { maskCep, maskCpf, maskPhone } from "@/lib/masks";
+import { maskCpf, maskPhone } from "@/lib/masks";
 import { isValidCpf } from "../../../supabase/functions/_shared/orderRecipient";
 
 export interface EnderecoAssinatura {
@@ -41,34 +41,24 @@ interface AddressFormProps {
   askCpf?: boolean;
 }
 
+/** The club page says what is missing in one sentence, above the button. */
+const NO_ERRORS: Record<string, string> = {};
+
 const AddressForm = ({ value, onChange, disabled, askCpf = false }: AddressFormProps) => {
   const set = (patch: Partial<EnderecoAssinatura>) => onChange({ ...value, ...patch });
-  const cepStatus = useCepLookup(value.cep, Boolean(value.logradouro), (address) => set(address));
 
   return (
-    <div className="space-y-5">
-      <Field id="club-destinatario" label="Quem vai receber" autoComplete="name" disabled={disabled} value={value.destinatario} onChange={(destinatario) => set({ destinatario })} />
+    <fieldset disabled={disabled} className="min-w-0 space-y-5">
+      <Field id="club-destinatario" label="Quem vai receber" autoComplete="name" value={value.destinatario} onChange={(destinatario) => set({ destinatario })} />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="club-telefone" label="Celular com DDD" type="tel" inputMode="tel" autoComplete="tel-national" disabled={disabled} value={value.telefone} onChange={(phone) => set({ telefone: maskPhone(phone) })} />
+        <Field id="club-telefone" label="Celular com DDD" type="tel" inputMode="tel" autoComplete="tel-national" value={value.telefone} onChange={(phone) => set({ telefone: maskPhone(phone) })} />
         {askCpf && (
-          <Field id="club-cpf" label="CPF" inputMode="numeric" autoComplete="off" hint="A transportadora pede no envio." disabled={disabled} value={value.cpf} onChange={(cpf) => set({ cpf: maskCpf(cpf) })} />
+          <Field id="club-cpf" label="CPF" inputMode="numeric" autoComplete="off" hint="A transportadora pede no envio." value={value.cpf} onChange={(cpf) => set({ cpf: maskCpf(cpf) })} />
         )}
       </div>
-      <div className="grid gap-5 sm:grid-cols-[10rem_1fr_7rem]">
-        <Field id="club-cep" label="CEP" inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" hint={CEP_MESSAGES[cepStatus]} disabled={disabled} value={value.cep} onChange={(cep) => set({ cep: maskCep(cep) })} />
-        <Field id="club-logradouro" label="Rua" autoComplete="address-line1" disabled={disabled} value={value.logradouro} onChange={(logradouro) => set({ logradouro })} />
-        <Field id="club-numero" label="Número" placeholder="ou s/n" disabled={disabled} value={value.numero} onChange={(numero) => set({ numero })} />
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="club-complemento" label="Complemento (opcional)" autoComplete="address-line2" disabled={disabled} value={value.complemento} onChange={(complemento) => set({ complemento })} />
-        <Field id="club-bairro" label="Bairro" disabled={disabled} value={value.bairro} onChange={(bairro) => set({ bairro })} />
-      </div>
-      <div className="grid grid-cols-[1fr_5.5rem] gap-5">
-        <Field id="club-cidade" label="Cidade" autoComplete="address-level2" disabled={disabled} value={value.cidade} onChange={(cidade) => set({ cidade })} />
-        <Field id="club-estado" label="UF" autoComplete="address-level1" maxLength={2} disabled={disabled} value={value.estado} onChange={(estado) => set({ estado: estado.toUpperCase() })} />
-      </div>
-      <Field id="club-referencia" label="Ponto de referência (opcional)" disabled={disabled} value={value.referencia} onChange={(referencia) => set({ referencia })} />
-    </div>
+      <SmartAddress prefix="club" value={value} errors={NO_ERRORS} onChange={set} />
+      <Field id="club-referencia" label="Ponto de referência (opcional)" value={value.referencia} onChange={(referencia) => set({ referencia })} />
+    </fieldset>
   );
 };
 

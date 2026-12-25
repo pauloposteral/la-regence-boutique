@@ -8,6 +8,7 @@ import { CartProvider } from "@/contexts/CartContext";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import QuickBuy from "@/components/quickbuy/QuickBuy";
 import { basketsUrl } from "@/lib/basketsShortcut";
 
 // Eager: critical path
@@ -70,7 +71,7 @@ const queryClient = new QueryClient({
 
 const Loading = () => (
   <div className="flex min-h-screen items-center justify-center bg-background" role="status" aria-label="Carregando">
-    <img src="/images/logo-laregence-480.webp" alt="" width={96} height={83} className="w-24 animate-pulse opacity-60" />
+    <img src="/images/logo/la-regence.svg" alt="" width={96} height={75} className="w-24 animate-pulse opacity-60" />
   </div>
 );
 
@@ -153,6 +154,7 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
+              <QuickBuy />
             </ErrorBoundary>
           </BrowserRouter>
         </TooltipProvider>

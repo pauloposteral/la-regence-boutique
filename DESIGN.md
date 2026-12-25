@@ -65,10 +65,21 @@ Existing app-wide UX/lint debt is outside this feature's scope.
   history, Tião), side by side on the phone and all in view on the computer. Then `PromiseStrip`. A new subject becomes a panel, not a section.
 - **The photo is the button** (Paulo, 25/12/2026: no calls to action, little scroll). What leads somewhere is a photo or an icon with its name
   and price. Gold buttons are left for what finishes something: add to the cart, subscribe, pay, sign in, send.
+- **Quick purchase** (`src/components/quickbuy`): touching the photo of a coffee opens the purchase over the page, in three steps: the coffee,
+  the address, the payment. It lives in the address (`?comprar=lr-caramelo-250g&moagem=media&pacotes=3`), so the back button walks through it and the
+  same link opens it from a story or a message. The payment step has two buttons, Pix and card, each with its final price; the wallet is named only
+  where the device has it. The cart and `/checkout` stay for several coffees, a coupon or a gift.
+- **Address** (`src/components/address`): the CEP brings the street, a pasted address fills everything, and "Não sei meu CEP" finds it by the street or by
+  the position of the phone. The checkout, the quick purchase and the club use the same one. The CPF is never written on the device.
+- **Logo** (`public/images/logo`): `la-regence.svg` is the crest without the ornaments, for the header and small sizes; `la-regence-brasao.svg` is the whole
+  crest, for 160px or more; `la-regence-linha*.svg` are the one-line versions. All of them redraw the official art; nothing was invented.
+- **Price** (`Price`): the number in the display letter with a small raised "R$". Prices inside a sentence stay in the body letter.
+- **Menus**: on the computer, resting on "Cafés" brings the coffees and the club; on the phone the menu opens with them, then the four places.
 - **Icons** (`StoreIcon`): one library, espresso brown and copper, shared with the order site; origin in `public/images/icones/biblioteca.json`.
   Only on light surfaces. Line icons stay for controls: menu, close, arrows, plus and minus.
 - **Film** (`HeroFilm`): the first frame is a photo; the film comes after it and never on data saving, 2G or reduced motion.
-  It always has a pause button.
+  It always has a pause button. It shows the roaster of the house, with its own plate. On the computer the text and the tiles keep to the left, so
+  the machine and the beans are never covered.
 - **Photo page** (`AlbumFrame`): the photo fills the top of the phone or the left half of the computer, edge to edge.
   Coffee, club, history, sign-in and guides use it.
 - **Lines, not cards.** Lists are separated by hairlines (`FactList`, `RowLink`). A border around something means it can be chosen (`choiceRow`, `choicePill`).

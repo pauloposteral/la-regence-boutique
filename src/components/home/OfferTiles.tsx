@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import QuickBuyLink from "@/components/quickbuy/QuickBuyLink";
 import { useProdutos } from "@/hooks/useProdutos";
 import { coffeeName, isAvailable, isCoffee, sortForStorefront } from "@/lib/catalog";
 import { CLUB_FROM_PRICE } from "@/lib/clubPlans";
@@ -11,6 +12,8 @@ const MAX_COFFEES = 3;
 
 interface TileProps {
   to: string;
+  /** A coffee opens the quick purchase; the club has its own page. */
+  slug?: string;
   photo?: string;
   name: string;
   detail: string;
@@ -18,9 +21,11 @@ interface TileProps {
   photoClass?: string;
 }
 
-/** The photo is the button: it carries the name and the price, and all of it opens the page. */
-const Tile = ({ to, photo, name, detail, price, photoClass }: TileProps) => (
-  <Link to={to} className="group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-2xl bg-brown-deep p-3 font-body text-white ring-1 ring-inset ring-white/15 transition-transform duration-200 active:scale-[0.97] motion-reduce:transition-none lg:p-5">
+/** The photo is the button: it carries the name and the price, and all of it opens the purchase. */
+const Tile = ({ slug, to, photo, name, detail, price, photoClass }: TileProps) => {
+  const look = "group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-2xl bg-brown-deep p-3 font-body text-white ring-1 ring-inset ring-white/15 transition-transform duration-200 active:scale-[0.97] motion-reduce:transition-none lg:p-5";
+  const face = (
+    <>
     {photo && (
       <img src={photo} srcSet={localSrcSet(photo)} sizes="(min-width: 1024px) 16rem, 33vw" alt="" loading="eager" decoding="async"
         className={cn("absolute inset-x-0 top-0 -z-20 h-[88%] w-full object-cover transition-transform [mask-image:linear-gradient(to_bottom,black_62%,transparent)] duration-700 motion-safe:group-hover:scale-105", photoClass)} />
@@ -29,8 +34,10 @@ const Tile = ({ to, photo, name, detail, price, photoClass }: TileProps) => (
     <strong className="font-display text-[1.05rem] font-normal leading-[1.05] lg:text-[1.75rem]">{name}</strong>
     <span className="mt-1 text-[0.9375rem] leading-tight text-cream-300 lg:mt-1.5 lg:text-lg">{detail}</span>
     <span className="text-[0.9375rem] font-semibold tabular-nums leading-tight text-gold-light lg:text-xl">{price}</span>
-  </Link>
-);
+    </>
+  );
+  return slug ? <QuickBuyLink slug={slug} className={look}>{face}</QuickBuyLink> : <Link to={to} className={look}>{face}</Link>;
+};
 
 /** Every way of buying at once: the coffees of the house and the club, on their own photos. */
 const OfferTiles = ({ className }: { className?: string }) => {
@@ -45,7 +52,7 @@ const OfferTiles = ({ className }: { className?: string }) => {
           const photo = coffee.imagens?.[1] ?? coffee.imagens?.[0];
           return (
             <li key={coffee.id} className="snap-start">
-              <Tile to={`/cafe/${coffee.slug}`} photo={photo?.url} name={coffeeName(coffee.nome)} detail={size} price={formatBRL(coffee.preco_promocional ?? coffee.preco)} photoClass="object-[50%_78%]" />
+              <Tile slug={coffee.slug} to={`/cafe/${coffee.slug}`} photo={photo?.url} name={coffeeName(coffee.nome)} detail={size} price={formatBRL(coffee.preco_promocional ?? coffee.preco)} photoClass="object-[50%_78%]" />
             </li>
           );
         })}

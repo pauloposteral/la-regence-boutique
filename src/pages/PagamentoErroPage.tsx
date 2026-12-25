@@ -4,6 +4,7 @@ import Layout from "@/components/layout/Layout";
 import Notice from "@/components/Notice";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
+import { quickOrderLink } from "@/lib/quickBuy";
 import { whatsappUrl } from "@/lib/storeInfo";
 
 const REASONS = [
@@ -15,6 +16,7 @@ const REASONS = [
 const PagamentoErroPage = () => {
   const [params] = useSearchParams();
   const order = params.get("pedido")?.slice(0, 8).toUpperCase();
+  const quickOrder = quickOrderLink(params.get("pedido"));
   return (
     <Layout>
       <SEOHead title="Pagamento não concluído" noIndex />
@@ -28,14 +30,14 @@ const PagamentoErroPage = () => {
         }
         actions={
           <>
-            <Button asChild size="lg"><Link to="/checkout">Tentar de novo</Link></Button>
+            <Button asChild size="lg"><Link to={quickOrder ?? "/checkout"}>Tentar de novo</Link></Button>
             <Button asChild size="lg" variant="outline">
               <a href={whatsappUrl(`Oi! Tive um problema no pagamento${order ? ` do pedido ${order}` : ""}.`)} target="_blank" rel="noopener noreferrer"><MessageCircle /> Falar com a equipe</a>
             </Button>
           </>
         }
       >
-        <p>Nada foi cobrado e o seu carrinho continua salvo.</p>
+        <p>{quickOrder ? "Nada foi cobrado. O café e o endereço continuam prontos." : "Nada foi cobrado e o seu carrinho continua salvo."}</p>
       </Notice>
     </Layout>
   );

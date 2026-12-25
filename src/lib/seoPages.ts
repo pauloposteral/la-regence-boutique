@@ -142,7 +142,7 @@ export const SEO_PAGES: readonly SeoPage[] = [
     text: ["Você pode desistir da compra em até 7 dias corridos depois de receber, com o produto lacrado e na embalagem original.", "O reembolso sai na mesma forma de pagamento em até 10 dias úteis depois que o produto devolvido chega."],
   },
   {
-    path: "/politica-privacidade", type: "website", updated: "2026-03-01", ...HOME_PICTURE,
+    path: "/politica-privacidade", type: "website", updated: "2026-12-25", ...HOME_PICTURE,
     title: "Política de privacidade",
     description: "Quais dados pessoais a loja La Regence coleta, para que usa, com quem compartilha e como pedir acesso, correção ou exclusão pela LGPD.",
     heading: "Privacidade",

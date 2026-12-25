@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { productPhotos } from "@/lib/productPhotos";
 
@@ -51,24 +51,26 @@ export function useProdutos() {
   });
 }
 
+/** One coffee with everything needed to buy it; the same recipe warms it up before the touch. */
+export const productQuery = (slug: string) => queryOptions({
+  queryKey: ["produto", slug],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("produtos")
+      .select("*, categorias(nome, slug), produto_imagens(url, alt_text, principal, ordem), variantes(id, moagem, peso, preco, estoque)")
+      .eq("slug", slug)
+      .eq("ativo", true)
+      .single();
+
+    if (error) throw error;
+
+    const { categorias, produto_imagens, variantes, ...product } = data;
+    return { ...product, categoria: categorias, imagens: productPhotos(product.slug, produto_imagens), variantes: variantes ?? [] };
+  },
+});
+
 export function useProdutoBySlug(slug: string) {
-  return useQuery({
-    queryKey: ["produto", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("produtos")
-        .select("*, categorias(nome, slug), produto_imagens(url, alt_text, principal, ordem), variantes(id, moagem, peso, preco, estoque)")
-        .eq("slug", slug)
-        .eq("ativo", true)
-        .single();
-
-      if (error) throw error;
-
-      const { categorias, produto_imagens, variantes, ...product } = data;
-      return { ...product, categoria: categorias, imagens: productPhotos(product.slug, produto_imagens), variantes: variantes ?? [] };
-    },
-    enabled: !!slug,
-  });
+  return useQuery({ ...productQuery(slug), enabled: !!slug });
 }
 
 export function useCategorias() {

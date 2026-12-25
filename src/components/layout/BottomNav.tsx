@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 const itemClass = "relative flex min-h-[3.75rem] w-full flex-col items-center justify-center gap-0.5 font-body text-xs transition-colors";
 
 const PlaceLink = ({ icon, label, to, active }: { icon: StoreIconName; label: string; to: string; active: boolean }) => (
-  <Link to={to} aria-current={active ? "page" : undefined} className={cn(itemClass, active ? "font-semibold text-brown-dark before:absolute before:inset-x-4 before:top-0 before:h-0.5 before:bg-gold" : "text-brown")}>
-    <StoreIcon name={icon} className="h-8 w-8" /> {label}
+  <Link to={to} aria-current={active ? "page" : undefined} className={cn(itemClass, active ? "font-semibold text-brown-dark" : "text-brown")}>
+    <span className={cn("rounded-full px-3 transition-colors duration-300", active && "bg-gold/30")}><StoreIcon name={icon} className="h-8 w-8" /></span> {label}
   </Link>
 );
 
@@ -23,7 +23,7 @@ const BottomNav = () => {
   if (/^\/(admin|checkout)(\/|$)/.test(pathname) || cartOpen) return null;
 
   return (
-    <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 border-t border-cream-500 bg-background pb-safe lg:hidden">
+    <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl bg-background/[0.97] pb-safe shadow-[0_-10px_30px_-18px_hsl(var(--espresso)/0.5)] ring-1 ring-cream-500 backdrop-blur-md lg:hidden">
       <ul className="grid grid-cols-5">
         <li><PlaceLink icon="casa" label="Início" to="/" active={pathname === "/"} /></li>
         <li><PlaceLink icon="todo-mes" label="Clube" to="/assinatura" active={pathname.startsWith("/assinatura")} /></li>

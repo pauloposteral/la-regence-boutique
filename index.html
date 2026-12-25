@@ -48,7 +48,7 @@
         if (location.pathname === "/") {
           // First frame of the film that opens the store, by screen: same address as HeroFilm.
           link.rel = "preload"; link.as = "image"; link.type = "image/webp"; link.fetchPriority = "high";
-          link.href = matchMedia("(min-width: 1024px)").matches ? "/videos/hero-torra-1600.webp" : "/videos/hero-torra-720.webp";
+          link.href = matchMedia("(min-width: 1024px)").matches ? "/videos/hero-torrador-1600.webp" : "/videos/hero-torrador-900.webp";
           document.head.appendChild(link);
           return;
         }

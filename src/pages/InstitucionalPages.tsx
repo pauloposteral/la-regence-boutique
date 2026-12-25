@@ -26,11 +26,12 @@ export const PoliticaPrivacidadePage = () => (
     <p>Utilizamos seus dados para: processar pedidos e entregas, gerenciar sua conta, enviar comunicações sobre seus pedidos, oferecer promoções (com seu consentimento) e melhorar nossos serviços.</p>
     <h2>3. Compartilhamento</h2>
     <p>Seus dados poderão ser compartilhados com: transportadoras (para entrega), processadores de pagamento (Stripe), e autoridades quando exigido por lei. As mensagens que você escreve para o Tião são processadas por um serviço de inteligência artificial contratado pela loja, para montar a resposta. Não envie documentos nem dados de pagamento na conversa.</p>
+    <p>Para completar o endereço, o CEP ou a rua que você digita é consultado nos serviços ViaCEP e BrasilAPI. Se você tocar em "Usar minha localização", a posição aproximada do aparelho é enviada uma vez ao serviço de mapas Photon, do OpenStreetMap, só para achar a rua, e a loja não a guarda. Se marcar "Lembrar de mim neste aparelho", seu nome, contato e endereço ficam no seu navegador por até seis meses, sem o CPF.</p>
     <h2>4. Seus direitos (LGPD)</h2>
     <p>Você pode solicitar acesso, correção, exclusão ou portabilidade dos seus dados a qualquer momento pelo e-mail contato@cafelaregence.com.br.</p>
     <h2>5. Segurança</h2>
     <p>Utilizamos criptografia SSL/TLS, autenticação segura e práticas de segurança da informação para proteger seus dados.</p>
-    <p className="pt-4 text-base text-muted-foreground">Última atualização: Março de 2026.</p>
+    <p className="pt-4 text-base text-muted-foreground">Última atualização: dezembro de 2026.</p>
   </InstitucionalPage>
 );
 

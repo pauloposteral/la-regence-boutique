@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import QuickBuyLink from "@/components/quickbuy/QuickBuyLink";
 import StoreIcon, { type StoreIconName } from "@/components/StoreIcon";
 import { useProdutos } from "@/hooks/useProdutos";
 import { coffeeName, isAvailable, isCoffee, sortForStorefront } from "@/lib/catalog";
@@ -47,11 +47,11 @@ const BrewPanel = () => {
       <ul className="grid gap-2 lg:grid-cols-2 lg:gap-3">
         {coffees.map((coffee) => (
           <li key={coffee.id}>
-            <Link to={`/cafe/${coffee.slug}?moagem=${chosen.grind}`} className="flex min-h-[3.75rem] items-center gap-3 rounded-2xl bg-cream-200 p-1.5 pr-4 font-body leading-tight transition-colors hover:bg-cream-300 active:scale-[0.98]">
+            <QuickBuyLink slug={coffee.slug} grind={chosen.grind} className="flex min-h-[3.75rem] items-center gap-3 rounded-2xl bg-cream-200 p-1.5 pr-4 font-body leading-tight transition-colors hover:bg-cream-300 active:scale-[0.98]">
               {coffee.imagens?.[0] && <img src={thumbnail(coffee.imagens[0].url)} alt="" width={240} height={240} loading="lazy" className="h-12 w-12 rounded-xl bg-photo object-cover object-[50%_80%] lg:h-14 lg:w-14" />}
               <span className="min-w-0 flex-1 text-base text-brown lg:text-lg"><strong className="font-semibold text-brown-dark">{coffeeName(coffee.nome)}</strong> {chosen.grind === "graos" ? "em grãos" : "já moído"}</span>
               <span className="text-base font-semibold tabular-nums text-gold-ink lg:text-lg">{formatBRL(coffee.preco_promocional ?? coffee.preco)}</span>
-            </Link>
+            </QuickBuyLink>
           </li>
         ))}
       </ul>

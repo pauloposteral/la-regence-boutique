@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
 import StoreIcon from "@/components/StoreIcon";
 import { useCart } from "@/contexts/CartContext";
@@ -9,8 +9,8 @@ import { CAFETERIA_ORDER_URL } from "@/lib/cafeteria";
 import { formatItemCount } from "@/lib/cartSanitize";
 import { SEARCH_FROM } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import ShopFlyout from "./ShopFlyout";
 import StoreMenu from "./StoreMenu";
-import { MAIN_LINKS } from "./storeLinks";
 
 const iconButton = "relative inline-flex h-11 w-11 items-center justify-center rounded-full text-brown-dark transition-colors hover:bg-cream-300";
 
@@ -32,19 +32,15 @@ const Header = () => {
 
   return (
     <>
-      <header className={cn("sticky top-0 z-40 h-[var(--header)] bg-background transition-shadow duration-200", moved && "shadow-[0_1px_0_hsl(var(--border)),0_8px_24px_-16px_hsl(var(--espresso)/0.35)]")}>
+      <header className={cn("sticky top-0 z-40 h-[var(--header)] bg-background/95 backdrop-blur-md transition-shadow duration-200", moved && "shadow-[0_1px_0_hsl(var(--border)),0_8px_24px_-16px_hsl(var(--espresso)/0.35)]")}>
         <div className="mx-auto grid h-full max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center gap-3 px-2.5 lg:px-[4.5vw]">
           <div className="flex items-center">
             <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menu" aria-haspopup="dialog" aria-expanded={menuOpen} className={cn(iconButton, "lg:hidden")}><Menu className="h-6 w-6" strokeWidth={1.7} /></button>
-            <nav aria-label="Loja" className="hidden items-center gap-6 lg:flex xl:gap-9">
-              {MAIN_LINKS.map((link) => (
-                <NavLink key={link.to} to={link.to} className={({ isActive }) => cn("whitespace-nowrap border-b-2 py-2 font-body text-[17px] font-medium text-brown-dark transition-colors hover:border-gold", isActive ? "border-gold" : "border-transparent")}>{link.label}</NavLink>
-              ))}
-            </nav>
+            <ShopFlyout />
           </div>
 
           <Link to="/" className="rounded-md" aria-label="La Regence, página inicial">
-            <img src="/images/logo-laregence-480.webp" alt="" width={480} height={415} className="h-[3.35rem] w-auto lg:h-[4.25rem]" />
+            <img src="/images/logo/la-regence.svg" alt="" width={1541} height={1198} className="h-[3.4rem] w-auto lg:h-[4.25rem]" />
           </Link>
 
           <div className="flex items-center justify-end">

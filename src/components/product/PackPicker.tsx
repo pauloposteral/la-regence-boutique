@@ -9,8 +9,8 @@ const REASON: Record<NonNullable<PackOffer["freeIn"]> | "none", string> = {
 };
 
 /** How many packs, with the quantities that free the shipping already found for the customer. */
-const PackPicker = ({ offers, quantity, onChange }: { offers: PackOffer[]; quantity: number; onChange: (packs: number) => void }) => (
-  <fieldset className="mt-6 lg:mt-8">
+const PackPicker = ({ offers, quantity, onChange, className = "mt-6 lg:mt-8" }: { offers: PackOffer[]; quantity: number; onChange: (packs: number) => void; className?: string }) => (
+  <fieldset className={className}>
     <legend className="font-body text-base font-semibold text-brown-dark">Quantos pacotes?</legend>
     <div className="mt-2.5 grid gap-2 min-[360px]:auto-cols-fr min-[360px]:grid-flow-col">
       {offers.map((offer) => (

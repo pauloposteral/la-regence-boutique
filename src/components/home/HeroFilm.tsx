@@ -43,16 +43,16 @@ const HeroFilm = () => {
           className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-700 ${visible ? "opacity-100" : "opacity-0"}`}
         />
       )}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96)_18%,hsl(var(--scrim)/0.72)_58%,hsl(var(--scrim)/0.08)_84%)] lg:bg-[linear-gradient(to_top,hsl(var(--scrim)/0.92),hsl(var(--scrim)/0.45)_45%,hsl(var(--scrim)/0.1)_80%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96)_24%,hsl(var(--scrim)/0.7)_44%,hsl(var(--scrim)/0.06)_66%)] lg:bg-[linear-gradient(to_right,hsl(var(--scrim)/0.94)_18%,hsl(var(--scrim)/0.55)_44%,transparent_62%),linear-gradient(to_top,hsl(var(--scrim)/0.7),transparent_30%)]" />
 
-      <div className="mx-auto w-full max-w-[90rem] pb-4 text-cream-100 lg:flex lg:items-end lg:justify-between lg:gap-[4vw] lg:px-[4.5vw] lg:pb-12">
+      <div className="mx-auto w-full max-w-[90rem] pb-4 text-cream-100 lg:px-[4.5vw] lg:pb-[clamp(1.75rem,5svh,3.5rem)]">
         <div className="min-w-0 px-5 lg:px-0">
-          <h1 className="beans font-display text-[clamp(2.75rem,14.6vw,4.5rem)] leading-[0.92] text-white lg:text-[clamp(3.4rem,calc(10.5vw-3.3rem),6.2rem)]">
+          <h1 className="beans font-display whitespace-nowrap text-[clamp(1.9rem,11.2vw,4rem)] leading-[0.98] text-white lg:text-[clamp(3.4rem,min(6vw,11.5svh),6.6rem)]">
             Cada xícara, <em className="block text-gold-light">uma experiência</em>
           </h1>
-          <p className="mt-2.5 font-body text-[17px] leading-snug text-cream-200 lg:mt-6 lg:text-2xl">Torrado em Andradina, moído do seu jeito.</p>
+          <p className="mt-2.5 font-body text-[17px] leading-snug text-cream-200 lg:mt-4 lg:text-2xl">Torrado em Andradina, moído do seu jeito.</p>
         </div>
-        <OfferTiles className="mt-4 h-[12.5rem] px-5 lg:mt-0 lg:h-[19rem] lg:shrink-0 lg:px-0" />
+        <OfferTiles className="mt-4 h-[12.5rem] px-5 lg:mt-7 lg:h-[clamp(13rem,33svh,19rem)] lg:w-max lg:px-0" />
       </div>
 
       {src && visible && (
