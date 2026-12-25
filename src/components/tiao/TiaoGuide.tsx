@@ -4,12 +4,16 @@ import { ArrowLeft, ArrowRight, MessageCircle, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/contexts/CartContext";
 import { useProdutos } from "@/hooks/useProdutos";
+import { useScrollingDown } from "@/hooks/useScrollingDown";
+import { useTiaoChat } from "@/hooks/useTiaoChat";
 import { cupsPerMonth, planForCups } from "@/lib/clubPlans";
 import { BREW_METHODS } from "@/lib/grind";
 import { formatBRL } from "@/lib/money";
 import { whatsappUrl } from "@/lib/storeInfo";
 import { brewMethod, hidesTiao, productLink, suggestCoffee, type Amount } from "@/lib/tiaoGuide";
 import { cn } from "@/lib/utils";
+import TiaoAsk from "./TiaoAsk";
+import TiaoConversation from "./TiaoConversation";
 import TiaoPose, { type TiaoPoseName } from "./TiaoPose";
 
 type Screen =
@@ -19,7 +23,8 @@ type Screen =
   | { name: "cafe"; method: string; amount: Amount }
   | { name: "xicaras" }
   | { name: "plano"; cups: number }
-  | { name: "entrega" };
+  | { name: "entrega" }
+  | { name: "conversa" };
 
 const GREETED_KEY = "lr:tiao:oi";
 const GREETING_DELAY_MS = 6000;
@@ -32,7 +37,7 @@ function rememberGreeting() {
 }
 
 const POSES: Record<Screen["name"], TiaoPoseName> = {
-  inicio: "oi", metodo: "ouvir", quantidade: "pedido", cafe: "servir", xicaras: "ouvir", plano: "festa", entrega: "entrega",
+  inicio: "oi", metodo: "ouvir", quantidade: "pedido", cafe: "servir", xicaras: "ouvir", plano: "festa", entrega: "entrega", conversa: "servir",
 };
 
 const optionClass =
@@ -48,9 +53,9 @@ const Option = ({ onClick, children }: { onClick: () => void; children: React.Re
 );
 
 /**
- * The Tião, mascot and guide of the store. He helps to choose a coffee, a plan of the club and the
- * delivery with fixed questions, and hands over to the team on WhatsApp. He never invents an answer:
- * products and prices come from the catalogue.
+ * The Tião, mascot and guide of the store. He helps with fixed questions, which always work, or in a free
+ * conversation (`tiao-chat`), and hands over to the team on WhatsApp. He never invents an answer: products
+ * and prices come from the catalogue.
  */
 const TiaoGuide = () => {
   const { pathname } = useLocation();
@@ -58,6 +63,8 @@ const TiaoGuide = () => {
   const { data: products = [] } = useProdutos();
   const [open, setOpen] = useState(false);
   const [greeting, setGreeting] = useState(false);
+  const chat = useTiaoChat();
+  const reading = useScrollingDown();
   const [screen, setScreen] = useState<Screen>({ name: "inicio" });
   const hidden = hidesTiao(pathname);
   const [params, setParams] = useSearchParams();
@@ -86,10 +93,12 @@ const TiaoGuide = () => {
 
   const changeOpen = (next: boolean) => {
     setGreeting(false);
-    if (next) setScreen({ name: "inicio" });
+    if (next) setScreen(chat.messages.length > 0 ? { name: "conversa" } : { name: "inicio" });
     setOpen(next);
   };
   const close = () => setOpen(false);
+  const ask = (text: string) => { setScreen({ name: "conversa" }); void chat.send(text); };
+  const talking = screen.name === "conversa";
   const onProductPage = pathname.startsWith("/cafe/");
   const method = screen.name === "cafe" ? brewMethod(screen.method) : undefined;
   const plan = screen.name === "plano" ? planForCups(screen.cups) : undefined;
@@ -102,6 +111,7 @@ const TiaoGuide = () => {
     xicaras: "Quantas xícaras por dia na sua casa?",
     plano: `O plano ${plan?.label ?? ""} dá conta`,
     entrega: "Entrega para todo o Brasil",
+    conversa: "Tião",
   };
 
   return (
@@ -109,7 +119,8 @@ const TiaoGuide = () => {
       {!cartOpen && !open && (
         <div
           className={cn(
-            "fixed right-3 z-40 flex items-end gap-2 sm:right-6 lg:bottom-6",
+            "fixed right-3 z-40 flex items-end gap-2 transition-all duration-300 sm:right-6 lg:bottom-6",
+            reading && "max-lg:pointer-events-none max-lg:translate-y-6 max-lg:opacity-0",
             onProductPage ? "bottom-[calc(var(--bottom-nav)+5.25rem)]" : "bottom-[calc(var(--bottom-nav)+0.5rem)]",
           )}
         >
@@ -137,19 +148,21 @@ const TiaoGuide = () => {
       <Sheet open={open} onOpenChange={changeOpen}>
         <SheetContent
           side="bottom"
-          className="max-h-[88dvh] overflow-y-auto rounded-t-3xl border-cream-400 bg-cream-50 p-5 pb-safe sm:p-6 lg:bottom-6 lg:left-auto lg:right-6 lg:w-[25rem] lg:rounded-3xl lg:border"
+          className={cn("flex max-h-[88dvh] flex-col gap-0 rounded-t-3xl border-cream-400 bg-cream-50 p-5 pb-safe sm:p-6 lg:bottom-6 lg:left-auto lg:right-6 lg:w-[25rem] lg:rounded-3xl lg:border", talking && "h-[88dvh] lg:h-[40rem]")}
         >
-          <div className="flex items-center gap-4 pr-8">
-            <TiaoPose pose={screen.name === "cafe" && !suggestion ? "atencao" : POSES[screen.name]} size={88} />
+          <div className="flex shrink-0 items-center gap-4 pr-8">
+            <TiaoPose pose={screen.name === "cafe" && !suggestion ? "atencao" : POSES[screen.name]} size={talking ? 48 : 88} />
             <div className="min-w-0">
               <SheetTitle className="font-display text-xl font-semibold leading-snug text-brown-dark">{titles[screen.name]}</SheetTitle>
-              <SheetDescription className={cn("mt-1 font-body text-sm text-muted-foreground", screen.name !== "inicio" && "sr-only")}>
-                Barista da casa. Como posso ajudar?
+              <SheetDescription className={cn("font-body text-sm text-muted-foreground", !talking && "mt-1", screen.name !== "inicio" && !talking && "sr-only")}>
+                {talking ? "Barista da casa, com inteligência artificial" : "Barista da casa. Como posso ajudar?"}
               </SheetDescription>
             </div>
           </div>
 
-          <div className="mt-5 space-y-2.5">
+          <div className="-mx-1 mt-5 min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-1">
+            {talking && <TiaoConversation messages={chat.messages} thinking={chat.thinking} onDone={close} />}
+
             {screen.name === "inicio" && (
               <>
                 <Option onClick={() => setScreen({ name: "metodo" })}>Me ajuda a escolher um café</Option>
@@ -224,6 +237,13 @@ const TiaoGuide = () => {
               </button>
             )}
           </div>
+
+          {(talking || screen.name === "inicio") && (
+            <div className="shrink-0 pt-3">
+              <TiaoAsk onAsk={ask} disabled={chat.thinking} autoFocus={talking} />
+              <p className="mt-2 text-center font-body text-xs text-muted-foreground">O Tião pode errar. Não escreva CPF, senha ou cartão.</p>
+            </div>
+          )}
         </SheetContent>
       </Sheet>
     </>

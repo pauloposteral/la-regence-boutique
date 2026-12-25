@@ -1,4 +1,5 @@
 import type { Database } from "@/integrations/supabase/types";
+import { BREW_METHODS, type Grind } from "./grind";
 
 export type PlanKey = Database["public"]["Enums"]["tipo_assinatura"];
 
@@ -40,4 +41,10 @@ export function planForCups(cupsPerDay: number): ClubPlan {
 
 export function planFromParam(value: string | null): PlanKey | null {
   return CLUB_PLANS.find((plan) => plan.tipo === value)?.tipo ?? null;
+}
+
+/** Address of the club with the choices already made. The plan is confirmed there, before any payment. */
+export function clubLink(plan: PlanKey, slug: string, grind: Grind | null): string {
+  const method = BREW_METHODS.find((item) => item.grind === grind);
+  return `/assinatura?${new URLSearchParams({ plano: plan, cafe: slug, ...(method ? { preparo: method.id } : {}) })}#planos`;
 }

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.57.2";
 import { requireAmount, amountCents, pickFreeShippingRule, freeShippingBase } from "../_shared/checkoutAmounts.ts";
+import { offeredServices } from "../_shared/shippingServices.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -211,7 +212,7 @@ serve(async (req) => {
     const isFreeShipping = regraResult.free || cupomZeraFrete;
     const regraFrete = regraResult.regra;
 
-    const options = services.map((s) => {
+    const options = offeredServices(services, isFreeShipping).map((s) => {
       const originalPrice = requireAmount(s.price);
       return {
         id: String(s.id),

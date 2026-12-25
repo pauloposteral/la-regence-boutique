@@ -5,13 +5,14 @@ import { toast } from "sonner";
 import BackInStockNotify from "@/components/product/BackInStockNotify";
 import FavoriteButton from "@/components/product/FavoriteButton";
 import ShippingCalculator from "@/components/product/ShippingCalculator";
+import { MonthlyOffer, PurchaseMode, type Mode } from "@/components/product/PurchaseMode";
 import StickyAddToCart from "@/components/product/StickyAddToCart";
 import { listNotes } from "@/components/product/CoffeeCard";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import type { Produto } from "@/hooks/useProdutos";
 import { isCoffee } from "@/lib/catalog";
-import { CLUB_FROM_PRICE } from "@/lib/clubPlans";
+import { CLUB_FROM_PRICE, PACK_GRAMS } from "@/lib/clubPlans";
 import { GRIND_LABELS, grindFromParam, weightLabel, type Grind } from "@/lib/grind";
 import { formatBRL, safePixPrice, variantPromo } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
   const [chosenGrind, setChosenGrind] = useState<Grind | null>(() => grindFromParam(params.get("moagem")));
   const [chosenWeight, setChosenWeight] = useState<number | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const [mode, setMode] = useState<Mode>("uma_vez");
 
   const grind = chosenGrind && grinds.includes(chosenGrind) ? chosenGrind : grinds[0] ?? null;
   const weights = [...new Set(variants.filter((v) => v.moagem === grind).map((v) => v.peso))].sort((a, b) => a - b);
@@ -51,6 +53,10 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
   // Every grind comes out of the same bags, so the product total is also a limit.
   const stock = Math.min(variant?.estoque ?? product.estoque, product.estoque);
   const available = stock > 0;
+
+  // The club sends packs of 250 g, so only this size can become a subscription from here.
+  const inClub = available && isCoffee(product) && weight === PACK_GRAMS;
+  const monthly = inClub && mode === "todo_mes";
 
   const add = () => {
     if (!Number.isFinite(current)) { toast.error("Este preço precisa ser corrigido. Fale com a gente antes de comprar."); return; }
@@ -74,6 +80,8 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
         <span className="text-4xl font-semibold tabular-nums text-brown-dark">{formatBRL(current)}</span>
         <span className="basis-full text-base text-gold-ink"><strong className="font-semibold">{formatBRL(pix)}</strong> no Pix, 10% a menos</span>
       </div>
+
+      {inClub && Number.isFinite(current) && <PurchaseMode mode={mode} onChange={setMode} price={current} />}
 
       {grinds.length > 0 && (
         <fieldset className="mt-7">
@@ -104,7 +112,9 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
         </fieldset>
       )}
 
-      {available ? (
+      {monthly ? (
+        <MonthlyOffer slug={product.slug} grind={grind} />
+      ) : available ? (
         <>
           <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
             <div className="flex shrink-0 items-center rounded-full border border-cream-500 bg-card">
@@ -124,7 +134,7 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
         </div>
       )}
 
-      {isCoffee(product) && (
+      {isCoffee(product) && !inClub && (
         <Link to="/assinatura" className="group mt-6 flex min-h-16 items-center justify-between gap-4 rounded-2xl bg-brown-deep px-5 py-4 font-body text-cream-100">
           <span className="text-[15px] leading-snug">
             <strong className="block font-semibold text-white">Quer receber todo mês?</strong>
@@ -134,13 +144,13 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
         </Link>
       )}
 
-      {available && (
+      {available && !monthly && (
         <div className="mt-6">
           <ShippingCalculator produtoId={product.id} varianteId={variant?.id || null} quantidade={quantity} precoUnitario={current} />
         </div>
       )}
 
-      {available && <StickyAddToCart productName={product.nome} price={current} pixPrice={pix} onAddToCart={add} />}
+      {available && !monthly && <StickyAddToCart productName={product.nome} price={current} pixPrice={pix} onAddToCart={add} />}
     </div>
   );
 };

@@ -2,6 +2,7 @@
 // pedir endereço ao cliente e reenviar a confirmação. Só para papel admin.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { dispatchCycle } from "../_shared/dispatch.ts";
 import { adminClient, notify, notifyAdmins } from "../_shared/notify.ts";
 import {
   planLabel, brl, MOAGEM_LABELS, formatEndereco, formatDateBR, getCustomer, createAddressLink,
@@ -62,42 +63,11 @@ serve(async (req) => {
       if (!cicloId || !transportadora?.trim() || !codigoRastreio?.trim())
         return json({ error: "Transportadora e código de rastreio são obrigatórios" }, 400);
 
-      const { data: ciclo } = await supabase
-        .from("assinatura_ciclos")
-        .select("*")
-        .eq("id", cicloId)
-        .maybeSingle();
-      if (!ciclo) return json({ error: "Ciclo não encontrado" }, 404);
-      if ((ciclo as any).status === "shipped")
-        return json({ ok: true, alreadyShipped: true });
-
-      await supabase
-        .from("assinatura_ciclos")
-        .update({
-          status: "shipped",
-          despachado_em: new Date().toISOString(),
-          transportadora: transportadora.trim(),
-          codigo_rastreio: codigoRastreio.trim(),
-          url_rastreio: urlRastreio?.trim() || null,
-        })
-        .eq("id", cicloId);
-
-      if (customer.email) {
-        await notify({
-          type: "subscription_shipped",
-          to: customer.email,
-          data: {
-            nome: customer.primeiroNome,
-            transportadora: transportadora.trim(),
-            codigoRastreio: codigoRastreio.trim(),
-            urlRastreio: urlRastreio?.trim() || "",
-            endereco: (ciclo as any).endereco_snapshot ? formatEndereco((ciclo as any).endereco_snapshot) : base.endereco,
-          },
-          assinaturaId: a.id,
-          cicloId,
-        });
-      }
-      return json({ ok: true });
+      const result = await dispatchCycle(supabase, cicloId, {
+        transportadora: transportadora.trim(), codigo: codigoRastreio.trim(), url: urlRastreio?.trim() || null,
+      });
+      if (!result.ok) return json({ error: result.error }, result.status);
+      return json({ ok: true, ...(result.already ? { alreadyShipped: true } : {}) });
     }
 
     if (action === "request_address") {
