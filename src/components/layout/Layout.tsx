@@ -14,13 +14,11 @@ import { cn } from "@/lib/utils";
 
 interface LayoutProps {
   children: ReactNode;
-  /** The page opens with a photo up to the top edge (see AlbumFrame). */
-  overPhoto?: boolean;
   /** The page brings its own bar for the phone (see ActionBar), in place of the store menu. */
   actionBar?: boolean;
 }
 
-const Layout = ({ children, overPhoto = false, actionBar = false }: LayoutProps) => {
+const Layout = ({ children, actionBar = false }: LayoutProps) => {
   usePrefetchRoutes();
   const location = useLocation();
 
@@ -38,7 +36,7 @@ const Layout = ({ children, overPhoto = false, actionBar = false }: LayoutProps)
     <div className={cn("flex min-h-screen flex-col pb-[var(--bottom-nav)] lg:pb-0", actionBar && "with-action-bar")}>
       {/* Skip to content (accessibility) */}
       <a href="#main-content" className="skip-to-content">Ir para o conteúdo</a>
-      <Header overPhoto={overPhoto} />
+      <Header />
       <main id="main-content" className="flex-1">
         {children}
       </main>

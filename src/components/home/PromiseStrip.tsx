@@ -8,13 +8,13 @@ const PROMISES = [
 ];
 
 const PromiseStrip = () => (
-  <section aria-label="Vantagens da loja" className="border-y border-cream-500">
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-5 px-5 py-6 lg:grid-cols-4 lg:px-[4.5vw] lg:py-8">
+  <section aria-label="Vantagens da loja" className="bg-brown-dark text-cream-300">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-5 px-5 py-9 lg:mx-auto lg:max-w-[90rem] lg:grid-cols-4 lg:px-[4.5vw] lg:py-14">
       {PROMISES.map(({ icon: Icon, title, text }) => (
         <li key={title} className="flex items-start gap-3">
-          <Icon className="mt-0.5 h-6 w-6 shrink-0 text-gold-ink" strokeWidth={1.6} aria-hidden="true" />
-          <span className="font-body text-[15px] leading-snug text-brown lg:text-base">
-            <strong className="block font-semibold text-brown-dark">{title}</strong>
+          <Icon className="mt-0.5 h-6 w-6 shrink-0 text-gold" strokeWidth={1.6} aria-hidden="true" />
+          <span className="font-body text-[15px] leading-snug lg:text-lg">
+            <strong className="block font-semibold text-white">{title}</strong>
             {text}
           </span>
         </li>

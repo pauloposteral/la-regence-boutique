@@ -22,7 +22,7 @@ import { STORE, absoluteUrl } from "@/lib/storeInfo";
 const MAX_RELATED = 3;
 
 const ProductSkeleton = () => (
-  <Layout overPhoto actionBar>
+  <Layout actionBar>
     <AlbumFrame photo={<div className="h-full w-full animate-pulse bg-cream-400 motion-reduce:animate-none" />}>
       <div className="animate-pulse space-y-4 motion-reduce:animate-none" aria-busy="true" aria-label="Carregando o produto">
         <div className="h-12 w-4/5 rounded-lg bg-cream-300" />
@@ -53,7 +53,7 @@ const ProdutoPage = () => {
   const notes = product.notas_sensoriais?.length ? ` com notas de ${listNotes(product.notas_sensoriais)}` : "";
 
   return (
-    <Layout overPhoto actionBar>
+    <Layout actionBar>
       <SEOHead
         title={product.nome}
         description={`${product.nome}${notes}. Da ${STORE.name}, em grãos ou moído para o seu método, com entrega em todo o Brasil.`}

@@ -176,7 +176,7 @@ const AuthPage = () => {
   const forClub = next.startsWith("/assinatura");
 
   return (
-    <Layout overPhoto>
+    <Layout>
       <SEOHead title="Minha conta" noIndex />
       <AlbumFrame
         photoOnComputerOnly

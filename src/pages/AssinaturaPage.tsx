@@ -70,7 +70,7 @@ const AssinaturaPage = () => {
   const summary = `${packs} de 250 g, ${coffee ? coffeeName(coffee.nome) : "surpresa do mês"}, ${method.grind === "graos" ? "em grãos" : `moído para ${method.phrase}`}`;
 
   return (
-    <Layout overPhoto actionBar={!subscription}>
+    <Layout actionBar={!subscription}>
       <SEOHead
         title="Clube de assinatura de café"
         description={`Receba café especial todo mês, em grãos ou moído, com frete incluído. Planos a partir de ${formatBRL(CLUB_FROM_PRICE)}, sem fidelidade.`}

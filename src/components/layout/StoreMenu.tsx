@@ -23,7 +23,7 @@ const StoreMenu = ({ open, onOpenChange }: StoreMenuProps) => {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" aria-describedby={undefined} className="flex w-full max-w-none flex-col overflow-y-auto border-0 bg-background px-5 pb-safe pt-4 sm:max-w-md lg:hidden">
+      <SheetContent side="left" aria-describedby={undefined} className="flex w-full max-w-none flex-col overflow-y-auto border-0 bg-background px-5 pb-safe pt-4 sm:max-w-md lg:hidden">
         <SheetTitle className="flex h-11 items-center font-display text-2xl text-brown-dark">Menu</SheetTitle>
         <nav aria-label="Páginas da loja" className="mt-2">
           <ul className="divide-y divide-cream-500 border-y border-cream-500">
