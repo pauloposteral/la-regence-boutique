@@ -1,0 +1,84 @@
+/*
+ * The movement of the store. One idea: things have weight. Packs stand up, beans fall, the page is pulled like a label.
+ * Only transform, opacity and masks move, so a simple phone keeps up. Who asked for less motion gets none of it.
+ */
+
+.pack-stage, .pack-breath { display: block; position: relative; height: 100%; width: 100%; }
+.pack-foil { display: none; }
+.roll { display: inline-block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A pack is an object in front of the tile: it turns to the mouse and breathes by itself. */
+  .pack-stage { transform-origin: 50% 100%; transform: perspective(46rem) rotateX(var(--turn-x, 0deg)) rotateY(var(--turn-y, 0deg)); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .pack-breath { transform-origin: 50% 100%; animation: pack-breath 6.5s ease-in-out calc(var(--order, 0) * -1.7s) infinite; }
+  @keyframes pack-breath { 0%, 100% { transform: rotate(-1.1deg) scale(1); } 50% { transform: rotate(1.1deg) scale(1.022); } }
+
+  .pack-rise { animation: pack-rise 0.85s cubic-bezier(0.22, 1.25, 0.36, 1) calc(0.12s + var(--order, 0) * 0.11s) backwards; }
+  @keyframes pack-rise { from { opacity: 0; transform: translateY(46%) scale(0.72) rotate(-9deg); } 55% { opacity: 1; } to { transform: none; } }
+
+  /* Light over the foil, once in a while. */
+  .pack-foil {
+    display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: soft-light;
+    -webkit-mask: no-repeat 50% 100% / contain; mask: no-repeat 50% 100% / contain;
+  }
+  .pack-foil::before {
+    content: ""; position: absolute; inset: -10% auto -10% 0; width: 55%; transform: translateX(-160%) skewX(-18deg);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.95) 45%, rgb(255 236 190 / 0.6) 62%, transparent);
+    animation: pack-foil 7.5s cubic-bezier(0.5, 0, 0.3, 1) calc(1.4s + var(--order, 0) * 0.45s) infinite;
+  }
+  @keyframes pack-foil { 0% { transform: translateX(-160%) skewX(-18deg); } 24%, 100% { transform: translateX(260%) skewX(-18deg); } }
+
+  /* Only the figures that changed roll in. */
+  .roll { animation: roll 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes roll { from { transform: translateY(75%); opacity: 0; } }
+
+  /* Titles are printed the first time a panel is seen, like the silk screen of the pack. */
+  [data-live] > li:not([data-seen]) .printed { clip-path: inset(-10% 100% -10% 0); }
+  [data-live] > li .printed { clip-path: inset(-10% -4% -10% 0); transition: clip-path 0.7s cubic-bezier(0.65, 0, 0.2, 1) calc(var(--order, 0) * 0.13s); }
+  /* What can be chosen is stamped, one after the other. */
+  [data-live] > li:not([data-seen]) .stamped { opacity: 0; transform: scale(1.4) rotate(-7deg); }
+  [data-live] > li .stamped { transition: transform 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) calc(0.3s + var(--order, 0) * 0.1s), opacity 0.18s linear calc(0.3s + var(--order, 0) * 0.1s); }
+  /* The photo settles, as when the camera finds its distance. */
+  [data-live] > li:not([data-seen]) .settles { transform: scale(1.12); }
+  [data-live] > li .settles { transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  /* The Tião comes from below and waves. */
+  [data-live] > li:not([data-seen]) .jumps { transform: translateY(70%) rotate(8deg); }
+  [data-live] > li .jumps { transform-origin: 60% 100%; transition: transform 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) 0.25s; }
+  [data-live] > li[data-seen] .waves { transform-origin: 60% 100%; animation: waves 5.5s ease-in-out 1.2s infinite; }
+  @keyframes waves { 0%, 18%, 100% { transform: rotate(0); } 4% { transform: rotate(-5deg); } 9% { transform: rotate(4deg); } 14% { transform: rotate(-3deg); } }
+
+  /* Following the thumb: the titles travel a little less than their panel. The browser does it alone, where it knows how. */
+  @supports (animation-timeline: view(inline)) {
+    @media (max-width: 1023px) {
+      [data-live] > li { view-timeline: --panel inline; }
+      [data-live] > li .drifts { animation: drifts linear both; animation-timeline: --panel; }
+      @keyframes drifts { from { transform: translateX(22%); } 50% { transform: none; } to { transform: translateX(-22%); } }
+    }
+  }
+
+  /* The bar at the foot answers the thumb. */
+  .nav-icon:active svg { transform: translateY(2px) scale(0.88); }
+  .nav-icon svg { transition: transform 0.3s cubic-bezier(0.2, 1.8, 0.4, 1); }
+  .peeks { animation: peeks 11s ease-in-out 5s infinite; }
+  @keyframes peeks { 0%, 9%, 100% { transform: none; } 2% { transform: translateY(-9%) rotate(-7deg); } 5% { transform: translateY(-9%) rotate(6deg); } }
+
+  /* The change of page. The new one is pulled over the old with the bitten edge of the label in front. */
+  html[data-turn] .one-screen > header { view-transition-name: cabecalho; }
+  html[data-turn] [data-bar] { view-transition-name: barra; }
+  ::view-transition-group(cabecalho), ::view-transition-group(barra) { z-index: 2; animation-duration: 0.3s; }
+  ::view-transition-image-pair(root) { isolation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation-duration: 0.52s; animation-timing-function: cubic-bezier(0.6, 0.05, 0.15, 1); animation-fill-mode: both; }
+  html[data-turn="on"]::view-transition-old(root) { animation-name: page-under; }
+  html[data-turn="back"]::view-transition-old(root) { animation-name: page-under-back; }
+  html[data-turn]::view-transition-new(root) {
+    --bite: 9px;
+    -webkit-mask: radial-gradient(circle var(--bite) at var(--edge-x) 50%, #0000 96%, #000) 0 0 / calc(100% + 14px) 28px no-repeat; mask: radial-gradient(circle var(--bite) at var(--edge-x) 50%, #0000 96%, #000) 0 0 / calc(100% + 14px) 28px no-repeat;
+    -webkit-mask-repeat: no-repeat repeat; mask-repeat: no-repeat repeat;
+  }
+  html[data-turn="on"]::view-transition-new(root) { --edge-x: 0; animation-name: page-pull; }
+  html[data-turn="back"]::view-transition-new(root) { --edge-x: 100%; animation-name: page-pull-back; }
+  @keyframes page-under { to { transform: translateX(-9%); filter: brightness(0.72); } }
+  @keyframes page-under-back { to { transform: translateX(9%); filter: brightness(0.72); } }
+  @keyframes page-pull { from { -webkit-mask-position: 100vw 0; mask-position: 100vw 0; } to { -webkit-mask-position: -14px 0; mask-position: -14px 0; } }
+  @keyframes page-pull-back { from { -webkit-mask-position: calc(-100vw - 14px) 0; mask-position: calc(-100vw - 14px) 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+}

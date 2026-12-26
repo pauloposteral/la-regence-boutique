@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Minus, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import Price from "@/components/Price";
+import RollingText from "@/components/motion/RollingText";
 import PackPhoto from "@/components/product/PackPhoto";
 import TiaoPose from "@/components/tiao/TiaoPose";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { adviceFor, missingForFree, regionOf, type Region } from "@/lib/cartAdvice";
 import { coffeeName, isAvailable, isCoffee, sortForStorefront } from "@/lib/catalog";
 import { recallCep } from "@/lib/cepMemory";
+import { land } from "@/lib/flight";
 import { GRIND_LABELS, grindFromParam, weightLabel } from "@/lib/grind";
 import { cartPixTotal, formatBRL, moneyValue } from "@/lib/money";
 import { CLUB_ART, packArt } from "@/lib/packArt";
@@ -34,6 +36,9 @@ const iconButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-
 
 const CartLine = ({ item, onClose }: { item: CartItem; onClose: () => void }) => {
   const { updateQuantity, removeItem } = useCart();
+  const place = useRef<HTMLSpanElement>(null);
+  // The pack that was put in the cart lands on its own line; the others find nothing in the air.
+  useLayoutEffect(() => { land(place.current, place.current?.closest('[role="dialog"]') ?? null, item.slug); }, [item.slug, item.quantidade]);
   const unit = item.precoPromocional ?? item.preco;
   const grind = grindFromParam(item.moagem ?? null);
   const details = [grind && GRIND_LABELS[grind], item.peso && weightLabel(item.peso)].filter(Boolean).join(", ");
@@ -41,7 +46,7 @@ const CartLine = ({ item, onClose }: { item: CartItem; onClose: () => void }) =>
   return (
     <li className="flex gap-3.5 py-3">
       <Link to={`/cafe/${item.slug}`} onClick={onClose} aria-label={`Ver ${item.nome}`} className={cn("block h-[5.5rem] w-20 shrink-0 rounded-2xl p-1.5", TONES[packArt(item.slug)?.ground ?? "plum"].ground)}>
-        <PackPhoto slug={item.slug} photo={item.imagemUrl} sizes="5rem" />
+        <span ref={place} className="block h-full"><PackPhoto slug={item.slug} photo={item.imagemUrl} sizes="5rem" /></span>
       </Link>
       <div className="flex min-w-0 flex-1 flex-col font-body">
         <div className="flex items-start justify-between gap-2">
@@ -59,7 +64,7 @@ const CartLine = ({ item, onClose }: { item: CartItem; onClose: () => void }) =>
             <span className="w-6 text-center text-base tabular-nums text-brown-dark" aria-live="polite">{item.quantidade}</span>
             <button type="button" aria-label="Aumentar quantidade" onClick={() => updateQuantity(item.produtoId, item.varianteId, item.quantidade + 1)} className={iconButton}><Plus className="h-4 w-4" /></button>
           </div>
-          <span className="type-name tabular-nums text-plum">{formatBRL(unit * item.quantidade)}</span>
+          <RollingText value={formatBRL(unit * item.quantidade)} className="type-name tabular-nums text-plum" />
         </div>
       </div>
     </li>

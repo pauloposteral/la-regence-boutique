@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
@@ -6,6 +6,7 @@ import ActionBar from "@/components/album/ActionBar";
 import BackInStockNotify from "@/components/product/BackInStockNotify";
 import FavoriteButton from "@/components/product/FavoriteButton";
 import GrindPicker from "@/components/product/GrindPicker";
+import LivePack from "@/components/motion/LivePack";
 import PackPhoto from "@/components/product/PackPhoto";
 import PackPicker from "@/components/product/PackPicker";
 import QuantityStepper from "@/components/product/QuantityStepper";
@@ -20,6 +21,7 @@ import { choicePill } from "@/lib/choice";
 import { CLUB_FROM_PRICE, CLUB_PLANS, PACK_GRAMS, clubLink } from "@/lib/clubPlans";
 import { grindFromParam, weightLabel } from "@/lib/grind";
 import { cartPixTotal, formatBRL, safePixPrice } from "@/lib/money";
+import { takeOff } from "@/lib/flight";
 import { listNotes } from "@/lib/notes";
 import { CLUB_ART, packArt } from "@/lib/packArt";
 import { TONES } from "@/lib/tones";
@@ -50,9 +52,11 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
   };
   const add = () => {
     if (!priceIsRight()) return;
+    takeOff(scene.current, product.slug);
     addItem(item);
     openCart();
   };
+  const scene = useRef<HTMLDivElement>(null);
   const buyNow = () => { if (priceIsRight()) quickBuy.open({ slug: product.slug, grind, packs: quantity }, 1); };
 
   const monthlyFrom = CLUB_PLANS[0];
@@ -64,7 +68,7 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
     <div className="flex h-full flex-col lg:block lg:px-[4.5vw] lg:pb-6 lg:pt-6">
       {/* On the phone the coffee stands on its color beside the name and the price; on the computer the photo fills the other half of the page. */}
       <div className={cn("relative grid min-h-[9rem] mid:min-h-[auto] low:py-2 flex-1 grid-cols-[minmax(0,42fr)_minmax(0,58fr)] items-center gap-3 px-4 py-3 lg:block lg:min-h-0 lg:bg-transparent lg:p-0", tone.ground)}>
-        <div className="h-full min-h-0 lg:hidden"><div className="relative h-full"><div className="absolute inset-0"><PackPhoto slug={product.slug} photo={product.imagens?.[0]?.url} alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="45vw" /></div></div></div>
+        <div className="h-full min-h-0 lg:hidden"><div className="relative h-full"><div ref={scene} className="absolute inset-0"><LivePack rise slug={product.slug} photo={product.imagens?.[0]?.url} alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="45vw" /></div></div></div>
         <div className={cn("min-w-0 lg:text-brown", tone.text)}>
           <h1 translate="no" className={cn("type-page normal-case !leading-[1.08] max-lg:!text-[2rem] mid:!text-[min(6.3vw,1.5rem)] lg:!text-[4rem] lg:text-plum", tone.title)}>{coffeeName(product.nome)} <span className="whitespace-nowrap font-body text-[0.5em] font-semibold">{product.nome.slice(coffeeName(product.nome).length).trim()}</span></h1>
           {product.notas_sensoriais && product.notas_sensoriais.length > 0 && (

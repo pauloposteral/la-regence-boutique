@@ -3,10 +3,12 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, useLocation } from "react-router-dom";
 import { CartProvider } from "@/contexts/CartContext";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
+import PageTurner from "@/components/motion/PageTurner";
+import { page } from "@/components/motion/page";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import QuickBuy from "@/components/quickbuy/QuickBuy";
 import { basketsUrl } from "@/lib/basketsShortcut";
@@ -14,26 +16,26 @@ import { CART_LINK } from "@/lib/quickBuy";
 
 // Eager: critical path
 import Index from "./pages/Index";
-const CafesPage = lazy(() => import("./pages/CafesPage"));
-const ProdutoPage = lazy(() => import("./pages/ProdutoPage"));
+const CafesPage = page(() => import("./pages/CafesPage"));
+const ProdutoPage = page(() => import("./pages/ProdutoPage"));
 import NotFound from "./pages/NotFound";
 
 // Lazy: secondary pages
-const AuthPage = lazy(() => import("./pages/AuthPage"));
+const AuthPage = page(() => import("./pages/AuthPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
-const ContaPage = lazy(() => import("./pages/ContaPage"));
-const AssinaturaPage = lazy(() => import("./pages/AssinaturaPage"));
+const ContaPage = page(() => import("./pages/ContaPage"));
+const AssinaturaPage = page(() => import("./pages/AssinaturaPage"));
 const AssinaturaSucessoPage = lazy(() => import("./pages/AssinaturaSucessoPage"));
 const AssinaturaEnderecoPage = lazy(() => import("./pages/AssinaturaEnderecoPage"));
-const BlogPage = lazy(() => import("./pages/BlogPage"));
-const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
-const SobrePage = lazy(() => import("./pages/SobrePage"));
+const BlogPage = page(() => import("./pages/BlogPage"));
+const BlogPostPage = page(() => import("./pages/BlogPostPage"));
+const SobrePage = page(() => import("./pages/SobrePage"));
 const PagamentoSucessoPage = lazy(() => import("./pages/PagamentoSucessoPage"));
-const FavoritosPage = lazy(() => import("./pages/FavoritosPage"));
-const FAQPage = lazy(() => import("./pages/FAQPage"));
+const FavoritosPage = page(() => import("./pages/FavoritosPage"));
+const FAQPage = page(() => import("./pages/FAQPage"));
 const NewsletterConfirmPage = lazy(() => import("./pages/NewsletterConfirmPage"));
 const NewsletterLeavePage = lazy(() => import("./pages/NewsletterLeavePage"));
-const RastreioPage = lazy(() => import("./pages/RastreioPage"));
+const RastreioPage = page(() => import("./pages/RastreioPage"));
 const PagamentoErroPage = lazy(() => import("./pages/PagamentoErroPage"));
 const VideoPage = lazy(() => import("./pages/VideoPage"));
 const VideoUploadPage = lazy(() => import("./pages/VideoUploadPage"));
@@ -58,8 +60,14 @@ const LazyPolitica = lazy(() => import("./pages/InstitucionalPages").then(m => (
 const LazyTermos = lazy(() => import("./pages/InstitucionalPages").then(m => ({ default: m.TermosPage })));
 const LazyFrete = lazy(() => import("./pages/InstitucionalPages").then(m => ({ default: m.FretePage })));
 const LazyTrocas = lazy(() => import("./pages/InstitucionalPages").then(m => ({ default: m.TrocasPage })));
-const LazyContato = lazy(() => import("./pages/ContatoPage"));
+const LazyContato = page(() => import("./pages/ContatoPage"));
 
+
+/** The pages of the store turn; the panel of the team, the TV and what follows a payment change at once. */
+const TURNING = {
+  "/": () => Promise.resolve(), "/cafes": CafesPage.load, "/cafe/:slug": ProdutoPage.load, "/assinatura": AssinaturaPage.load, "/blog": BlogPage.load, "/blog/:slug": BlogPostPage.load,
+  "/sobre": SobrePage.load, "/conta": ContaPage.load, "/auth": AuthPage.load, "/faq": FAQPage.load, "/favoritos": FavoritosPage.load, "/rastreio": RastreioPage.load, "/contato": LazyContato.load,
+};
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -106,7 +114,7 @@ const App = () => (
           <BrowserRouter>
             <ErrorBoundary>
               <Suspense fallback={<Loading />}>
-                <Routes>
+                <PageTurner pages={TURNING}>
                   <Route path="/" element={<Index />} />
                   <Route path="/pagina-inicial" element={<LegacyEntrance to="/" />} />
                   <Route path="/cesta" element={<BasketsShortcut />} />
@@ -159,7 +167,7 @@ const App = () => (
                     <Route path="colecoes" element={<AdminCollections />} />
                   </Route>
                   <Route path="*" element={<NotFound />} />
-                </Routes>
+                </PageTurner>
               </Suspense>
               <QuickBuy />
             </ErrorBoundary>

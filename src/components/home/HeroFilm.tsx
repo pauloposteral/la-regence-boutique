@@ -1,30 +1,48 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Pause, Play } from "lucide-react";
 import OfferTiles from "@/components/home/OfferTiles";
+import BeanFall, { type BeanFallHandle } from "@/components/motion/BeanFall";
 import { HERO_FILM } from "@/lib/heroFilm";
+import { calm } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const ON_COMPUTER = "(min-width: 1024px)";
-/** WHY from the top on the phone: the machine and the beans that fall stay above the title. */
-const PLACE = "absolute inset-0 -z-20 h-full w-full object-cover object-[50%_30%] lg:object-center";
+const PLACE = "absolute inset-0 -z-20 h-full w-full object-cover object-[50%_38%] lg:object-center";
+/** After the packs stood up. */
+const FIRST_BEANS_MS = 1100;
 
 /** The film only comes when it helps: never on data saving, on a 2G signal or for who asked for less motion. */
 function filmForThisScreen(): string | null {
-  if (typeof window.matchMedia !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  if (typeof window.matchMedia !== "function" || calm()) return null;
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return null;
   return HERO_FILM[window.matchMedia(ON_COMPUTER).matches ? "computer" : "phone"].film;
 }
 
-/** The opening of the store: the roast, filmed, and everything on sale at the foot of it. */
+/**
+ * The opening of the store: the roast, filmed, and everything on sale at the foot of it.
+ * No words over it (Paulo, 26/12/2026: "o vídeo já é lindo"). Touching the film drops coffee beans, which bounce on the tiles.
+ */
 const HeroFilm = () => {
   const video = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
+  const beans = useRef<BeanFallHandle>(null);
 
   // WHY after mount: the first frame paints from the photo; the film is an extra and must not delay it.
   useEffect(() => setSrc(filmForThisScreen()), []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => beans.current?.drop(14), FIRST_BEANS_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const play = (event: MouseEvent<HTMLElement>) => {
+    if ((event.target as Element).closest("a, button")) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    beans.current?.drop(9, { x: event.clientX - box.left, y: event.clientY - box.top });
+  };
 
   const toggle = () => {
     const player = video.current;
@@ -34,7 +52,7 @@ const HeroFilm = () => {
   };
 
   return (
-    <section className="relative isolate flex min-h-0 flex-1 items-end overflow-hidden bg-brown-deep lg:h-[calc(100svh-var(--header)-4rem)] lg:flex-none lg:min-h-[36rem] lg:items-end">
+    <section onClick={play} className="relative isolate flex min-h-0 flex-1 items-end overflow-hidden bg-brown-deep lg:h-[calc(100svh-var(--header)-4rem)] lg:flex-none lg:min-h-[36rem] lg:items-end">
       <picture>
         <source media={ON_COMPUTER} srcSet={HERO_FILM.computer.photo} />
         <img src={HERO_FILM.phone.photo} alt="" fetchPriority="high" decoding="async" className={PLACE} />
@@ -46,15 +64,13 @@ const HeroFilm = () => {
           className={cn(PLACE, "transition-opacity duration-700", visible ? "opacity-100" : "opacity-0")}
         />
       )}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96)_24%,hsl(var(--scrim)/0.7)_44%,hsl(var(--scrim)/0.06)_66%)] lg:bg-[linear-gradient(to_right,hsl(var(--scrim)/0.94)_18%,hsl(var(--scrim)/0.55)_44%,transparent_62%),linear-gradient(to_top,hsl(var(--scrim)/0.7),transparent_30%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.86)_6%,hsl(var(--scrim)/0.45)_30%,transparent_52%)]" />
 
       <div className="mx-auto w-full max-w-[90rem] pb-4 text-cream-100 low:pb-9 lg:px-[4.5vw] lg:pb-[clamp(1.75rem,5svh,3.5rem)]">
-        <div className="min-w-0 px-5 lg:px-0">
-          <h1 className="type-hero text-white">Respeita <em className="block not-italic text-marigold">o grão</em></h1>
-          <p className="mt-1.5 max-w-[32ch] font-body text-[17px] leading-snug text-cream-200 mid:hidden lg:mt-2 lg:max-w-[40ch] lg:text-xl">Café especial torrado em Andradina e moído do jeito que você prepara.</p>
-        </div>
-        <OfferTiles className="mt-1 h-[clamp(8rem,24.5svh,14rem)] px-5 lg:mt-3 lg:h-[clamp(12.75rem,30svh,20rem)] lg:w-max lg:px-0" />
+        <h1 className="sr-only">La Regence, café especial torrado em Andradina</h1>
+        <OfferTiles className="h-[clamp(8.5rem,26svh,15rem)] px-5 lg:h-[clamp(13.5rem,34svh,22rem)] lg:w-max lg:px-0" />
       </div>
+      <BeanFall ref={beans} />
 
       {src && visible && (
         <button type="button" onClick={toggle} aria-label={paused ? "Continuar o vídeo" : "Pausar o vídeo"} className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-brown-deep/50 text-white backdrop-blur-sm transition-colors hover:bg-brown-deep/80 lg:right-[4.5vw] lg:top-6">

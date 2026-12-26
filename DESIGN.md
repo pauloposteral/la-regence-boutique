@@ -96,7 +96,10 @@ Existing app-wide UX/lint debt is outside this feature's scope.
 - **Address** (`src/components/address`): the CEP brings the street, a pasted address fills everything, and "Não sei meu CEP" finds it by the street or by
   the position of the phone. The checkout, the quick purchase and the club use the same one. The CPF is never written on the device.
 - **Logo** (`public/images/logo`): the official art, as the owner uses it: `la-regence-original-240.webp` and `-480.webp`, in the header and while the store loads. Never a
-  redrawing (Paulo, 25/12/2026). The SVG versions stay only for the icons and e-mails that already use them.
+  redrawing (Paulo, 25/12/2026).
+- **Icon and share pictures** (`scripts/share`): the icon is the cup in the gold ring, cut from the official crest (`icons.py`). Every page has its own
+  1200×630 picture with the poster letter, the colour of the pack, the whole pack and the original logo (`cards.py`), plus a square of each product for
+  Google. A new picture gets a new number in its name (`-v2`), and an icon a new `?v=`, because WhatsApp, Google and Gmail keep the old one.
 - **Price** (`Price`): the number in the display letter with a small raised "R$". Prices inside a sentence stay in the body letter.
 - **Header** (`Header`): plum, one line, with the crest in the middle hanging over the page. The place where you are has a gold line under it.
 - **Bottom bar** (`BottomNav`): Cafés, Clube, Tião, Carrinho, Conta. The crest leads home, so home has no button. The chosen one has a gold tab and its
@@ -107,8 +110,17 @@ Existing app-wide UX/lint debt is outside this feature's scope.
 - **Icons** (`StoreIcon`): one library, espresso brown and copper, shared with the order site; origin in `public/images/icones/biblioteca.json`.
   Only on light surfaces. Line icons stay for controls: menu, close, arrows, plus and minus.
 - **Film** (`HeroFilm`): the first frame is a photo; the film comes after it and never on data saving, 2G or reduced motion.
-  It always has a pause button. It shows the roaster of the house, with its own plate. On the computer the text and the tiles keep to the left, so
+  It always has a pause button. It shows the roaster of the house, with its own plate. Nothing is written over it (Paulo, 26/12/2026): no title and no
+  sentence, only the three tiles; the title of the page is there for screen readers and search. On the computer the tiles keep to the left, so
   the machine and the beans are never covered.
+- **Motion** (`src/styles/motion.css`, `src/components/motion`, `src/lib/flight.ts`): it comes from the coffee, not from a library, and it answers a touch or
+  shows where something went. Four pieces:
+  - `LivePack`: a pack stands up when it arrives, breathes, catches light on the foil and leans to the mouse.
+  - `flight`: the pack that was touched flies to the purchase window, and from there to the line in the cart.
+  - `BeanFall`: a handful of beans falls once over the film; touching the film drops more, and they bounce on the tiles (`data-ledge`).
+  - `PageTurner`: the new page is pulled over the old one with the stamped edge of the label. The bars stay still.
+  Small ones: prices roll (`RollingText`), the gold line of the deck follows the thumb, a panel enters once (`printed`, `drifts`, `stamped`, `settles`).
+  Only `transform`, `opacity` and `clip-path` move. With reduced motion everything is simply there, and nothing waits for an animation to be usable.
 - **Colour band** (`ColorBand`): opening of the pages without an album photo. One tone, the title, one sentence and an object photographed on
   that very colour, so it stands on the page; without a photo, the coffee branch of the pack (`CoffeeBranch`).
 - **Stamped edge** (`stamp-foot`, `stamp-head`, `stamp-paper`): the edge of the label on the pack. It is the only way two colours meet.
