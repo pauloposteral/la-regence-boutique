@@ -132,7 +132,8 @@ Existing app-wide UX/lint debt is outside this feature's scope.
     - A coffee without art in 3D keeps the photo of the box; it never shows another coffee.
     - On the computer the box is beside the three choices, and the couple with the box beside the other panels.
   - `TableButton` (`src/lib/tablePack.ts`): on the page of the coffee, the phone shows the same pack over the customer's own table, by the camera. The phone itself opens it (Quick Look, Scene Viewer), so the store carries no extra library. Rules:
-    - The button only appears where the camera really opens: not on the computer, not in the browser inside Instagram, not for a coffee without a model.
+    - The button only appears where the camera really opens: not on the computer, not in the browser inside Instagram, not on an Android that does not measure the room, not for a coffee without a model.
+    - If nothing opens on Android, the page stays where it was and says so.
     - `scripts/stage/ar/export.py` writes the models from the shapes and the paintings of the stage. Changed one of them? Run it again.
     - The size cannot be changed by the customer. The heights in `TABLE_PACKS` are estimated, so the store does not say "real size" until Paulo measures the packs.
   - `BeanFall`: a handful of beans falls once over the film; touching the film drops more, and they bounce on the tiles (`data-ledge`).

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { hasTablePack, openOnTable, thisCamera } from "@/lib/tablePack";
+import { hasTablePack, openOnTable, useCamera } from "@/lib/tablePack";
 
 interface TableButtonProps {
   slug: string;
@@ -17,10 +17,10 @@ const PackInView = () => (
 
 /** The pack over the table of the customer, by the camera of the phone. It only appears where the phone opens it. */
 const TableButton = ({ slug, name }: TableButtonProps) => {
-  const [camera] = useState(thisCamera);
+  const camera = useCamera();
   if (!camera || !hasTablePack(slug)) return null;
   return (
-    <Button variant="outline" onClick={() => openOnTable(camera, slug, name)} aria-label="Ver o pacote na sua mesa, pela câmera" className="h-11 shrink-0 gap-2 px-4 font-body text-[15px] font-semibold normal-case mid:absolute mid:bottom-0 mid:left-1.5 mid:w-11 mid:px-0">
+    <Button variant="outline" onClick={() => openOnTable(camera, slug, name, () => toast.error("Este celular não abriu a câmera."))} aria-label="Ver o pacote na sua mesa, pela câmera" className="h-11 shrink-0 gap-2 px-4 font-body text-[15px] font-semibold normal-case mid:absolute mid:bottom-0 mid:left-1.5 mid:w-11 mid:px-0">
       <PackInView /> <span className="mid:hidden">Ver na mesa</span>
     </Button>
   );

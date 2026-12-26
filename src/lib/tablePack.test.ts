@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { TABLE_PACKS } from "@/lib/stage/layout";
-import { cameraOf, tableLink } from "./tablePack";
+import { cameraOf, findCamera, openOnTable, tableLink } from "./tablePack";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
 const INSTAGRAM = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 361.0.0.35.82";
@@ -18,9 +18,10 @@ describe("o pacote na mesa", () => {
     // The browsers inside other apps say that they can, and then nothing opens.
     ["iPhone dentro do Instagram", { agent: INSTAGRAM, ar: true, insideApp: true }, null],
     ["iPhone antigo", { agent: IPHONE, ar: false, insideApp: false }, null],
-    ["Android no Chrome", { agent: ANDROID, ar: false, insideApp: false }, "android"],
-    ["Android dentro do Instagram", { agent: ANDROID_WEBVIEW, ar: false, insideApp: false }, null],
-    ["Android no Firefox", { agent: FIREFOX, ar: false, insideApp: false }, null],
+    ["Android no Chrome", { agent: ANDROID, ar: true, insideApp: false }, "android"],
+    ["Android que não mede o ambiente", { agent: ANDROID, ar: false, insideApp: false }, null],
+    ["Android dentro do Instagram", { agent: ANDROID_WEBVIEW, ar: true, insideApp: false }, null],
+    ["Android no Firefox", { agent: FIREFOX, ar: true, insideApp: false }, null],
     ["computador", { agent: MAC, ar: false, insideApp: false }, null],
   ] as const)("%s", (_, device, camera) => expect(cameraOf(device)).toBe(camera));
 
@@ -34,7 +35,7 @@ describe("o pacote na mesa", () => {
   });
 
   it("no Android abre direto na câmera, e volta para a página se o visualizador não existir", () => {
-    const link = tableLink("android", "lr-mel-500g", "LR Mel 500 g", "https://cafelaregence.com.br/cafe/lr-mel-500g");
+    const link = tableLink("android", "lr-mel-500g", "LR Mel 500 g", "https://cafelaregence.com.br/cafe/lr-mel-500g?moagem=fina#costas");
     const [address, intent] = link.split("#Intent;");
     const params = new URL(address.replace(/^intent:/, "https:")).searchParams;
     expect(link.startsWith("intent://arvr.google.com/scene-viewer/1.0?")).toBe(true);
@@ -43,7 +44,43 @@ describe("o pacote na mesa", () => {
     expect(params.get("resizable")).toBe("false");
     expect(params.get("title")).toBe("LR Mel 500 g");
     expect(intent).toContain("package=com.google.android.googlequicksearchbox;");
-    expect(intent).toContain(`S.browser_fallback_url=${encodeURIComponent("https://cafelaregence.com.br/cafe/lr-mel-500g")};`);
+    expect(intent).toContain(`S.browser_fallback_url=${encodeURIComponent("https://cafelaregence.com.br/cafe/lr-mel-500g?moagem=fina#sem-camera")};`);
     expect(intent.endsWith("end;")).toBe(true);
+  });
+
+  describe("no Android, quem responde é o navegador", () => {
+    const phone = (xr: unknown) => vi.stubGlobal("navigator", { userAgent: ANDROID, xr });
+    afterEach(() => { vi.unstubAllGlobals(); });
+
+    it("o aparelho mede o ambiente", async () => {
+      phone({ isSessionSupported: async (mode: string) => mode === "immersive-ar" });
+      await expect(findCamera()).resolves.toBe("android");
+    });
+
+    it.each([
+      ["não mede", { isSessionSupported: async () => false }],
+      ["o navegador não sabe", undefined],
+      ["o navegador recusa a pergunta", { isSessionSupported: async () => { throw new DOMException("no", "SecurityError"); } }],
+    ])("%s: sem botão", async (_, xr) => {
+      phone(xr);
+      await expect(findCamera()).resolves.toBeNull();
+    });
+  });
+
+  it("avisa quando o Android volta sem abrir nada, e limpa o endereço", () => {
+    const [onFail, click, back] = [vi.fn(), vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined), vi.spyOn(window.history, "back").mockImplementation(() => undefined)];
+    openOnTable("android", "lr-mel-500g", "LR Mel 500 g", onFail);
+    expect(click).toHaveBeenCalledOnce();
+    window.history.replaceState(null, "", "#outra-coisa");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    expect(onFail).not.toHaveBeenCalled();
+    window.history.replaceState(null, "", "#sem-camera");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    expect(onFail).toHaveBeenCalledOnce();
+    expect(back).toHaveBeenCalledOnce();
+    window.history.replaceState(null, "", window.location.pathname);
+    click.mockRestore();
+    back.mockRestore();
   });
 });
