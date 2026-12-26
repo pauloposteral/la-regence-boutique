@@ -264,6 +264,29 @@ def powder(picture, part):
     return np.clip(piece, 0, 255).astype(np.uint8)
 
 
+def without_weight(front):
+    """The front of LR Mel with the gold where its weight is written: the club sends another size in the same bag."""
+    top, bottom, left, right = 1664, 1784, 236, 424
+    part = front[top:bottom, left:right]
+    light = cv2.cvtColor(part, cv2.COLOR_BGR2LAB)[..., 0]
+    letters = cv2.dilate((light < 92).astype(np.uint8), np.ones((9, 9), np.uint8))
+    result = front.copy()
+    result[top:bottom, left:right] = cv2.inpaint(part, letters, 7, cv2.INPAINT_TELEA)
+    return result
+
+
+def surface(picture, side, folds, strong=1.0):
+    """
+    A sheet of cardboard or paper with the same light all over it. `folds`: how wide, in parts of the sheet, are the ones that stay painted.
+    `strong`: how much of its lines stays; the photos of the store show a smoother board than the painting.
+    """
+    edge = min(picture.shape[:2])
+    piece = cv2.resize(picture[:edge, :edge], (side, side), interpolation=cv2.INTER_AREA).astype(np.float32)
+    mean = piece.mean((0, 1), keepdims=True)
+    piece *= mean / cv2.GaussianBlur(piece, (0, 0), side * folds)
+    return np.clip(mean + (piece - mean) * strong, 0, 255).astype(np.uint8)
+
+
 if __name__ == "__main__":
     sheet = read(PAINTED / "costas.png")
 
@@ -277,6 +300,10 @@ if __name__ == "__main__":
     front = even(flatten(bag, FRONT_LEFT, FRONT_RIGHT, FRONT, HEIGHT), 0.45)
     back = cv2.resize(sheet[4:2196, BACK_PANEL[0] + 3:BACK_PANEL[1] - 3], (BACK, HEIGHT), interpolation=cv2.INTER_AREA)
     save(np.concatenate([gold_of(gold_side(sheet), front), front, back], 1), "mel-v2", 84)
+    save(np.concatenate([gold_of(gold_side(sheet), front), without_weight(front), back], 1), "mel-clube", 80)
+
+    save(surface(read(PAINTED / "papelao.png"), 1024, 0.05, 0.6), "papelao", 66)
+    save(surface(read(PAINTED / "seda.png"), 768, 0.3), "papel-de-seda", 74)
 
     save(bean_sides(read(PAINTED / "grao.png")), "grao", 88)
     # The same layer of coffee, from close and from far: a finer grind is this picture made smaller on the heap (weave, in layout.ts).
