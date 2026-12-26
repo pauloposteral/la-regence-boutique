@@ -30,7 +30,8 @@
 @media (max-height: 720px) and (max-width: 1023px) { .stage-shade-above::after { background: linear-gradient(to right, hsl(var(--set-shade) / 0.86), hsl(var(--set-shade) / 0.66) 42%, transparent 72%); } }
 @media (min-width: 1024px) { .stage-shade-side::after { background: linear-gradient(to top, hsl(var(--set-shade) / 0.72), hsl(var(--set-shade) / 0.4) 22%, transparent 40%); } }
 /* Beans over a page that changes: over everything, and in the way of nothing. */
-[data-bean-wave] { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; view-transition-name: graos; }
+/* WHY it stops short of the top and of the foot: Safari paints its own bars with what is fixed there, and they flashed at each change of page. */
+[data-bean-wave] { position: fixed; inset: 12px 0; width: 100%; height: calc(100% - 24px); z-index: 60; pointer-events: none; view-transition-name: graos; }
 /* Where the browser cannot pull a step over the other, it fades in. */
 @supports not (view-transition-name: none) {
   @media (prefers-reduced-motion: no-preference) { .step-enters { animation: step-enters 0.4s ease-out; } }
@@ -102,9 +103,9 @@
 
   /*
    * What is on a page appears with the light of the house: the sun of the window passes over it with the shadow of a coffee plant, the titles are printed
-   * and the things stand up, one after the other. Only when the page changes: the first one a customer opens is simply there.
+   * and the things stand up, one after the other. The light goes under the bars of the store, and never to the edges of the screen (Safari, above). Only when the page changes: the first one a customer opens is simply there.
    */
-  html[data-arriving] body::before, html[data-arriving] body::after { content: ""; position: fixed; inset: -12%; z-index: 55; pointer-events: none; }
+  html[data-arriving] body::before, html[data-arriving] body::after { content: ""; position: fixed; inset: 4rem -12%; z-index: 39; pointer-events: none; }
   html[data-arriving] body::before { background: linear-gradient(104deg, transparent 34%, rgb(255 214 140 / 0.5) 48%, rgb(255 240 210 / 0.32) 55%, transparent 68%); animation: sun-passes 1.25s cubic-bezier(0.3, 0.1, 0.3, 1) both; }
   html[data-arriving] body::after { background: url(/images/palco/folhas-v3.webp) no-repeat 100% 0 / max(120%, 60rem) auto; animation: leaves-pass 1.45s ease-out both; }
   @keyframes sun-passes { from { transform: translateX(62%); opacity: 1; } 70% { opacity: 0.85; } to { transform: translateX(-62%); opacity: 0; } }
