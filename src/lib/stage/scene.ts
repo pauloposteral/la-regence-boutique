@@ -31,7 +31,7 @@ export class PackScene {
   private grains: Crowd;
   private mound: Mesh;
   private spill: Mesh;
-  private heap = { radius: new Spring(0.1, 0.1, 90, 15), height: new Spring(0, 0, 90, 15) };
+  private heap = { radius: new Spring(0.1, 0.1, 90, 15), /* Slow: it grows while the grains land on it. */ height: new Spring(0, 0, 24, 9.5) };
   private clean: (() => void)[] = [];
   private turn = new Spring(0, 0, 46, 9);
   private nod = new Spring(0, 0, 60, 13);

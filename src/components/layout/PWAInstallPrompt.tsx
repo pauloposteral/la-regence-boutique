@@ -12,7 +12,8 @@ const DISMISSED_KEY = "lr_pwa_dismissed";
 const QUIET_MS = 30 * 86_400_000;
 const DELAY_MS = 30_000;
 
-const PWAInstallPrompt = () => {
+/** `buying`: the page has its own bar and the choices right above it, where this invitation would cover them. */
+const PWAInstallPrompt = ({ buying = false }: { buying?: boolean }) => {
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -32,7 +33,7 @@ const PWAInstallPrompt = () => {
     };
   }, []);
 
-  if (!visible || !install) return null;
+  if (!visible || !install || buying) return null;
 
   const close = () => {
     setVisible(false);
