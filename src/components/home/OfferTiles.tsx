@@ -5,7 +5,7 @@ import { useProdutos } from "@/hooks/useProdutos";
 import { coffeeName, isAvailable, isCoffee, sortForStorefront } from "@/lib/catalog";
 import { CLUB_FROM_PRICE } from "@/lib/clubPlans";
 import { formatBRL } from "@/lib/money";
-import { CLUB_ART, packArt, type PackArt } from "@/lib/packArt";
+import { CLUB_ART, packArt, TILE_SIZES, type PackArt } from "@/lib/packArt";
 import { TONES } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +32,7 @@ const Tile = ({ slug, art, to, photo, name, detail, price, order }: TileProps) =
   const look = cn("group relative flex h-full min-w-0 flex-col justify-end rounded-2xl px-2 pb-2.5 font-body transition-transform duration-200 active:scale-[0.97] motion-reduce:transition-none lg:px-4 lg:pb-4", tone.ground, tone.text);
   const face = (
     <>
-      <span className="-mt-5 mb-1.5 block h-0 min-h-0 flex-1 px-1 lg:-mt-8 lg:mb-3"><LivePack slug={slug} art={art} photo={photo} order={order} rise eager sizes="(min-width: 1024px) 12rem, 30vw" /></span>
+      <span className="-mt-5 mb-1.5 block h-0 min-h-0 flex-1 px-1 lg:-mt-8 lg:mb-3"><LivePack slug={slug} art={art} photo={photo} order={order} rise eager sizes={TILE_SIZES} /></span>
       <strong translate="no" className="type-tile whitespace-nowrap">{name}</strong>
       <span className="mt-1 text-[0.875rem] leading-tight lg:text-lg">{detail}</span>
       <span className="text-[0.9375rem] font-semibold tabular-nums leading-tight lg:text-xl">{price}</span>

@@ -109,13 +109,13 @@ Existing app-wide UX/lint debt is outside this feature's scope.
 - **Navigation icons** (`NavIcon`): solid shapes in two tones, drawn for the plum ground. Nothing else uses them.
 - **Icons** (`StoreIcon`): one library, espresso brown and copper, shared with the order site; origin in `public/images/icones/biblioteca.json`.
   Only on light surfaces. Line icons stay for controls: menu, close, arrows, plus and minus.
-- **Film** (`HeroFilm`): the first frame is a photo; the film comes after it and never on data saving, 2G or reduced motion.
+- **Film** (`HeroFilm`): the first frame is a photo; the film comes after the crest and the packs, and never on data saving, 2G or reduced motion.
   It always has a pause button. It shows the roaster of the house, with its own plate. Nothing is written over it (Paulo, 26/12/2026): no title and no
   sentence, only the three tiles; the title of the page is there for screen readers and search. On the computer the tiles keep to the left, so
   the machine and the beans are never covered.
 - **Motion** (`src/styles/motion.css`, `src/components/motion`, `src/lib/flight.ts`): it comes from the coffee, not from a library, and it answers a touch or
   shows where something went. Four pieces:
-  - `LivePack`: a pack stands up when it arrives, breathes, catches light on the foil and leans to the mouse.
+  - `LivePack`: a pack stands up when its photo arrives, breathes, catches light on the foil and leans to the mouse.
   - `flight`: the pack that was touched flies to the purchase window, and from there to the line in the cart.
   - `BeanFall`: a handful of beans falls once over the film; touching the film drops more, and they bounce on the tiles (`data-ledge`).
   - `PageTurner`: the new page is pulled over the old one with the stamped edge of the label. The bars stay still.

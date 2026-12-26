@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Link, MemoryRouter, Route } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { land, takeOff } from "@/lib/flight";
-import { packArt } from "@/lib/packArt";
+import { CLUB_ART, packArt, TILE_SIZES } from "@/lib/packArt";
 import LivePack from "./LivePack";
 import { page } from "./page";
 import PageTurner from "./PageTurner";
@@ -33,6 +33,26 @@ describe("LivePack", () => {
     expect(container.querySelector(".pack-foil")).toHaveAttribute("aria-hidden", "true");
     rerender(<LivePack slug="outro" photo="/x.webp" sizes="1rem" />);
     expect(container.querySelector(".pack-foil")).toBeNull();
+  });
+});
+
+describe("first visit", () => {
+  it("should stand the pack up only when its photo is here, and never leave it hidden", () => {
+    const { container } = render(<LivePack rise slug="lr-mel-500g" sizes="1rem" />);
+    const stage = container.querySelector(".pack-stage")!;
+    expect(stage).toHaveClass("pack-waits");
+    fireEvent.load(container.querySelector("img")!);
+    expect(stage).toHaveClass("pack-rise");
+    expect(stage).not.toHaveClass("pack-waits");
+    const broken = render(<LivePack rise slug="lr-mel-500g" sizes="1rem" />).container;
+    fireEvent.error(broken.querySelector("img")!);
+    expect(broken.querySelector(".pack-stage")).not.toHaveClass("pack-waits");
+  });
+
+  it("should ask for the packs of the first screen before the app loads", () => {
+    const page = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
+    for (const art of [packArt("lr-caramelo-250g")!, packArt("lr-mel-500g")!, CLUB_ART]) expect(page).toContain(`"${art.pack.split("/").pop()!.replace(/-\d+\.webp$/, "")}"`);
+    expect(page).toContain(TILE_SIZES);
   });
 });
 

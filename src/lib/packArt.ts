@@ -24,11 +24,14 @@ const PACK_ART: Record<string, PackArt> = {
     person: { url: local("gente-com-caramelo", 800), alt_text: "Homem sorrindo com o pacote do LR Caramelo nas mãos", principal: false },
   },
   "lr-mel-500g": {
-    pack: local("mel-pacote", 480), scene: local("mel-composto", 800), ground: "marigold",
-    shared: ["/og/lr-mel-500g-quadrado-v2.jpg", "/og/lr-mel-500g-v2.jpg"],
+    pack: local("mel-pacote-v2", 480), scene: local("mel-composto-v2", 800), ground: "marigold",
+    shared: ["/og/lr-mel-500g-quadrado-v3.jpg", "/og/lr-mel-500g-v3.jpg"],
     person: { url: local("gente-com-mel", 800), alt_text: "Mulher põe mel no pão ao lado do pacote do LR Mel", principal: false },
   },
 };
+
+/** Room of a pack on the opening screen. index.html asks for the same pictures, with these same sizes, before the app loads. */
+export const TILE_SIZES = "(min-width: 1024px) 12rem, 30vw";
 
 export const CLUB_ART: PackArt = {
   pack: local("clube-caixa", 480), scene: local("clube-caixa", 800), ground: "cherry",
