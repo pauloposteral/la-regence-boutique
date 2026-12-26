@@ -4,7 +4,7 @@ Todos saem pela função `send-email`, com o visual em `supabase/functions/_shar
 
 ## O que cada e-mail tem
 
-- Cabeçalho branco com o logo, abertura em uma das cores do pacote e, quando ajuda, uma foto.
+- Cabeçalho ameixa com o brasão original (`public/images/logo-laregence-email.png`, feito por `scripts/share/icons.py`), abertura em uma das cores do pacote e, quando ajuda, uma foto.
 - Tabela no papel da etiqueta, a mesma da loja.
 - Um bloco "Você sabia?" com uma curiosidade de `coffeeFacts.ts`.
 - Versão em texto, resposta para contato@cafelaregence.com.br e nada que dependa de imagem para ser entendido.
@@ -26,3 +26,8 @@ em JPEG de 1200 × 640. `src/lib/newsletter.test.ts` confere fotos, links e a ve
 
 As imagens dos e-mails são servidas pela loja: publicar o site antes das funções. Funções que mudam: `send-email`, `newsletter-subscribe`,
 `newsletter-confirm`, e as novas `newsletter-unsubscribe` e `newsletter-send`.
+
+## Foto ao lado do remetente
+
+O círculo que o Gmail mostra ao lado do nome não vem do e-mail nem do site. Para aparecer o brasão ali é preciso BIMI: DMARC do domínio em `quarantine` ou
+`reject` (em 26/12/2026 está em `none`), o logo em SVG no formato pedido e um certificado pago (CMC ou VMC). Sem isso o Gmail mostra a letra do nome.

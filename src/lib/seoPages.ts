@@ -25,11 +25,11 @@ export interface SeoPage {
 
 type Picture = Pick<SeoPage, "image" | "imageAlt">;
 
-const HOME_PICTURE: Picture = { image: "/og/inicio-v1.jpg", imageAlt: "Pacotes de LR Caramelo 250 g e LR Mel 500 g sobre o balcão da La Regence" };
-const CARAMELO_PICTURE: Picture = { image: "/og/lr-caramelo-250g-v1.jpg", imageAlt: "Pacote de LR Caramelo 250 g ao lado de um espresso" };
-const MEL_PICTURE: Picture = { image: "/og/lr-mel-500g-v1.jpg", imageAlt: "Pacote de LR Mel 500 g ao lado de um coador" };
-const CLUB_PICTURE: Picture = { image: "/og/clube-v1.jpg", imageAlt: "Caixa do Clube La Regence com dois pacotes de café" };
-const HOUSE_PICTURE: Picture = { image: "/og/casa-v1.jpg", imageAlt: "Paulo Posteral confere os grãos recém-torrados na torrefação La Regence" };
+const HOME_PICTURE: Picture = { image: "/og/inicio-v2.jpg", imageAlt: "Pacotes de LR Caramelo 250 g e LR Mel 500 g ao lado do nome Café especial de Andradina" };
+const CARAMELO_PICTURE: Picture = { image: "/og/lr-caramelo-250g-v2.jpg", imageAlt: "Pacote de LR Caramelo 250 g com caramelos e grãos torrados sobre fundo verde" };
+const MEL_PICTURE: Picture = { image: "/og/lr-mel-500g-v2.jpg", imageAlt: "Pacote de LR Mel 500 g ao lado de um pote de mel sobre fundo laranja" };
+const CLUB_PICTURE: Picture = { image: "/og/clube-v2.jpg", imageAlt: "Caixa do Clube La Regence aberta, com dois pacotes de café, sobre fundo cereja" };
+const HOUSE_PICTURE: Picture = { image: "/og/casa-v2.jpg", imageAlt: "Paulo Posteral confere os grãos recém-torrados na torrefação La Regence" };
 
 export const DEFAULT_PICTURE = HOME_PICTURE;
 

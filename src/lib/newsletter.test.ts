@@ -75,7 +75,7 @@ describe("e-mails of the news", () => {
     const pages = [renderEmail("newsletter_edition", { edition: NEWS_EDITIONS[0].slug, token }), renderEmail("newsletter_welcome", { token }), renderEmail("order_confirmation", { orderId: token, total: "79,90" }), renderEmail("subscription_confirmed", {})];
     const pictures = pages.flatMap((email) => [...email!.html.matchAll(/https:\/\/cafelaregence\.com\.br(\/images\/[^"')]+)/g)].map((match) => match[1]));
     expect(pictures.length).toBeGreaterThan(4);
-    for (const picture of pictures) expect(existsSync(resolve(process.cwd(), `public${picture}`)), picture).toBe(true);
+    for (const picture of pictures) expect(existsSync(resolve(process.cwd(), `public${picture.split("?")[0]}`)), picture).toBe(true);
   });
 });
 

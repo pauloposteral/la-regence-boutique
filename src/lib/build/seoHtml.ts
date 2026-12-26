@@ -28,6 +28,8 @@ export function renderHead(page: SeoPage): string {
   return [
     `<title data-rh="true">${title}</title>`,
     meta("name", "description", description),
+    // Lets Google show the large picture of the page instead of a thumbnail.
+    meta("name", "robots", "index, follow, max-image-preview:large"),
     ...(isFallback ? [] : [`<link data-rh="true" rel="canonical" href="${absoluteUrl(page.path)}" />`]),
     meta("property", "og:type", page.type),
     meta("property", "og:locale", "pt_BR"),

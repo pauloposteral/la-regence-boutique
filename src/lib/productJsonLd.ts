@@ -1,5 +1,6 @@
 import type { Produto } from "@/hooks/useProdutos";
 import { effectivePrice } from "./money";
+import { packArt } from "./packArt";
 import { STORE, absoluteUrl } from "./storeInfo";
 import { RETURN_POLICY } from "./structuredData";
 
@@ -8,12 +9,13 @@ const OFFER_VALID_DAYS = 30;
 /** schema.org Product. The rating is only declared when there are approved reviews. */
 export function productJsonLd(product: Produto, rating: { media: number; total: number } | undefined, now = new Date()) {
   const validUntil = new Date(now.getTime() + OFFER_VALID_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const pictures = [...(packArt(product.slug)?.shared ?? []), ...(product.imagens ?? []).map((photo) => photo.url)];
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.nome,
     description: product.descricao || product.descricao_sensorial || product.nome,
-    ...(product.imagens?.length ? { image: product.imagens.map((photo) => absoluteUrl(photo.url)) } : {}),
+    ...(pictures.length > 0 ? { image: pictures.map(absoluteUrl) } : {}),
     sku: product.id,
     brand: { "@type": "Brand", name: STORE.name },
     ...(product.categoria ? { category: product.categoria.nome } : {}),

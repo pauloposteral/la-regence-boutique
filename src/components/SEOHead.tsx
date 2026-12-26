@@ -15,6 +15,8 @@ interface SEOHeadProps {
   noIndex?: boolean;
 }
 
+/** Lets Google show the large picture of the page instead of a thumbnail. */
+const ROBOTS = "index, follow, max-image-preview:large";
 const SITE_TITLE = `${STORE.name}, cafés especiais`;
 const DEFAULT_DESC = `Cafés especiais torrados em ${STORE.city}, ${STORE.state}. Compre em grãos ou moído, ou receba todo mês pelo clube de assinatura.`;
 
@@ -28,7 +30,8 @@ const SEOHead = ({ title, description = DEFAULT_DESC, image = DEFAULT_PICTURE.im
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      {noIndex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+      <meta name="robots" content={noIndex ? "noindex, nofollow" : ROBOTS} />
+      {!noIndex && <link rel="canonical" href={canonical} />}
 
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />

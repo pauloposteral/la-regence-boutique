@@ -137,7 +137,7 @@ export function page({ title, preview, tone, photo, heading, body, leave }: Page
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${preview}</div>
 <div lang="pt-BR" dir="ltr"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;background:${PAPER}"><tr><td align="center" style="padding:18px 10px 28px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;table-layout:fixed;background:#ffffff;border-radius:22px;overflow:hidden;text-align:left">
-<tr><td align="center" bgcolor="${PLUM}" style="background:${PLUM};padding:16px 20px 12px"><a href="${SITE}"><img src="${SITE}/images/logo-laregence-email.png" width="92" height="80" alt="Café La Regence, ir para a loja" style="display:block;border:0"></a></td></tr>
+<tr><td align="center" bgcolor="${PLUM}" style="background:${PLUM};padding:16px 20px 12px"><a href="${SITE}"><img src="${SITE}/images/logo-laregence-email.png?v=2" width="110" height="95" alt="Café La Regence, ir para a loja" style="display:block;border:0"></a></td></tr>
 <tr><td bgcolor="${ground}" style="background:${ground}"><div class="lr-in" style="padding:28px 32px ${photo ? 6 : 28}px"><h1 class="lr-h1" style="margin:0;font:700 50px/1.12 ${POSTER};text-transform:uppercase;color:${onGround}">${heading}</h1></div>
 ${photo ? `<img src="${PICTURES}/${photo}.jpg" width="600" alt="" style="display:block;width:100%;height:auto;border:0">` : ""}</td></tr>
 <tr><td class="lr-in" style="padding:28px 32px 30px">${body}</td></tr>
