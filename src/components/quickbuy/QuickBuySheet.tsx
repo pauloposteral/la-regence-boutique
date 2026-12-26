@@ -93,7 +93,7 @@ const QuickBuySheet = ({ request, open, quickBuy: asked }: QuickBuySheetProps) =
     <Dialog.Root open={open} onOpenChange={(next) => { if (!next) quickBuy.close(); }}>
       <Dialog.Portal>
         {/* WHY no blur on the iPhone: Safari drops it while a step moves, and the page behind would jump from soft to sharp and back. */}
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/60 backdrop-blur-[2px] supports-[-webkit-touch-callout:none]:bg-scrim/70 supports-[-webkit-touch-callout:none]:backdrop-blur-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/60 backdrop-blur-[2px] supports-[-webkit-touch-callout:none]:bg-scrim/80 supports-[-webkit-touch-callout:none]:backdrop-blur-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <Dialog.Content
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => event.preventDefault()}
