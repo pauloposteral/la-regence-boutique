@@ -5,6 +5,7 @@ import { checkRateLimit, callerKey } from "../_shared/rateLimit.ts";
 import { requireAmount, allocateCheckoutCents, amountCents, checkoutTotals, pickFreeShippingRule } from "../_shared/checkoutAmounts.ts";
 import { buildDeliveryRecord, type ShippingChoice } from "../_shared/orderRecipient.ts";
 import { freeShippingService, offeredServices } from "../_shared/shippingServices.ts";
+import { pixCodeOf, pixIntent, publishableKey } from "../_shared/insidePayment.ts";
 
 interface FreteGratisRegra { nome: string; uf: string | null; valor_minimo: number | string }
 interface FreteOpcao { id: string | number; name: string; price: string | number; error?: unknown; company?: { name?: string } | string }
@@ -121,6 +122,7 @@ serve(async (req) => {
       freteServicoId,         // id do serviço Melhor Envio escolhido
       idempotencyKey,
       expectedTotal,          // client total: drift detection only, never used for charging
+      dentro,                 // true when the page can show the payment without leaving the store
     } = body;
 
     if (!Array.isArray(rawItems) || rawItems.length === 0) {
@@ -372,6 +374,33 @@ serve(async (req) => {
       apiVersion: "2025-08-27.basil",
     });
 
+    const validated = { subtotal, desconto, pixDesconto: pixDescontoValor, frete: custoFrete, total };
+    const reply = (extra: Record<string, unknown>) => new Response(
+      JSON.stringify({ pedidoId: pedido.id, validated, ...extra }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 },
+    );
+
+    // === 6.b Pix inside the store: the code comes in this same answer. Anything unexpected falls back to the page of Stripe below.
+    if (dentro === true && isPix) {
+      try {
+        const intent = await stripe.paymentIntents.create(
+          pixIntent({ id: pedido.id, cents: amountCents(total), name: String(form.nome || form.email), email: form.email }),
+          idempotencyKey ? { idempotencyKey: `${idempotencyKey}-pix` } : undefined,
+        );
+        const pix = pixCodeOf(intent);
+        if (pix) {
+          const { error: keepError } = await supabaseAdmin.from("pedidos").update({ stripe_payment_intent: intent.id }).eq("id", pedido.id);
+          if (keepError) throw keepError;
+          return reply({ pix });
+        }
+        // WHY cancel: two ways of paying the same order must never be open at the same time.
+        await stripe.paymentIntents.cancel(intent.id);
+        console.warn("[create-checkout] Pix sem código, seguindo para a página do Stripe", intent.status);
+      } catch (cause) {
+        console.error("[create-checkout] Pix dentro da loja", cause);
+      }
+    }
+
     const allocatedCents = allocateCheckoutCents(validatedItems, subtotalAposDescontos);
     const lineItems = validatedItems.map((item, index: number) => {
       return {
@@ -417,6 +446,15 @@ serve(async (req) => {
       customer_email: form.email,
     };
 
+    // === 7.b Card fields inside the store, when the public key of the account is configured.
+    const publicKey = dentro === true && !isPix ? publishableKey(Deno.env.get("STRIPE_PUBLISHABLE_KEY")) : null;
+    if (publicKey) {
+      delete sessionConfig.success_url;
+      delete sessionConfig.cancel_url;
+      sessionConfig.ui_mode = "custom";
+      sessionConfig.return_url = `${origin}/pagamento-sucesso?pedido=${pedido.id}`;
+    }
+
     const session = await stripe.checkout.sessions.create(
       sessionConfig,
       idempotencyKey ? { idempotencyKey } : undefined
@@ -427,15 +465,10 @@ serve(async (req) => {
       .update({ stripe_session_id: session.id })
       .eq("id", pedido.id);
 
-    return new Response(
-      JSON.stringify({
-        url: session.url,
-        pedidoId: pedido.id,
-        // Echo server-validated values so client can reconcile if needed
-        validated: { subtotal, desconto, pixDesconto: pixDescontoValor, frete: custoFrete, total },
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
-    );
+    // Server-validated values go back in `validated`, so the client can compare them with what it showed.
+    return publicKey && session.client_secret
+      ? reply({ card: { clientSecret: session.client_secret, publishableKey: publicKey } })
+      : reply({ url: session.url });
   } catch (error: unknown) {
     console.error("Checkout error:", error);
     const message = error instanceof Error ? error.message : (error as { message?: string })?.message ?? "Erro no checkout";

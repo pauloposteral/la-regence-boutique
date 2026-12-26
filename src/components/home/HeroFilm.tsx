@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import OfferTiles from "@/components/home/OfferTiles";
 import { HERO_FILM } from "@/lib/heroFilm";
+import { cn } from "@/lib/utils";
 
 const ON_COMPUTER = "(min-width: 1024px)";
+/** WHY from the top on the phone: the machine and the beans that fall stay above the title. */
+const PLACE = "absolute inset-0 -z-20 h-full w-full object-cover object-[50%_30%] lg:object-center";
 
 /** The film only comes when it helps: never on data saving, on a 2G signal or for who asked for less motion. */
 function filmForThisScreen(): string | null {
@@ -31,28 +34,26 @@ const HeroFilm = () => {
   };
 
   return (
-    <section className="relative isolate flex h-[calc(100svh-var(--header)-var(--bottom-nav)-3.25rem)] min-h-[30rem] items-end overflow-hidden bg-brown-deep lg:h-[calc(100svh-var(--header)-4rem)] lg:min-h-[36rem] lg:items-end">
+    <section className="relative isolate flex min-h-0 flex-1 items-end overflow-hidden bg-brown-deep lg:h-[calc(100svh-var(--header)-4rem)] lg:flex-none lg:min-h-[36rem] lg:items-end">
       <picture>
         <source media={ON_COMPUTER} srcSet={HERO_FILM.computer.photo} />
-        <img src={HERO_FILM.phone.photo} alt="" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <img src={HERO_FILM.phone.photo} alt="" fetchPriority="high" decoding="async" className={PLACE} />
       </picture>
       {src && (
         <video
           ref={video} src={src} autoPlay muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}
           onPlaying={() => setVisible(true)} onError={() => setSrc(null)}
-          className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-700 ${visible ? "opacity-100" : "opacity-0"}`}
+          className={cn(PLACE, "transition-opacity duration-700", visible ? "opacity-100" : "opacity-0")}
         />
       )}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96)_24%,hsl(var(--scrim)/0.7)_44%,hsl(var(--scrim)/0.06)_66%)] lg:bg-[linear-gradient(to_right,hsl(var(--scrim)/0.94)_18%,hsl(var(--scrim)/0.55)_44%,transparent_62%),linear-gradient(to_top,hsl(var(--scrim)/0.7),transparent_30%)]" />
 
       <div className="mx-auto w-full max-w-[90rem] pb-4 text-cream-100 lg:px-[4.5vw] lg:pb-[clamp(1.75rem,5svh,3.5rem)]">
         <div className="min-w-0 px-5 lg:px-0">
-          <h1 className="beans font-display whitespace-nowrap text-[clamp(1.9rem,11.2vw,4rem)] leading-[0.98] text-white lg:text-[clamp(3.4rem,min(6vw,11.5svh),6.6rem)]">
-            Cada xícara, <em className="block text-gold-light">uma experiência</em>
-          </h1>
-          <p className="mt-2.5 font-body text-[17px] leading-snug text-cream-200 lg:mt-4 lg:text-2xl">Torrado em Andradina, moído do seu jeito.</p>
+          <h1 className="type-hero text-white">Respeita <em className="block not-italic text-marigold">o grão</em></h1>
+          <p className="mt-1.5 max-w-[32ch] font-body text-[17px] leading-snug text-cream-200 max-lg:[@media(max-height:600px)]:hidden lg:mt-2 lg:max-w-[40ch] lg:text-xl">Café especial torrado em Andradina e moído do jeito que você prepara.</p>
         </div>
-        <OfferTiles className="mt-4 h-[12.5rem] px-5 lg:mt-7 lg:h-[clamp(13rem,33svh,19rem)] lg:w-max lg:px-0" />
+        <OfferTiles className="mt-1 h-[clamp(8rem,24.5svh,14rem)] px-5 lg:mt-3 lg:h-[clamp(12.75rem,30svh,20rem)] lg:w-max lg:px-0" />
       </div>
 
       {src && visible && (

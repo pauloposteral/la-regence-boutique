@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { quickBuySearch, readQuickBuy, withoutQuickBuy, type QuickBuyRequest } from "@/lib/quickBuy";
 
-export type QuickBuyStep = 0 | 1 | 2;
+/** The coffee, the address, who receives, the payment. */
+export type QuickBuyStep = 0 | 1 | 2 | 3;
 interface QuickBuyState { step: QuickBuyStep; depth: number }
 
 /**

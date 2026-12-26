@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +7,7 @@ import { EMPTY_FORM } from "@/components/checkout/types";
 import QuickBuy from "./QuickBuy";
 import QuickBuyLink from "./QuickBuyLink";
 
-const mocks = vi.hoisted(() => ({ invoke: vi.fn(), addItem: vi.fn(), closeCart: vi.fn(), error: vi.fn() }));
+const mocks = vi.hoisted(() => ({ invoke: vi.fn(), addItem: vi.fn(), closeCart: vi.fn(), openCart: vi.fn(), error: vi.fn(), cart: {} as Record<string, unknown> }));
 const coffee = vi.hoisted(() => ({
   id: "p", nome: "LR Caramelo 250 g", slug: "lr-caramelo-250g", preco: 44.9, preco_promocional: null, estoque: 9999, notas_sensoriais: ["caramelo"], imagens: [],
   categoria: { nome: "Cafés Especiais", slug: "cafes-especiais" },
@@ -19,7 +19,7 @@ vi.mock("@/hooks/useProdutos", () => ({
   useProdutoBySlug: (slug: string) => ({ data: slug === coffee.slug ? coffee : undefined, isLoading: false }),
   productQuery: (slug: string) => ({ queryKey: ["produto", slug], queryFn: async () => coffee }),
 }));
-vi.mock("@/contexts/CartContext", () => ({ useCart: () => ({ addItem: mocks.addItem, closeCart: mocks.closeCart }) }));
+vi.mock("@/contexts/CartContext", () => ({ useCart: () => ({ items: [], cupom: null, cupomTipo: null, desconto: 0, setCupom: vi.fn(), setDesconto: vi.fn(), setCupomTipo: vi.fn(), openCart: mocks.openCart, addItem: mocks.addItem, closeCart: mocks.closeCart, ...mocks.cart }) }));
 vi.mock("@/lib/analytics", () => ({ trackBeginCheckout: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { error: mocks.error, info: vi.fn() } }));
 
@@ -39,12 +39,15 @@ const where = () => screen.getByTestId("where").textContent;
 const paid = () => mocks.invoke.mock.calls.filter(([name]) => name === "create-checkout-payment").map(([, options]) => options.body);
 
 /** A carrier that sends for free from a value on, measured after the 10% of the Pix, as the server does. */
-function store({ total, freeFrom = 150 }: { total?: number; freeFrom?: number } = {}) {
-  mocks.invoke.mockImplementation(async (name: string, { body }: { body: { subtotal: number; metodo_pagamento: string; expectedTotal: number } }) => {
+function store({ total, freeFrom = 150, pix = false }: { total?: number; freeFrom?: number; pix?: boolean } = {}) {
+  let asked = 0;
+  mocks.invoke.mockImplementation(async (name: string, { body }: { body: { subtotal: number; metodo_pagamento: string; expectedTotal: number; cupom_codigo?: string | null } }) => {
+    if (name === "payment-status") return { data: { state: ++asked > 1 ? "paid" : "waiting" }, error: null };
     if (name === "calcular-frete") {
       const free = (body.metodo_pagamento === "pix" ? body.subtotal * 0.9 : body.subtotal) >= freeFrom;
-      return { data: { options: [PAC, SEDEX].map((option) => (free && option.id === "1" ? { ...option, price: 0, free: true } : option)) }, error: null };
+      return { data: { options: [PAC, SEDEX].map((option) => (free && option.id === "1" ? { ...option, price: 0, free: true } : option)), ...(body.cupom_codigo ? { coupon: { valid: true, tipo: "desconto", desconto: 10 } } : {}) }, error: null };
     }
+    if (pix) return { data: { pix: { code: "00020101", image: "https://qr.stripe.com/a.svg", expiresAt: Math.floor(Date.now() / 1000) + 3600 }, pedidoId: "order-1", validated: { total: body.expectedTotal } }, error: null };
     return { data: { url: "#pagamento", pedidoId: "order-1", validated: { total: total ?? body.expectedTotal } }, error: null };
   });
 }
@@ -59,14 +62,16 @@ async function goToPayment() {
   tap(/^Comprar/);
   type({ cep: "16901100" });
   await screen.findByText(/Avenida Guanabara/);
-  type({ numero: "2919", ...CUSTOMER });
+  type({ numero: "2919" });
+  tap(/^Continuar/);
+  type(CUSTOMER);
   tap(/^Continuar/);
   await waitFor(() => expect(screen.getByRole("button", { name: /^Pix/ })).toBeEnabled());
 }
 
 describe("quick purchase", () => {
   beforeEach(() => {
-    vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); window.location.hash = "";
+    vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); window.location.hash = ""; mocks.cart = {};
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(VIACEP))));
     store();
   });
@@ -104,7 +109,9 @@ describe("quick purchase", () => {
     tap(/^Comprar/);
     type({ cep: "16901100" });
     await screen.findByText(/Avenida Guanabara/);
-    type({ numero: "10", ...CUSTOMER });
+    type({ numero: "10" });
+    tap(/^Continuar/);
+    type(CUSTOMER);
     tap(/^Continuar/);
     await waitFor(() => expect(screen.getByRole("button", { name: /^Cartão/ })).toHaveTextContent(/frete grátis.*R\$\s?179,60/));
     expect(screen.getByRole("button", { name: /^Pix/ })).toHaveTextContent(/10% a menos, com frete de R\$\s?18,20R\$\s?179,84/);
@@ -124,6 +131,12 @@ describe("quick purchase", () => {
     tap(/^Comprar/);
     tap(/^Continuar/);
     expect(screen.getByText("CEP com 8 números")).toBeInTheDocument();
+    type({ cep: "16901100" });
+    await screen.findByText(/Avenida Guanabara/);
+    type({ numero: "2919" });
+    tap(/^Continuar/);
+    tap(/^Continuar/);
+    expect(screen.getByRole("dialog", { name: "Quem recebe?" })).toBeInTheDocument();
     expect(screen.getByText("CPF inválido, confira os números")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Pix/ })).not.toBeInTheDocument();
   });
@@ -153,6 +166,7 @@ describe("quick purchase", () => {
     expect(field("numero")).toHaveValue("2919");
     type({ numero: "3000" });
     tap(/^Continuar/);
+    tap(/^Continuar/);
     tap(/^Pix/);
     await waitFor(() => expect(paid()[0].form).toMatchObject({ numero: "3000" }));
   });
@@ -163,6 +177,34 @@ describe("quick purchase", () => {
     await waitFor(() => expect(window.location.hash).toBe("#pagamento"));
     expect(localStorage).toHaveLength(0);
     expect(JSON.stringify({ ...sessionStorage })).not.toContain("529");
+  });
+
+  it("should show the Pix without leaving the store and go on by itself when it is paid", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    store({ pix: true });
+    await goToPayment();
+    tap(/^Pix/);
+    expect(await screen.findByRole("img", { name: "QR code do Pix" })).toHaveAttribute("src", "https://qr.stripe.com/a.svg");
+    expect(screen.getByLabelText("Código do Pix, copia e cola")).toHaveValue("00020101");
+    expect(paid()[0]).toMatchObject({ dentro: true });
+    expect(window.location.hash).toBe("");
+    await act(async () => { await vi.advanceTimersByTimeAsync(9000); });
+    await waitFor(() => expect(where()).toBe("/pagamento-sucesso?pedido=order-1"));
+    expect(mocks.invoke).toHaveBeenCalledWith("payment-status", { body: { pedidoId: "order-1" } });
+    vi.useRealTimers();
+  });
+
+  it("should pay what is in the cart, with its coupon, in the same window", async () => {
+    mocks.cart = { items: [{ produtoId: "p", varianteId: "v-media", nome: "LR Caramelo 250 g", slug: coffee.slug, preco: 44.9, quantidade: 2, moagem: "media", peso: 250 }], cupom: "CASA10", cupomTipo: "desconto", desconto: 10 };
+    rememberCustomer({ ...EMPTY_FORM, ...CUSTOMER, telefone: "(18) 99999-0000", cep: "16901-100", logradouro: "Avenida Guanabara", numero: "2919", bairro: "Stella Maris", cidade: "Andradina", estado: "SP" }, "device");
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={[{ pathname: "/", search: "?comprar=carrinho", state: { quickBuy: { step: 1, depth: 1 } } }]}><QuickBuy /><Where /></MemoryRouter></QueryClientProvider>);
+    await screen.findByRole("dialog", { name: "Para onde vai?" });
+    type({ cpf: CUSTOMER.cpf });
+    tap(/^Continuar/);
+    // 89.80 less 10 of the coupon, plus 18.20 of shipping.
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Cartão/ })).toHaveTextContent(/R\$\s?98,00/));
+    tap(/^Cartão/);
+    await waitFor(() => expect(paid()[0]).toMatchObject({ cupomCodigo: "CASA10", expectedTotal: 98, items: [expect.objectContaining({ quantidade: 2 })] }));
   });
 
   it("should walk back one step at a time and leave the page as it was", async () => {

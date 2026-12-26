@@ -1,19 +1,16 @@
 ---
 version: alpha
 colors:
-  # Runtime values live in src/index.css: warm gold and brown, the store's own palette since March 2026.
-  gold: "hsl(38 45% 58%)"
-  gold-light: "hsl(39 52% 67%)"
-  gold-ink: "hsl(34 47% 29%)"
-  # Colours of the LR Caramelo pack, since December 2026.
+  # Runtime values live in src/index.css. Everything comes from the crest and from the LR Caramelo pack, since December 2026.
   plum: "#312038"
   marigold: "#ef9d12"
-  cherry: "#a81b1a"
+  cherry: "#921c24"
   leaf: "#1b473b"
   label: "#ead299"
+  paper: "#f7ecd3"
 typography:
   display:
-    fontFamily: "La Regence Display, serif"
+    fontFamily: "La Regence Cartaz, sans-serif"
   body:
     fontFamily: "Outfit, sans-serif"
 rounded:
@@ -30,19 +27,25 @@ a film on the opening, a moving strip, the coffees right below. Evolve it; do no
 store looks ships only after Paulo sees the before and after and says yes.
 
 ## Colors
-Light background, dark brown text. The main button is gold with `brown-deep` text. Dark surfaces (`brown-deep`) are the
-cinema: the opening. Video content owns the whole TV viewport; chrome is quiet.
+Light background, dark aubergine-brown text. **There is one gold**, the marigold of the crest and of the print: `gold` and `marigold` are the same
+colour, and the main button is that gold with `brown-deep` text. Never put a second, duller gold beside it. Plum is the body of the pack and the frame of
+the store: header, bottom bar, phone menu, action bar and foot. `brown-deep` is a plum-black and is the cinema: the opening. Video content owns
+the whole TV viewport; chrome is quiet.
 
-The colours that keep the store from being monotonous come from the LR Caramelo pack: the aubergine of the bag (`plum`), the orange of the
-print (`marigold`), the coffee cherry (`cherry`), its leaf (`leaf`) and the paper of the label (`label`). `src/lib/tones.ts` says which text goes on
+The colours come from the LR Caramelo pack: the aubergine of the bag (`plum`), the orange of the print (`marigold`), the coffee cherry
+(`cherry`, pulled towards wine so it sits beside the plum), its leaf (`leaf`), the paper of the label (`label`) and that paper lightened (`paper`), for a large
+quiet ground. `src/lib/tones.ts` says which text goes on
 each one. A subject keeps its colour in every page: coffees marigold, club cherry, guides and contact leaf, returns cherry, tracking and legal
 pages plum, the foot of the store plum. On marigold the text is `plum`, never white. Gold stays for the button that finishes something.
 
 ## Typography
-La Regence Display is the store's own letter: Playfair Display Black (OFL, renamed) with coffee beans for the acute accents.
-It carries names, titles and prices, with lining figures; Outfit does instructions and controls. The class `beans` turns every "o"
-into a whole bean, only in titles of 2.5rem or more. The second line of a title may go in gold, never in italics.
-The file is made by `scripts/fonts/la_regence_display.py`.
+La Regence Cartaz is the store's own letter: Anton (OFL, renamed), the poster letter Paulo approved on the digital menu of the café, with every
+corner softened like silk-screen ink and lower accents, so two lines of capitals can sit close. It carries titles, names and prices; Outfit does everything else.
+The file is made by `scripts/fonts/la_regence_cartaz.py`. The old `la-regence-display.woff2` stays on the server only for e-mails already sent.
+
+**Seven sizes and no others**, as classes in `src/index.css`: `type-hero`, `type-page` and `type-section` in capitals; `type-article`, `type-sub`,
+`type-name` and `type-price` in lower case. Capitals are for few words. A name with a unit ("250 g"), a question and a long title stay in lower case, and under a
+lower-case title the sections are `type-sub`. The poster letter is never bold, never italic, never tracked and never below 20px. The second line of a title may go in gold.
 Use actual localized Portuguese copy rather than decorative marketing filler.
 
 ## Layout
@@ -72,27 +75,40 @@ Honor reduced motion for chrome; the requested TV videos themselves continue pla
 Existing app-wide UX/lint debt is outside this feature's scope.
 
 ## Store
-- **Home** (`src/pages/Index.tsx`), two screens: `HeroFilm` with `OfferTiles` (the coffees and the club) and `HomePanels` (club, brewing,
-  history, Tião), side by side on the phone and all in view on the computer. Then `PromiseStrip`. A new subject becomes a panel, not a section.
+- **One screen** (Paulo, 25/12/2026: every screen without scrolling): on the phone no page of the store scrolls down. `Layout` puts `one-screen` on the
+  page: header, content and bottom bar fill `100dvh`, and the foot of the store is in the menu, with the legal name, the CNPJ and the address. Measured at
+  375×667, 390×664, 390×844 and 440×772; at 320×568 a panel scrolls inside itself, never cut.
+- **Deck** (`components/layout/Deck`): several subjects in that one screen, side by side, moved by the thumb or by their names, each with its own address
+  (`#clube`). On the computer the same panels are all in view, in the place each page gives them; `everywhere` keeps one at a time beside a photo.
+- **Pages** (`components/layout/Pages`): a long text turns in pages, like a book, on the phone. On the computer it is one column.
+- **Home** (`HomePanels`): a deck of five, store, club, house, brewing and Tião; on the computer the film opens the page and the four panels come below it.
 - **The photo is the button** (Paulo, 25/12/2026: no calls to action, little scroll). What leads somewhere is a photo or an icon with its name
   and price. Gold buttons are left for what finishes something: add to the cart, subscribe, pay, sign in, send.
-- **Quick purchase** (`src/components/quickbuy`): touching the photo of a coffee opens the purchase over the page, in three steps: the coffee,
-  the address, the payment. It lives in the address (`?comprar=lr-caramelo-250g&moagem=media&pacotes=3`), so the back button walks through it and the
+- **Whole packs** (Paulo, 25/12/2026: photos never cut): a pack always shows whole, cut out, on the colour where it stands out (`PackPhoto`, `src/lib/packArt.ts`):
+  Caramelo on leaf, Mel on marigold, the club on cherry. Never `object-cover` on a pack.
+- **People** (`PersonPhoto`): made by AI, for warmth: brewing, tasting, opening the box. Never beside a name, a quote or a review, as if they were customers.
+- **Purchase** (`src/components/quickbuy`): one window for everything, over any page, in three parts: the coffee, the delivery (address, then who receives), the
+  payment. Pix (code and copy) and card are paid inside it; see `docs/compra-rapida.md`. `/checkout` and the cart open the same window. It lives in the address (`?comprar=lr-caramelo-250g&moagem=media&pacotes=3`), so the back button walks through it and the
   same link opens it from a story or a message. The payment step has two buttons, Pix and card, each with its final price; the wallet is named only
-  where the device has it. The cart and `/checkout` stay for several coffees, a coupon or a gift.
+  where the device has it.
+- **Cart** (`CartDrawer`): takes out by itself what is no longer on sale and says so, and gives one advice at a time (`src/lib/cartAdvice.ts`): the pack that frees the
+  shipping, or the other coffee.
 - **Address** (`src/components/address`): the CEP brings the street, a pasted address fills everything, and "Não sei meu CEP" finds it by the street or by
   the position of the phone. The checkout, the quick purchase and the club use the same one. The CPF is never written on the device.
-- **Logo** (`public/images/logo`): `la-regence.svg` is the crest without the ornaments, for the header and small sizes; `la-regence-brasao.svg` is the whole
-  crest, for 160px or more; `la-regence-linha*.svg` are the one-line versions. All of them redraw the official art; nothing was invented.
+- **Logo** (`public/images/logo`): the official art, as the owner uses it: `la-regence-original-240.webp` and `-480.webp`, in the header and while the store loads. Never a
+  redrawing (Paulo, 25/12/2026). The SVG versions stay only for the icons and e-mails that already use them.
 - **Price** (`Price`): the number in the display letter with a small raised "R$". Prices inside a sentence stay in the body letter.
-- **Menus**: on the computer, resting on "Cafés" brings the coffees and the club; on the phone the menu opens with them, then the four places.
+- **Header** (`Header`): plum, one line, with the crest in the middle hanging over the page. The place where you are has a gold line under it.
+- **Bottom bar** (`BottomNav`): Cafés, Clube, Tião, Carrinho, Conta. The crest leads home, so home has no button. The chosen one has a gold tab and its
+  detail in gold.
+- **Menus**: on the computer, resting on "Cafés" brings the coffees and the club; on the phone the menu (`StoreMenu`) is one plum screen: the four places in
+  poster letters, what is on sale, the help, and the two ways out (order at the café, WhatsApp).
+- **Navigation icons** (`NavIcon`): solid shapes in two tones, drawn for the plum ground. Nothing else uses them.
 - **Icons** (`StoreIcon`): one library, espresso brown and copper, shared with the order site; origin in `public/images/icones/biblioteca.json`.
   Only on light surfaces. Line icons stay for controls: menu, close, arrows, plus and minus.
 - **Film** (`HeroFilm`): the first frame is a photo; the film comes after it and never on data saving, 2G or reduced motion.
   It always has a pause button. It shows the roaster of the house, with its own plate. On the computer the text and the tiles keep to the left, so
   the machine and the beans are never covered.
-- **Photo page** (`AlbumFrame`): the photo fills the top of the phone or the left half of the computer, edge to edge.
-  Coffee, club, history, sign-in and guides use it.
 - **Colour band** (`ColorBand`): opening of the pages without an album photo. One tone, the title, one sentence and an object photographed on
   that very colour, so it stands on the page; without a photo, the coffee branch of the pack (`CoffeeBranch`).
 - **Stamped edge** (`stamp-foot`, `stamp-head`, `stamp-paper`): the edge of the label on the pack. It is the only way two colours meet.
@@ -102,13 +118,15 @@ Existing app-wide UX/lint debt is outside this feature's scope.
 - **One left edge**: on the computer everything starts where the logo row starts, `max-w-[90rem]` with `4.5vw` at the sides. A narrower
   text limits its own width and keeps that edge. The photo pages start at the second half.
 - **Guides** (`src/content/guides.ts`): kept with the code, with their own photo, tables and steps. An article published in the admin with the same address wins.
-- **E-mails**: see `docs/emails.md`.
+- **E-mails**: see `docs/emails.md`. **Prices and changes by WhatsApp**: see `docs/dono.md`.
 - **Lines, not cards.** Lists are separated by hairlines (`FactList`, `RowLink`). A border around something means it can be chosen (`choiceRow`, `choicePill`).
 - **One action per screen.** On the phone the coffee and the club bring their own bar (`ActionBar`) with price and button, in place of
   the store menu. Nothing floats over it.
 - **One thing to say** (empty cart, payment result, missing page): `Notice`, with a pose of the Tião, a title and the way on.
 - Touch targets have 44px or more, form text 16px, reading text 15px or more. Sentence case, no emoji, no slogans.
 - Photos live in `public/images/loja` in the same warm window light, 4:5, up to five widths; the facts of the store in `src/lib/storeInfo.ts`.
+- Voice: the way the counter talks. A title says something true ("Quem torra é quem serve"), the sentence under it says what happens to you ("a gente mói e manda").
+  Questions are the ones people ask. No slogan that would fit another coffee brand.
 - Text on gold is `brown-deep`; gold text on a light background is `gold-ink`. Fonts are served from `public/fonts`.
 - The Tião (`public/tiao`) is the mascot. On the phone he is the middle button of the menu or sits in the action bar; on the computer, in the
   page margin. He does not appear at the checkout, sign-in, admin or TV. No countdown, no invented scarcity, no reviews that nobody wrote.

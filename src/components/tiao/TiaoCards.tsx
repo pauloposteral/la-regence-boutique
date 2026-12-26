@@ -43,7 +43,7 @@ const CoffeeOffer = ({ slug, grind, onDone }: CardProps & { slug: string; grind:
       <div className="flex items-center gap-3">
         {photo && <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-cream-200"><OptimizedImage src={photo.url} alt={photo.alt_text || product.nome} sizes="64px" /></div>}
         <div className="min-w-0 leading-snug">
-          <p className="font-display text-lg text-brown-dark">{product.nome}</p>
+          <p className="type-name text-plum">{product.nome}</p>
           <p className="text-[15px] text-brown"><strong className="text-brown-dark">{formatBRL(current)}</strong>, {formatBRL(safePixPrice(current))} no Pix</p>
           {chosen && variant && <p className="text-sm text-muted-foreground">{GRIND_LABELS[chosen]}</p>}
         </div>
@@ -68,7 +68,7 @@ const TiaoCards = ({ cards, onDone }: CardProps & { cards: TiaoCard[] }) => (
             const plan = CLUB_PLANS.find((item) => item.tipo === card.plano);
             return plan ? (
               <div key={i} className={boxClass}>
-                <p className="font-display text-lg text-brown-dark">Clube {plan.label}</p>
+                <p className="type-name text-plum">Clube {plan.label}</p>
                 <p className="text-[15px] leading-snug text-brown">{plan.packs === 1 ? "1 pacote" : `${plan.packs} pacotes`} de 250 g por mês, <strong className="text-brown-dark">{formatBRL(plan.price)}</strong> com frete incluído</p>
                 <Link to={`/assinatura?plano=${plan.tipo}#planos`} onClick={onDone} className={`${buttonClass} mt-3`}>Montar minha assinatura <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               </div>

@@ -45,4 +45,12 @@ describe("ShippingCalculator", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("O CEP tem 8 números.");
     expect(invoke).not.toHaveBeenCalled();
   });
+
+  it.each([[422, "Esse CEP não existe. Confira os números."], [502, "Não deu para calcular agora. Tente de novo."]])("should explain the refusal %i of the carriers", async (status, text) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    invoke.mockResolvedValue({ data: null, error: Object.assign(new Error("recusou"), { context: { status } }) });
+    render(calculator(1));
+    askFor("40020-000");
+    expect(await screen.findByRole("alert")).toHaveTextContent(text);
+  });
 });

@@ -6,35 +6,36 @@ import ActionBar from "@/components/album/ActionBar";
 import BackInStockNotify from "@/components/product/BackInStockNotify";
 import FavoriteButton from "@/components/product/FavoriteButton";
 import GrindPicker from "@/components/product/GrindPicker";
+import PackPhoto from "@/components/product/PackPhoto";
 import PackPicker from "@/components/product/PackPicker";
 import QuantityStepper from "@/components/product/QuantityStepper";
-import ShippingCalculator from "@/components/product/ShippingCalculator";
 import Price from "@/components/Price";
-import RowLink from "@/components/RowLink";
 import { MonthlyOffer, PurchaseMode, type Mode } from "@/components/product/PurchaseMode";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { useProductChoice, type ProductWithVariants } from "@/hooks/useProductChoice";
 import { useQuickBuy } from "@/hooks/useQuickBuy";
-import { isCoffee } from "@/lib/catalog";
+import { coffeeName, isCoffee } from "@/lib/catalog";
 import { choicePill } from "@/lib/choice";
 import { CLUB_FROM_PRICE, CLUB_PLANS, PACK_GRAMS, clubLink } from "@/lib/clubPlans";
 import { grindFromParam, weightLabel } from "@/lib/grind";
 import { cartPixTotal, formatBRL, safePixPrice } from "@/lib/money";
 import { listNotes } from "@/lib/notes";
-import { CLUB_PHOTO } from "@/lib/productPhotos";
+import { CLUB_ART, packArt } from "@/lib/packArt";
+import { TONES } from "@/lib/tones";
+import { cn } from "@/lib/utils";
 
 interface ProductBuyBoxProps {
   product: ProductWithVariants;
 }
 
-/** Everything needed to decide and buy: price, grind, quantity, delivery and the club as an alternative. */
+/** Everything needed to decide and buy, in one screen: the pack, the price, the grind, the quantity and the club as an alternative. */
 const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
   const [params] = useSearchParams();
   const { addItem, openCart } = useCart();
   const quickBuy = useQuickBuy();
   const [mode, setMode] = useState<Mode>("uma_vez");
-  const { grinds, grind, setGrind, weights, weight, setWeight, variant, quantity, setQuantity, price, promo, unitPrice: current, stock, available, offers, item } =
+  const { grinds, grind, setGrind, weights, weight, setWeight, quantity, setQuantity, price, promo, unitPrice: current, stock, available, offers, item } =
     useProductChoice(product, { grind: grindFromParam(params.get("moagem")) });
   const pix = safePixPrice(current);
 
@@ -56,76 +57,86 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
 
   const monthlyFrom = CLUB_PLANS[0];
 
+  const art = packArt(product.slug);
+  const tone = art ? TONES[art.ground] : { ground: "bg-label", title: "text-plum", text: "text-plum" };
+
   return (
-    <div>
-      <Link to="/cafes" className="inline-flex min-h-11 items-center font-body text-sm font-semibold text-gold-ink underline-offset-4 hover:underline lg:text-base">Cafés da nossa torrefação</Link>
-      <h1 className="mt-1 font-display text-[clamp(2.5rem,11.5vw,4rem)] leading-[0.98] text-brown-dark lg:text-[clamp(3.25rem,5vw,5.5rem)]">{product.nome}</h1>
-      {product.notas_sensoriais && product.notas_sensoriais.length > 0 && (
-        <p className="mt-2 font-body text-lg leading-snug text-brown lg:mt-4 lg:text-xl">Notas de {listNotes(product.notas_sensoriais)}</p>
-      )}
+    <div className="flex h-full flex-col lg:block lg:px-[4.5vw] lg:pb-6 lg:pt-6">
+      {/* On the phone the coffee stands on its color beside the name and the price; on the computer the photo fills the other half of the page. */}
+      <div className={cn("relative grid min-h-[9rem] flex-1 grid-cols-[minmax(0,42fr)_minmax(0,58fr)] items-center gap-3 px-4 py-3 lg:block lg:min-h-0 lg:bg-transparent lg:p-0", tone.ground)}>
+        <div className="h-full min-h-0 lg:hidden"><div className="relative h-full"><div className="absolute inset-0"><PackPhoto slug={product.slug} photo={product.imagens?.[0]?.url} alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="45vw" /></div></div></div>
+        <div className={cn("min-w-0 lg:text-brown", tone.text)}>
+          <h1 translate="no" className={cn("type-page normal-case !leading-[1.08] max-lg:!text-[2rem] lg:!text-[4rem] lg:text-plum", tone.title)}>{coffeeName(product.nome)} <span className="whitespace-nowrap font-body text-[0.5em] font-semibold">{product.nome.slice(coffeeName(product.nome).length).trim()}</span></h1>
+          {product.notas_sensoriais && product.notas_sensoriais.length > 0 && (
+            <p className="mt-1 font-body text-[15px] leading-snug lg:mt-3 lg:text-xl">Notas de {listNotes(product.notas_sensoriais)}</p>
+          )}
+          <p className="mt-2 font-body leading-tight lg:mt-3 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-3">
+            {promo != null && promo !== price && <span className="block text-[15px] line-through lg:text-lg">{formatBRL(price)}</span>}
+            <Price value={current} className={cn("block text-[2.1rem] leading-none lg:inline lg:text-5xl lg:text-plum", tone.title)} />
+            <span className="mt-1 block text-[15px] lg:mt-0 lg:text-base lg:text-gold-ink">{formatBRL(pix)} no Pix</span>
+          </p>
+        </div>
+        <div className="absolute bottom-3 right-3 text-plum lg:hidden [&_button]:border-0 [&_button]:bg-background/90"><FavoriteButton produtoId={product.id} /></div>
+      </div>
 
-      <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-body lg:mt-6">
-        {promo != null && promo !== price && <span className="text-lg text-muted-foreground line-through">{formatBRL(price)}</span>}
-        <Price value={current} className="text-[2.35rem] text-brown-dark lg:text-6xl" />
-        <span className="text-base text-gold-ink">{formatBRL(pix)} no Pix, 10% a menos</span>
-      </p>
+      <div className="shrink-0 space-y-2.5 px-4 pb-4 pt-3 lg:space-y-5 lg:p-0 lg:pt-5">
+        {inClub && Number.isFinite(current) && <PurchaseMode mode={mode} onChange={setMode} price={current} />}
 
-      {inClub && Number.isFinite(current) && <PurchaseMode mode={mode} onChange={setMode} price={current} />}
+        {grinds.length > 0 && grind && <GrindPicker grinds={grinds} grind={grind} onChange={setGrind} />}
 
-      {grinds.length > 0 && grind && <GrindPicker grinds={grinds} grind={grind} onChange={setGrind} />}
+        {weights.length > 1 && (
+          <fieldset>
+            <legend className="font-body text-base font-semibold text-brown-dark">Tamanho</legend>
+            <div className="mt-1.5 flex flex-wrap gap-2 lg:mt-2.5">
+              {weights.map((item) => (
+                <label key={item} className={choicePill(item === weight)}>
+                  <input type="radio" name="peso" value={item} checked={item === weight} onChange={() => setWeight(item)} className="sr-only" />
+                  {weightLabel(item)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
-      {weights.length > 1 && (
-        <fieldset className="mt-6">
-          <legend className="font-body text-base font-semibold text-brown-dark">Tamanho</legend>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            {weights.map((item) => (
-              <label key={item} className={choicePill(item === weight)}>
-                <input type="radio" name="peso" value={item} checked={item === weight} onChange={() => setWeight(item)} className="sr-only" />
-                {weightLabel(item)}
-              </label>
-            ))}
+        {monthly ? (
+          <MonthlyOffer slug={product.slug} grind={grind} />
+        ) : available ? (
+          <>
+            {offers.length > 1 && <PackPicker offers={offers} quantity={quantity} onChange={setQuantity} />}
+            <div className={cn("flex items-center gap-3", offers.length > 1 && "max-lg:hidden")}>
+              <QuantityStepper quantity={quantity} stock={stock} onChange={setQuantity} />
+              <Button size="lg" onClick={buyNow} className="hidden flex-1 lg:inline-flex">Comprar agora</Button>
+              <Button size="lg" variant="outline" onClick={add} className="flex-1 px-4 lg:flex-none lg:px-6"><ShoppingBag /> No carrinho</Button>
+              <span className="hidden lg:block"><FavoriteButton produtoId={product.id} /></span>
+            </div>
+            {stock <= 5 && <p className="font-body text-sm text-brown">{stock === 1 ? "Resta 1 unidade" : `Restam ${stock} unidades`} no estoque.</p>}
+          </>
+        ) : (
+          <div className="space-y-3">
+            <p className="font-body text-base text-brown">Este café acabou. Deixe seu e-mail e a gente avisa quando chegar.</p>
+            <BackInStockNotify produtoId={product.id} produtoNome={product.nome} />
           </div>
-        </fieldset>
-      )}
+        )}
 
-      {monthly ? (
-        <MonthlyOffer slug={product.slug} grind={grind} />
-      ) : available ? (
-        <>
-          {offers.length > 1 && <PackPicker offers={offers} quantity={quantity} onChange={setQuantity} />}
-          <div className="mt-4 flex items-center gap-3 lg:mt-6">
-            <QuantityStepper quantity={quantity} stock={stock} onChange={setQuantity} />
-            <Button size="lg" onClick={buyNow} className="hidden flex-1 lg:inline-flex">Comprar agora</Button>
-            <Button size="lg" variant="outline" onClick={add} className="flex-1 px-4 lg:flex-none lg:px-6"><ShoppingBag /> No carrinho</Button>
-            <FavoriteButton produtoId={product.id} />
-          </div>
-          {stock <= 5 && <p className="mt-3 font-body text-sm text-brown">{stock === 1 ? "Resta 1 unidade" : `Restam ${stock} unidades`} no estoque.</p>}
-        </>
-      ) : (
-        <div className="mt-7 space-y-3">
-          <p className="font-body text-base text-brown">Este café acabou. Deixe seu e-mail e a gente avisa quando chegar.</p>
-          <BackInStockNotify produtoId={product.id} produtoNome={product.nome} />
-        </div>
-      )}
-
-      {isCoffee(product) && !inClub && (
-        <div className="mt-6 border-t border-cream-500">
-          <RowLink to="/assinatura" photo={CLUB_PHOTO.url} title="Quer receber todo mês?" text={`Clube a partir de ${formatBRL(CLUB_FROM_PRICE)}, com frete incluído`} />
-        </div>
-      )}
-
-      {available && !monthly && (
-        <div className={isCoffee(product) && !inClub ? "" : "mt-6"}>
-          <ShippingCalculator produtoId={product.id} varianteId={variant?.id || null} quantidade={quantity} precoUnitario={current} />
-        </div>
-      )}
+        {isCoffee(product) && !inClub && (
+          <Link to="/assinatura" className="flex min-h-11 items-center gap-3 rounded-2xl bg-cherry px-3 py-1.5 max-lg:[@media(max-height:690px)]:hidden font-body leading-tight text-cream-100">
+            <span className="block h-10 w-12 shrink-0"><PackPhoto art={CLUB_ART} sizes="3rem" /></span>
+            <span className="min-w-0 flex-1 text-[15px]"><strong className="font-semibold text-label">Quer receber todo mês?</strong> Clube desde {formatBRL(CLUB_FROM_PRICE)}, com frete</span>
+          </Link>
+        )}
+      </div>
 
       <ActionBar
         value={monthly ? `${formatBRL(monthlyFrom.price)} por mês` : formatBRL(current * quantity)}
         detail={monthly ? "1 pacote, frete incluído" : available ? `${formatBRL(cartPixTotal(current * quantity, 0))} no Pix` : "Sem estoque agora"}
       >
         {monthly ? <Button asChild><Link to={clubLink(monthlyFrom.tipo, product.slug, grind)}>Assinar</Link></Button>
-          : available ? <Button onClick={buyNow}>Comprar</Button>
+          : available ? (
+            <>
+              <button type="button" onClick={add} aria-label="Pôr no carrinho" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-label/60 text-label transition-colors active:bg-white/10"><ShoppingBag className="h-5 w-5" aria-hidden="true" /></button>
+              <Button onClick={buyNow} className="px-5">Comprar</Button>
+            </>
+          )
           : <Button asChild variant="outline"><Link to="/cafes">Ver outros</Link></Button>}
       </ActionBar>
     </div>

@@ -18,7 +18,7 @@ let check: () => Promise<boolean>;
 const Probe = () => {
   const cart = useCart();
   check = cart.validatePricesNow;
-  return <ul>{cart.items.map((item) => <li key={item.produtoId}>{item.nome} {item.preco}</li>)}</ul>;
+  return <ul>{cart.items.map((item) => <li key={item.produtoId}>{item.nome} {item.preco} × {item.quantidade}</li>)}</ul>;
 };
 
 describe("cart price check", () => {
@@ -37,6 +37,20 @@ describe("cart price check", () => {
     await waitFor(() => expect(screen.queryByText(/LR Cacau/)).toBeNull());
     expect(screen.getByText(/LR Mel/)).toBeInTheDocument();
     expect(db.info).toHaveBeenCalledWith(expect.stringContaining("LR Cacau"));
+  });
+
+  it("should take out what is no longer on sale, even for the team, who still sees it in the catalogue", async () => {
+    db.rows = { produtos: [{ id: "mel", preco: 79.9, preco_promocional: null, ativo: true, estoque: 9999 }, { id: "cacau", preco: 39.9, preco_promocional: null, ativo: false, estoque: 9999 }] };
+    render(<CartProvider><Probe /></CartProvider>);
+    await waitFor(() => expect(screen.queryByText(/LR Cacau/)).toBeNull());
+    expect(screen.getByText(/LR Mel/)).toBeInTheDocument();
+  });
+
+  it("should bring the quantity down to what is in stock", async () => {
+    localStorage.setItem("laregence_cart", JSON.stringify([{ ...ITEMS[0], quantidade: 99 }]));
+    db.rows = { produtos: [{ id: "mel", preco: 79.9, preco_promocional: null, ativo: true, estoque: 6 }] };
+    render(<CartProvider><Probe /></CartProvider>);
+    await waitFor(() => expect(screen.getByText(/LR Mel/)).toHaveTextContent("× 6"));
   });
 
   it("should not empty the cart when the store cannot be reached", async () => {

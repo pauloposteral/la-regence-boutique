@@ -1,7 +1,11 @@
+La Regence Cartaz (la-regence-cartaz.woff2) is a modified version of Anton, renamed: every corner is filled by a little ink, as in letters
+printed by silk screen on a coffee sack. Made for Cafe La Regence on 25/12/2026 with scripts/fonts/la_regence_cartaz.py, under this same license.
+
 La Regence Display (la-regence-display.woff2) is a modified version of Playfair Display Black, renamed as the
 license asks: the acute accents are coffee beans and the stylistic set ss01 turns the letter "o" into a whole bean.
-Made for Cafe La Regence on 25/12/2026 with scripts/fonts/la_regence_display.py, under this same license.
+Made for Cafe La Regence on 25/12/2026 with scripts/fonts/la_regence_display.py, under this same license. Kept for the e-mails already sent.
 
+Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display)
 Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
 

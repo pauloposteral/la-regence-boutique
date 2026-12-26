@@ -49,10 +49,10 @@ export const CLUB_TABLE: StoreTable = {
   head: ["", "Uma vez", "Clube"],
   rows: [
     ["Frete", `Grátis desde ${reais(FREE_SHIPPING.saoPaulo)} em SP e ${reais(FREE_SHIPPING.brazil)} fora`, "Sempre incluído"],
-    ["Quantidade", "A partir de 1 pacote", `${CLUB_PLANS.map((plan) => plan.packs).join(", ").replace(/, (\d+)$/, " ou $1")} pacotes de 250 g`],
-    ["Pagamento", "Pix com 10% a menos, ou cartão", "Cartão, uma vez por mês"],
-    ["Conta na loja", "Não precisa", "Precisa, para acompanhar e cancelar"],
-    ["Fidelidade", "Não tem", "Não tem, e cancelar não tem multa"],
+    ["Pacotes", "Quantos quiser", `${CLUB_PLANS.map((plan) => plan.packs).join(", ").replace(/, (\d+)$/, " ou $1")} por mês`],
+    ["Pagar com", "Pix, 10% a menos, ou cartão", "Cartão, todo mês"],
+    ["Conta", "Não precisa", "Precisa"],
+    ["Cancelar", "Até o envio", "Quando quiser, sem multa"],
   ],
 };
 
@@ -61,6 +61,10 @@ const ROASTS: Record<string, string> = { clara: "Clara", media: "Média", media_
 const BEANS: Record<string, string> = { "lr-caramelo-250g": "Microlote 100% arábica, origem única", "lr-mel-500g": "Arábica Catucaí Amarelo, de Campestre, MG" };
 
 const gramsOf = (name: string): number | null => { const found = name.match(/(\d+)\s*g\b/i); return found ? Number(found[1]) : null; };
+/** What the pack says about the bean, for a coffee whose origin is not in the catalogue. */
+export const beanOf = (slug: string): string | null => BEANS[slug] ?? null;
+/** @example cupsOf("LR Caramelo 250g") // 25 */
+export const cupsOf = (name: string): number | null => { const grams = gramsOf(name); return grams ? Math.round(grams / GRAMS_PER_CUP) : null; };
 type Comparable = Pick<Produto, "slug" | "nome" | "preco" | "preco_promocional" | "tipo_torra">;
 
 /**
@@ -70,12 +74,12 @@ type Comparable = Pick<Produto, "slug" | "nome" | "preco" | "preco_promocional" 
 export function coffeesTable(coffees: readonly Comparable[]): StoreTable | null {
   if (coffees.length < 2) return null;
   const price = (coffee: Comparable) => effectivePrice(coffee.preco, coffee.preco_promocional);
-  const cups = (coffee: Comparable) => { const grams = gramsOf(coffee.nome); return grams ? Math.round(grams / GRAMS_PER_CUP) : null; };
+  const cups = (coffee: Comparable) => cupsOf(coffee.nome);
   const lines: [string, (coffee: Comparable) => string | null][] = [
     ["Rende", (coffee) => { const total = cups(coffee); return total ? `${total} xícaras` : null; }],
     ["Por xícara", (coffee) => { const total = cups(coffee); return total ? formatBRL(price(coffee) / total) : null; }],
     ["Torra", (coffee) => (coffee.tipo_torra ? ROASTS[coffee.tipo_torra] ?? null : null)],
-    ["Grão", (coffee) => BEANS[coffee.slug] ?? null],
+    ["Grão", (coffee) => beanOf(coffee.slug)],
   ];
   const rows = lines.map(([label, read]) => [label, ...coffees.map(read)]).filter((row): row is string[] => row.every((value) => value !== null));
   return { caption: "Os cafés lado a lado", head: ["", ...coffees.map((coffee) => coffeeName(coffee.nome))], rows };

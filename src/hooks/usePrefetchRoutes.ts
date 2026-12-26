@@ -2,7 +2,6 @@ import { useEffect, useCallback } from "react";
 const ROUTE_LOADERS: Record<string, () => Promise<unknown>> = {
   "/cafes": () => import("@/pages/CafesPage"),
   "/cafe": () => import("@/pages/ProdutoPage"),
-  "/checkout": () => import("@/pages/CheckoutPage"),
   "/assinatura": () => import("@/pages/AssinaturaPage"),
   "/auth": () => import("@/pages/AuthPage"),
 };

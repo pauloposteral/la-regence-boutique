@@ -33,7 +33,7 @@ const Layout = ({ children, actionBar = false }: LayoutProps) => {
   }, [location.pathname]);
   
   return (
-    <div className={cn("flex min-h-screen flex-col", actionBar && "with-action-bar")}>
+    <div className={cn("one-screen flex min-h-screen flex-col", actionBar && "with-action-bar")}>
       {/* Skip to content (accessibility) */}
       <a href="#main-content" className="skip-to-content">Ir para o conteúdo</a>
       <Header />
@@ -41,8 +41,6 @@ const Layout = ({ children, actionBar = false }: LayoutProps) => {
         {children}
       </main>
       <Footer />
-      {/* The ground of the foot goes on under the bar of the phone. */}
-      <div aria-hidden="true" className="h-[var(--bottom-nav)] bg-plum lg:hidden" />
       <TiaoGuide />
       <CartDrawer />
       {!actionBar && <BottomNav />}

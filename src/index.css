@@ -1,6 +1,6 @@
 /* The store's own faces, served from this domain: no third-party request before the first paint. */
-/* La Regence Display is the house's letter: one heavy weight, coffee beans for accents. The range keeps browsers from thickening it again. */
-@font-face { font-family: "La Regence Display"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("/fonts/la-regence-display.woff2") format("woff2"); }
+/* La Regence Cartaz is the letter of titles, names and prices: Anton with silk-screen corners (scripts/fonts/la_regence_cartaz.py). It has one weight, never thickened by the browser. */
+@font-face { font-family: "La Regence Cartaz"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/la-regence-cartaz.woff2") format("woff2"); }
 @font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2"); }
 
 @tailwind base;
@@ -9,18 +9,18 @@
 
 @layer base {
   :root {
-    /* Warm gold and brown, the colors the store has had since March 2026. Gold is the button; espresso is the cinema. */
-    --background: 37 33% 97%;
-    --foreground: 30 28% 15%;
+    /* The colors of the crest and of the LR Caramelo pack, with one gold. Gold is the button; the plum-black is the cinema. */
+    --background: 40 45% 97%;
+    --foreground: 345 18% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 30 28% 15%;
+    --card-foreground: 345 18% 15%;
 
     --popover: 36 30% 99%;
-    --popover-foreground: 30 28% 15%;
+    --popover-foreground: 345 18% 15%;
 
-    --primary: 38 45% 58%;
-    --primary-foreground: 30 40% 9%;
+    --primary: 37.7 87.3% 50.4%;
+    --primary-foreground: 290 28% 11%;
 
     --secondary: 37 28% 92%;
     --secondary-foreground: 32 29% 24%;
@@ -41,19 +41,23 @@
     --radius: 0.5rem;
 
     /* Custom tokens */
-    --bottom-nav: calc(3.75rem + max(env(safe-area-inset-bottom, 0px), 0.5rem));
-    --header: 4rem;
-    --gold: 38 45% 58%;
-    --gold-light: 39 52% 67%;
-    --gold-dark: 37 38% 48%;
-    --gold-ink: 34 47% 29%;
+    /* Where the content starts on the computer: the same place as the first word of the menu. */
+    --edge: max(4.5vw, calc(50% - 45rem + 4.5vw));
+    --bottom-nav: calc(4rem + max(env(safe-area-inset-bottom, 0px), 0.5rem));
+    --header: 4.75rem;
+    /* One gold in the whole store: the orange gold of the crest, which is also the marigold of the pack.
+       WHY: the khaki gold of before stood beside the marigold as a second gold, and the two dulled each other. */
+    --gold: 37.7 87.3% 50.4%;
+    --gold-light: 41 88% 64%;
+    --gold-dark: 35 84% 43%;
+    --gold-ink: 29 74% 28%;
     --focus: 30 32% 20%;
-    --scrim: 30 35% 8%;
+    --scrim: 290 30% 7%;
     --cream: 37 33% 97%;
     --cream-dark: 33 22% 78%;
     --photo: 34 32% 88%;
-    --espresso: 30 35% 8%;
-    --espresso-light: 30 28% 15%;
+    --espresso: 290 28% 9%;
+    --espresso-light: 290 24% 16%;
     --mocha: 30 24% 38%;
     --latte: 30 20% 55%;
     /* The colors printed on the LR Caramelo pack: the aubergine bag, the marigold base, the cherries, the leaves and the paper label.
@@ -62,12 +66,13 @@
     --plum-soft: 268 26% 93%;
     --marigold: 37.7 87.3% 50.4%;
     --marigold-soft: 41 88% 88%;
-    --cherry: 0.4 73.2% 38%;
+    --cherry: 356 68% 34%;
     --cherry-soft: 10 62% 93%;
     --leaf: 163.6 44.9% 19.2%;
-    --leaf-soft: 138 24% 88%;
+    --leaf-soft: 90 22% 88%;
     --leaf-light: 152 27% 38%;
     --label: 42 66% 76%;
+    --paper: 42 66% 90%;
     --success: 142 50% 30%;
     --success-foreground: 0 0% 100%;
 
@@ -88,12 +93,14 @@
     @apply border-border;
   }
 
+  /* WHY: no 300 ms wait and no gray flash on what the thumb presses. */
+  a, button, summary, label, input, select, textarea, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   html {
     overflow-x: clip;
   }
 
   @media (min-width: 1024px) {
-    :root { --header: 5rem; }
+    :root { --header: 6rem; }
   }
 
   body {
@@ -109,18 +116,17 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
-    font-feature-settings: "lnum" 1;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-wrap: balance;
-    font-weight: 700;
-    letter-spacing: -0.005em;
+    font-weight: 400;
+    font-synthesis: none;
   }
   :is(h1, h2, h3, h4, h5, h6):is(.font-body, :has(> .font-body)) { letter-spacing: 0; }
   .font-mono { letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
   /* Responsive typography */
   h1 { font-size: 2.25rem; line-height: 1.02; }
-  h2 { font-size: 1.75rem; line-height: 1.08; }
+  h2 { font-size: 1.75rem; line-height: 1.12; }
   h3 { font-size: 1.25rem; line-height: 1.15; }
   @media (min-width: 1024px) {
     h1 { font-size: 3.5rem; }
@@ -219,39 +225,6 @@
     }
   }
 
-  /* Micro-animations */
-  .btn-hover {
-    @apply transition-all duration-300;
-  }
-  .btn-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px hsl(var(--gold) / 0.2);
-  }
-  .btn-hover:active {
-    transform: translateY(0) scale(0.98);
-  }
-
-  /* Card hover lift */
-  .card-tilt {
-    transition: transform 0.4s ease, box-shadow 0.4s ease;
-  }
-  .card-tilt:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 40px -12px hsl(var(--gold) / 0.12);
-  }
-
-  /* Parallax background */
-  .parallax-bg {
-    background-attachment: fixed;
-    background-size: cover;
-    background-position: center;
-  }
-  @media (max-width: 768px) {
-    .parallax-bg {
-      background-attachment: scroll;
-    }
-  }
-
   /* Safe area for bottom nav on mobile */
   .pb-safe {
     padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem);
@@ -260,6 +233,24 @@
   /* The bar of the page is a little taller than the store menu it replaces. */
   .with-action-bar {
     --bottom-nav: calc(4.25rem + max(env(safe-area-inset-bottom, 0px), 0.5rem));
+  }
+
+  /*
+   * One screen (Paulo, 25/12/2026: "todas sem scroll"). On the phone a page is as tall as the glass: the header, one subject and the bar.
+   * What does not fit goes to the side (Deck, Pages), never down. The foot of the store lives in the menu.
+   */
+  @media (max-width: 1023px) {
+    .one-screen { height: 100svh; height: 100dvh; min-height: 0; overflow: hidden; }
+    /* Lists that grow with the customer, like the orders, move inside the page: the header and the bar stay. */
+    .one-screen > main { display: flex; flex-direction: column; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; padding-bottom: var(--bottom-nav); }
+    .one-screen > footer { display: none; }
+    /* On the smallest phones there is no room for one subject: the panel keeps its size and moves inside itself. */
+    @media (max-height: 610px) { .one-screen [data-deck] > li > * { min-height: 27.5rem; } }
+    /* A text that turns like a book: the browser breaks it into columns of one screen each. */
+    .book { columns: 1; column-gap: 2.5rem; column-fill: auto; }
+    .book :is(h1, h2, h3, caption) { break-after: avoid; }
+    .book :is(h1, h2, h3, table, tr, li, figure, blockquote, form, .stamp-paper, .keep) { break-inside: avoid; }
+    .book p { orphans: 3; widows: 3; }
   }
 
   /* Gold glow effect */
@@ -302,9 +293,40 @@
 
 @layer components {
   /* La Regence Display carries names and titles; lining figures keep prices level with the text. */
-  .font-display { font-weight: 700; letter-spacing: -0.005em; font-feature-settings: "lnum" 1; font-synthesis: none; }
-  /* The "o" as a whole bean. WHY only in large titles: small, the crease closes and the word is harder to read. */
-  .beans { font-feature-settings: "lnum" 1, "ss01" 1; }
+  .font-display { font-weight: 400; font-synthesis: none; }
+
+  /*
+   * The scale of the store: seven steps, and no other size for the poster letter.
+   * Titles shout in capitals; names, questions and prices speak in lower case. Never under 20px, where the letter closes.
+   * WHY the open lines: in Portuguese the capitals carry accents, which touch the line above.
+   */
+  .type-hero, .type-page, .type-section, .type-article, .type-sub, .type-name, .type-price, .type-tab, .type-tile { @apply font-display; font-weight: 400; font-synthesis: none; text-wrap: balance; }
+  .type-hero, .type-page, .type-section { text-transform: uppercase; }
+  .type-hero { font-size: clamp(3.5rem, min(21.5vw, 12.2svh), 7rem); line-height: 1.13; }
+  .type-page { font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1.16; }
+  .type-article { font-size: clamp(2.35rem, 10.6vw, 3.5rem); line-height: 1.12; }
+  .type-section { font-size: 2.125rem; line-height: 1.18; }
+  .type-sub { font-size: 1.625rem; line-height: 1.16; }
+  .type-name { font-size: 1.375rem; line-height: 1.16; }
+  .type-price { font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .type-tab { font-size: 1.25rem; line-height: 1; }
+  /* The name of a coffee in a third of the phone, always in one line. */
+  .type-tile { font-size: clamp(1rem, 4.85vw, 1.375rem); line-height: 1.1; }
+  @media (min-width: 1024px) {
+    .type-hero { font-size: clamp(4.5rem, min(9.6vw, 14svh), 10rem); }
+    .type-page { font-size: clamp(4.5rem, 6.4vw, 6.75rem); }
+    .type-article { font-size: clamp(3.25rem, 4.2vw, 4.5rem); }
+    .type-section { font-size: 3.25rem; }
+    .type-sub { font-size: 2.125rem; }
+    .type-name { font-size: 1.75rem; }
+    .type-price { font-size: 2.125rem; }
+    .type-tile { font-size: 1.625rem; }
+  }
+
+  /* Icons on the dark ground of the pack: one color at rest, the detail in gold when chosen or touched. */
+  .nav-icon { --detail: hsl(var(--label) / 0.55); --hole: hsl(var(--plum)); }
+  .nav-icon-on, .nav-icon:active { --detail: hsl(var(--marigold)); }
+  @media (hover: hover) { .nav-icon:hover { --detail: hsl(var(--marigold)); } }
 
   /* The edge of the label on the pack, bitten like a stamp. It divides colors: at the foot of an opening and around a table. */
   .stamp-foot { --bite: 6px; -webkit-mask: radial-gradient(circle var(--bite) at 50% 100%, #0000 97%, #000) 50% 100% / 20px 100% repeat-x; mask: radial-gradient(circle var(--bite) at 50% 100%, #0000 97%, #000) 50% 100% / 20px 100% repeat-x; }

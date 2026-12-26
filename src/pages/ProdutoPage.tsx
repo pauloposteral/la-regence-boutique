@@ -1,37 +1,38 @@
 import { useEffect } from "react";
-import { Navigate, useParams } from "react-router-dom";
-import AlbumFrame from "@/components/album/AlbumFrame";
+import { Link, Navigate, useParams } from "react-router-dom";
+import Deck, { type DeckPanel } from "@/components/layout/Deck";
+import PackPhoto from "@/components/product/PackPhoto";
 import ProductBuyBox from "@/components/product/ProductBuyBox";
-import ProductFacts from "@/components/product/ProductFacts";
+import { AboutPanel, BrewPanel, DeliveryPanel, SheetPanel } from "@/components/product/ProductPanels";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductReviews from "@/components/product/ProductReviews";
 import ShareButtons from "@/components/product/ShareButtons";
+import ShippingCalculator from "@/components/product/ShippingCalculator";
 import Layout from "@/components/layout/Layout";
-import RowLink from "@/components/RowLink";
 import SEOBreadcrumb from "@/components/SEOBreadcrumb";
 import SEOHead from "@/components/SEOHead";
+import { useAuth } from "@/hooks/useAuth";
 import { useProdutoRatings } from "@/hooks/useProdutoRatings";
 import { useProdutoBySlug, useProdutos } from "@/hooks/useProdutos";
 import { trackViewItem } from "@/lib/analytics";
-import { isAvailable, sortForStorefront } from "@/lib/catalog";
+import { coffeeName, isAvailable, isCoffee, sortForStorefront } from "@/lib/catalog";
 import { formatBRL } from "@/lib/money";
 import { listNotes } from "@/lib/notes";
+import { packArt } from "@/lib/packArt";
 import { productJsonLd } from "@/lib/productJsonLd";
 import { seoPage } from "@/lib/seoPages";
 import { STORE, absoluteUrl } from "@/lib/storeInfo";
+import { TONES } from "@/lib/tones";
+import { cn } from "@/lib/utils";
 
-const MAX_RELATED = 3;
+const MAX_RELATED = 2;
 
 const ProductSkeleton = () => (
   <Layout actionBar>
-    <AlbumFrame photo={<div className="h-full w-full animate-pulse bg-cream-400 motion-reduce:animate-none" />}>
-      <div className="animate-pulse space-y-4 motion-reduce:animate-none" aria-busy="true" aria-label="Carregando o produto">
-        <div className="h-12 w-4/5 rounded-lg bg-cream-300" />
-        <div className="h-6 w-1/2 rounded bg-cream-300" />
-        <div className="h-10 w-40 rounded bg-cream-300" />
-        <div className="h-24 rounded-xl bg-cream-300" />
-      </div>
-    </AlbumFrame>
+    <div className="flex min-h-0 flex-1 animate-pulse flex-col motion-reduce:animate-none lg:grid lg:h-[calc(100dvh-var(--header))] lg:grid-cols-2" aria-busy="true" aria-label="Carregando o produto">
+      <div className="min-h-[9rem] flex-1 bg-cream-400" />
+      <div className="space-y-3 p-4 lg:p-[4.5vw]">{[0, 1, 2].map((i) => <div key={i} className="h-20 rounded-xl bg-cream-300" />)}</div>
+    </div>
   </Layout>
 );
 
@@ -40,6 +41,7 @@ const ProdutoPage = () => {
   const { data: product, isLoading, error } = useProdutoBySlug(slug);
   const { data: allProducts = [] } = useProdutos();
   const { data: ratings } = useProdutoRatings();
+  const { user } = useAuth();
 
   useEffect(() => {
     if (!product) return;
@@ -53,6 +55,36 @@ const ProdutoPage = () => {
   const related = sortForStorefront(allProducts.filter((item) => item.id !== product.id && isAvailable(item))).slice(0, MAX_RELATED);
   const seo = seoPage(`/cafe/${product.slug}`);
   const notes = product.notas_sensoriais?.length ? ` com notas de ${listNotes(product.notas_sensoriais)}` : "";
+
+  const price = Number(product.preco_promocional ?? product.preco);
+  const coffee = isCoffee(product);
+  const rated = (ratings?.[product.id]?.total ?? 0) > 0;
+  const also = related.length > 0 && (
+    <section className="shrink-0">
+      <h2 className="type-tab text-plum lg:!text-2xl">Leve também</h2>
+      <ul className="mt-2 grid grid-cols-2 gap-2">
+        {related.map((item) => {
+          const tone = TONES[packArt(item.slug)?.ground ?? "plum"];
+          return (
+            <li key={item.id}>
+              <Link to={`/cafe/${item.slug}`} className={cn("flex min-h-[4.25rem] items-center gap-2.5 rounded-2xl px-2.5 py-1.5 font-body leading-tight", tone.ground, tone.text)}>
+                <span className="block h-14 w-10 shrink-0"><PackPhoto slug={item.slug} photo={item.imagens?.[0]?.url} sizes="3rem" /></span>
+                <span className="min-w-0"><strong className="type-tab block">{coffeeName(item.nome)}</strong><span className="mt-1 block text-[15px] font-semibold tabular-nums">{formatBRL(item.preco_promocional ?? item.preco)}</span></span>
+              </Link>
+            </li>
+          );
+        })}
+        {related.length === 1 && <li className="flex items-center justify-center rounded-2xl border border-cream-600"><ShareButtons compact url={`/cafe/${product.slug}`} title={product.nome} /></li>}
+      </ul>
+    </section>
+  );
+  const panels: DeckPanel[] = [
+    { id: "comprar", label: "Comprar", content: <ProductBuyBox key={product.id} product={product} /> },
+    { id: "sobre", label: "Sobre", content: <AboutPanel product={product} /> },
+    ...(coffee ? [{ id: "ficha", label: "Ficha", content: <SheetPanel product={product}>{also}</SheetPanel> }, { id: "preparo", label: "Preparo", content: <BrewPanel /> }] : []),
+    { id: "entrega", label: "Entrega", content: <DeliveryPanel calculator={(rules) => (isAvailable(product) && Number.isFinite(price) ? <ShippingCalculator produtoId={product.id} quantidade={1} precoUnitario={price}>{rules}</ShippingCalculator> : rules)} /> },
+    ...(rated || user ? [{ id: "opinioes", label: "Opiniões", content: <div className="px-4 pb-6 pt-4 lg:px-[4.5vw] lg:pt-8"><ProductReviews produtoId={product.id} /></div> }] : []),
+  ];
 
   return (
     <Layout actionBar>
@@ -70,23 +102,10 @@ const ProdutoPage = () => {
         { name: product.nome, url: absoluteUrl(`/cafe/${product.slug}`) },
       ]} />
 
-      <AlbumFrame photo={<ProductGallery images={product.imagens || []} productName={product.nome} />}>
-        <ProductBuyBox key={product.id} product={product} />
-        <div className="mt-12 lg:mt-20"><ProductFacts product={product} /></div>
-        <section className="mt-12 lg:mt-16"><ProductReviews produtoId={product.id} /></section>
-        {related.length > 0 && (
-          <section className="mt-12 lg:mt-16">
-            <h2 className="mb-2 font-display text-3xl text-brown-dark lg:text-4xl">Leve também</h2>
-            <ul className="divide-y divide-cream-500 border-y border-cream-500">
-              {related.map((item) => (
-                <li key={item.id}><RowLink to={`/cafe/${item.slug}`} photo={item.imagens?.[0]?.url} title={item.nome} text={formatBRL(item.preco_promocional ?? item.preco)} /></li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <div className="mt-8"><ShareButtons url={`/cafe/${product.slug}`} title={product.nome} /></div>
-      </AlbumFrame>
-
+      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:h-[calc(100dvh-var(--header))] lg:min-h-[43rem] lg:flex-none lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
+        <div className="relative hidden min-h-0 overflow-hidden bg-photo lg:block"><ProductGallery slug={product.slug} images={product.imagens || []} productName={product.nome} /></div>
+        <Deck key={product.id} label={product.nome} tone="plum" everywhere panels={panels} />
+      </div>
     </Layout>
   );
 };

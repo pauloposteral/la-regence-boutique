@@ -4,7 +4,7 @@ import Layout from "@/components/layout/Layout";
 import Notice from "@/components/Notice";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
-import { quickOrderLink } from "@/lib/quickBuy";
+import { CART_LINK, quickOrderLink } from "@/lib/quickBuy";
 import { whatsappUrl } from "@/lib/storeInfo";
 
 const REASONS = [
@@ -24,13 +24,13 @@ const PagamentoErroPage = () => {
         pose="atencao"
         title="O pagamento não passou"
         footnote={
-          <ul className="divide-y divide-cream-500 border-y border-cream-500 mt-8 text-left font-body text-base leading-snug text-brown">
-            {REASONS.map((reason) => <li key={reason} className="py-3">{reason}</li>)}
+          <ul className="mt-4 divide-y divide-cream-500 border-y lg:mt-6 border-cream-500 text-left max-lg:[@media(max-height:740px)]:hidden font-body text-[15px] leading-snug text-brown lg:text-base">
+            {REASONS.map((reason) => <li key={reason} className="py-2 lg:py-3">{reason}</li>)}
           </ul>
         }
         actions={
           <>
-            <Button asChild size="lg"><Link to={quickOrder ?? "/checkout"}>Tentar de novo</Link></Button>
+            <Button asChild size="lg"><Link to={quickOrder ?? CART_LINK}>Tentar de novo</Link></Button>
             <Button asChild size="lg" variant="outline">
               <a href={whatsappUrl(`Oi! Tive um problema no pagamento${order ? ` do pedido ${order}` : ""}.`)} target="_blank" rel="noopener noreferrer"><MessageCircle /> Falar com a equipe</a>
             </Button>

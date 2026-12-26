@@ -33,7 +33,7 @@ describe("TV playback", () => {
   });
   it('does not resume an operator-paused video when entering fullscreen', async () => {
     render(<TVPlayer videos={videos} />);
-    const stage=screen.getByLabelText('TV La Régence');
+    const stage=screen.getByLabelText('TV La Regence');
     stage.requestFullscreen=vi.fn().mockResolvedValue(undefined);
     fireEvent.click(screen.getByRole('button',{name:'Pausar'}));
     const calls=vi.mocked(HTMLMediaElement.prototype.play).mock.calls.length;

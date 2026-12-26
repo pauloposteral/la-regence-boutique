@@ -29,7 +29,7 @@ const ActiveSubscription = ({ subscription, linkToShipments = true }: ActiveSubs
 
   return (
     <div className="max-w-2xl">
-      <h2 className="font-display text-[2rem] leading-tight text-brown-dark lg:text-5xl">{TITLES[subscription.status]}</h2>
+      <h2 className="type-section text-plum">{TITLES[subscription.status]}</h2>
       <div className="mt-5">
         <FactList
           facts={[

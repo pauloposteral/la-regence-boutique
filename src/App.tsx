@@ -10,6 +10,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import QuickBuy from "@/components/quickbuy/QuickBuy";
 import { basketsUrl } from "@/lib/basketsShortcut";
+import { CART_LINK } from "@/lib/quickBuy";
 
 // Eager: critical path
 import Index from "./pages/Index";
@@ -18,7 +19,6 @@ const ProdutoPage = lazy(() => import("./pages/ProdutoPage"));
 import NotFound from "./pages/NotFound";
 
 // Lazy: secondary pages
-const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const ContaPage = lazy(() => import("./pages/ContaPage"));
@@ -51,6 +51,7 @@ const AdminClientes = lazy(() => import("./pages/admin/AdminClientes"));
 const AdminBlog = lazy(() => import("./pages/admin/AdminBlog"));
 const AdminCollections = lazy(() => import("./pages/admin/AdminCollections"));
 const AdminNovidades = lazy(() => import("./pages/admin/AdminNovidades"));
+const AdminPrecos = lazy(() => import("./pages/admin/AdminPrecos"));
 const AdminFreteGratis = lazy(() => import("./pages/admin/AdminFreteGratis"));
 
 const LazyPolitica = lazy(() => import("./pages/InstitucionalPages").then(m => ({ default: m.PoliticaPrivacidadePage })));
@@ -73,7 +74,7 @@ const queryClient = new QueryClient({
 
 const Loading = () => (
   <div className="flex min-h-screen items-center justify-center bg-background" role="status" aria-label="Carregando">
-    <img src="/images/logo/la-regence.svg" alt="" width={96} height={75} className="w-24 animate-pulse opacity-60" />
+    <img src="/images/logo/la-regence-original-240.webp" alt="" width={96} height={83} className="w-24 animate-pulse opacity-60" />
   </div>
 );
 
@@ -115,7 +116,8 @@ const App = () => (
                   <Route path="/video/enviar" element={<VideoUploadPage />} />
                   <Route path="/cafes" element={<CafesPage />} />
                   <Route path="/cafe/:slug" element={<ProdutoPage />} />
-                  <Route path="/checkout" element={<CheckoutPage />} />
+                  {/* The address the e-mails know. The purchase now happens in a window over the store. */}
+                  <Route path="/checkout" element={<Navigate replace to={CART_LINK} />} />
                   <Route path="/auth" element={<AuthPage />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                   <Route path="/conta" element={<ProtectedRoute><ContaPage /></ProtectedRoute>} />
@@ -148,6 +150,7 @@ const App = () => (
                     <Route path="categorias" element={<AdminCategorias />} />
                     <Route path="cupons" element={<AdminCupons />} />
                     <Route path="frete-gratis" element={<AdminFreteGratis />} />
+                    <Route path="precos" element={<AdminPrecos />} />
                     <Route path="banners" element={<AdminBanners />} />
                     <Route path="assinaturas" element={<AdminAssinaturas />} />
                     <Route path="clientes" element={<AdminClientes />} />

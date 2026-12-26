@@ -1,6 +1,7 @@
-# Compra rápida
+# Compra
 
-Três passos em uma janela sobre a página: café, entrega, pagamento. Código em `src/components/quickbuy`, regras em `src/hooks/useQuickPurchase.ts`.
+Uma janela só, sobre qualquer página: café, entrega (endereço e quem recebe) e pagamento. Código em `src/components/quickbuy`, regras em
+`src/hooks/useQuickPurchase.ts`. O carrinho abre a mesma janela em `/?comprar=carrinho`, e `/checkout` leva para lá.
 
 ## Endereço que abre a compra
 
@@ -12,14 +13,18 @@ Três passos em uma janela sobre a página: café, entrega, pagamento. Código e
 
 ## O que o servidor faz
 
-Nada mudou no servidor. A janela usa `calcular-frete` e `create-checkout-payment`, que recalculam preço, estoque, desconto e frete. Total diferente do
-mostrado volta como `total_drift` e nada é cobrado. O pedido só é pago pelo webhook do Stripe.
+`calcular-frete` e `create-checkout-payment` recalculam preço, estoque, desconto e frete. Total diferente do mostrado volta como `total_drift` e nada é cobrado.
+O pedido só vira pago em `_shared/orderPaid.ts`, uma vez, chamado pelo webhook do Stripe ou por `payment-status`.
 
-## Pix, cartão e carteiras
+## Pagar dentro da loja
 
-- Pix e cartão abrem a página do Stripe. Nela, o Apple Pay e o Google Pay aparecem junto do cartão quando o aparelho tem a carteira, sem configuração extra.
-- Pagar sem sair da loja (Apple Pay dentro da janela) pede a chave pública do Stripe da La Regence e o registro do domínio em
-  Configurações > Domínios de métodos de pagamento.
+A página manda `dentro: true`. Um servidor antigo ignora isso e devolve o endereço da página do Stripe; a janela aceita os dois.
+
+- **Pix**: o servidor cria e confirma um PaymentIntent e devolve o código e a imagem. A janela pergunta a `payment-status` até o dinheiro chegar.
+- **Cartão, Apple Pay e Google Pay**: só com a chave pública do Stripe da La Regence no segredo `STRIPE_PUBLISHABLE_KEY` das funções (começa com `pk_live_`).
+  Sem ela, o cartão continua abrindo a página do Stripe. Apple Pay e Google Pay também pedem o domínio registrado no Stripe, em Configurações > Domínios de
+  métodos de pagamento.
+- O webhook precisa receber `checkout.session.completed`, `payment_intent.succeeded` e `payment_intent.payment_failed`.
 
 ## Serviços de endereço
 
@@ -28,9 +33,3 @@ mostrado volta como `total_drift` e nada é cobrado. O pedido só é pago pelo w
 | ViaCEP | CEP e busca por rua | Primeiro a responder |
 | BrasilAPI | CEP | Se o ViaCEP falhar ou passar de 1,5 segundo |
 | Photon (OpenStreetMap) | Rua pela posição do aparelho | Só depois do toque em "Usar minha localização" |
-
-## Filme da abertura
-
-`HERO_FILM.film` está `null` até o vídeo virar asset do Lovable. Arquivos prontos, sem som e em laço de 7 segundos:
-`hero-torrador-1600.mp4` (1,9 MB, computador) e `hero-torrador-900.mp4` (1,6 MB, celular), guardados no Higgsfield da La Regence
-(mídias `38fa0ae6-52e8-4083-be28-135ce7f347db` e `195e79b7-fd4e-4258-a6c2-0525dff583c6`).

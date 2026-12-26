@@ -79,7 +79,7 @@ const ClubAddressDialog = ({ open, onOpenChange, user, plan, grind, coffeeId }: 
     <Dialog open={open} onOpenChange={(next) => { if (!submitting) onOpenChange(next); }}>
       <DialogContent className="max-h-[92dvh] max-w-2xl overflow-y-auto rounded-2xl p-5 sm:p-8">
         <DialogHeader className="text-left">
-          <DialogTitle className="font-display text-3xl font-normal leading-tight text-brown-dark">Para onde vai o seu café?</DialogTitle>
+          <DialogTitle className="type-sub text-plum">Para onde vai o seu café?</DialogTitle>
           <DialogDescription className="font-body text-base text-brown">Plano {plan.label}, {formatBRL(plan.price)} por mês com frete incluído. O pagamento abre em seguida.</DialogDescription>
         </DialogHeader>
         {ready ? (

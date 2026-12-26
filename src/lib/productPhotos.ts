@@ -21,6 +21,7 @@ const DEAD_PHOTO_HOST = /(^|\/\/)(i\d\.wp\.com\/)?loja\.cafelaregence\.com\.br\/
 const ALBUM_WIDTHS = [240, 480, 800, 1200, 1600] as const;
 /** The color photos: one object on one color of the pack. They open the guides and the help pages. */
 const GUIDE_WIDTHS = [240, 480, 800, 1200] as const;
+const PEOPLE_WIDTHS = [480, 800, 1200] as const;
 const LOCAL_WIDTHS: Record<string, readonly number[]> = {
   "mel-500g-mesa": ALBUM_WIDTHS,
   "caramelo-250g-mesa": ALBUM_WIDTHS,
@@ -34,6 +35,24 @@ const LOCAL_WIDTHS: Record<string, readonly number[]> = {
   "ramo-de-cafe": GUIDE_WIDTHS,
   "verde-e-torrado": GUIDE_WIDTHS,
   xicara: GUIDE_WIDTHS,
+  // The packs cut from their photos, whole, to stand on a color (scripts/cutouts.py).
+  "caramelo-pacote": [240, 480, 800],
+  "mel-pacote": [240, 480],
+  "caramelo-composto": [240, 480, 800],
+  "mel-composto": [240, 480, 800],
+  "clube-caixa": [240, 480, 800],
+  // People, made with AI on 25/12/2026. They are scenes, never customers: no name, no quote, no review beside them.
+  "gente-com-caramelo": PEOPLE_WIDTHS,
+  "gente-com-mel": PEOPLE_WIDTHS,
+  "gente-abre-o-clube": PEOPLE_WIDTHS,
+  "gente-amigos": PEOPLE_WIDTHS,
+  "gente-avo-e-neta": PEOPLE_WIDTHS,
+  "gente-na-janela": PEOPLE_WIDTHS,
+  "gente-moedor": PEOPLE_WIDTHS,
+  "gente-coado": PEOPLE_WIDTHS,
+  "gente-celular": PEOPLE_WIDTHS,
+  "gente-barista": PEOPLE_WIDTHS,
+  "gente-entrega": PEOPLE_WIDTHS,
 };
 
 const LOCAL_PHOTO = /^\/images\/loja\/([a-z0-9-]+)-(\d+)\.webp$/;

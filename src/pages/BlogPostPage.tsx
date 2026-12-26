@@ -1,15 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
-import AlbumFrame from "@/components/album/AlbumFrame";
 import AlbumPhoto from "@/components/album/AlbumPhoto";
 import ArticleBody from "@/components/ArticleBody";
 import Layout from "@/components/layout/Layout";
+import Pages from "@/components/layout/Pages";
 import OfferTiles from "@/components/home/OfferTiles";
 import Notice from "@/components/Notice";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { articlePhoto } from "@/lib/articlePhoto";
+import { articlePhoto, articlePhotoPlace } from "@/lib/articlePhoto";
 import { guideBySlug } from "@/lib/articles";
 import { CLUB_PHOTO } from "@/lib/productPhotos";
 import { seoPage } from "@/lib/seoPages";
@@ -51,15 +51,17 @@ const BlogPostPage = () => {
         type="article"
         jsonLd={articleJsonLd(article, seo?.image ?? photo)}
       />
-      <AlbumFrame photo={<AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager />}>
-        <article>
-          <Link to="/blog" className="inline-flex min-h-11 items-center font-body text-sm font-semibold text-gold-ink underline-offset-4 hover:underline lg:text-base">Guias de café</Link>
-          <h1 className="mt-1 font-display text-[clamp(2.25rem,10vw,3.5rem)] leading-none text-brown-dark lg:text-[clamp(3rem,4.4vw,4.75rem)]">{article.titulo}</h1>
-          {article.resumo && <p className="mt-3 font-body text-lg leading-snug text-brown lg:mt-5 lg:text-xl">{article.resumo}</p>}
-          <div className="mt-8"><ArticleBody text={article.conteudo ?? ""} /></div>
-        </article>
-        <OfferTiles className="mt-9 h-[11.25rem] lg:mt-12 lg:h-[17rem] lg:auto-cols-fr" />
-      </AlbumFrame>
+      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
+        <div className="relative hidden overflow-hidden bg-photo lg:sticky lg:top-[var(--header)] lg:block lg:h-[calc(100dvh-var(--header))]"><AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager /></div>
+        <Pages label={article.titulo} className="lg:min-w-0 lg:px-[4.5vw] lg:pb-24 lg:pt-14">
+          <figure className="relative -mx-5 -mt-5 mb-4 h-[24svh] overflow-hidden bg-photo lg:hidden"><AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager className={articlePhotoPlace(photo)} /></figure>
+          <Link to="/blog" className="hidden min-h-11 items-center font-body text-base font-semibold text-gold-ink underline-offset-4 hover:underline lg:inline-flex">Guias de café</Link>
+          <h1 className="type-article text-plum max-lg:!text-[2.1rem] lg:mt-1">{article.titulo}</h1>
+          {article.resumo && <p className="mt-2 font-body text-[1.0625rem] leading-snug text-brown lg:mt-5 lg:text-xl">{article.resumo}</p>}
+          <div className="mt-5 lg:mt-8"><ArticleBody text={article.conteudo ?? ""} /></div>
+          <div className="keep mt-6 lg:mt-12"><OfferTiles className="h-[11.25rem] lg:h-[17rem] lg:auto-cols-fr" /></div>
+        </Pages>
+      </div>
     </Layout>
   );
 };

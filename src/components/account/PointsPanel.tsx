@@ -45,7 +45,7 @@ const PointsPanel = ({ userId }: { userId: string }) => {
 
   return (
     <div className="max-w-2xl py-6 lg:py-10">
-      <h2 className="font-display text-[2rem] leading-tight text-brown-dark lg:text-5xl">{data.total === 1 ? "1 ponto" : `${data.total} pontos`}</h2>
+      <h2 className="type-section text-plum">{data.total === 1 ? "1 ponto" : `${data.total} pontos`}</h2>
       <p className="mt-2 max-w-[44ch] font-body text-lg leading-snug text-brown">
         Cada R$ 1 em pedidos entregues vira 1 ponto.{next && ` Faltam ${next.points - data.total} para ${formatBRL(next.discount)} de desconto.`}
       </p>

@@ -28,8 +28,8 @@ const NewsletterFooter = () => {
 
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); void subscribe(); }}>
-      <h2 className="font-display text-2xl text-label lg:text-3xl">Novidades da torrefação</h2>
-      <p className="mt-1 font-body text-base leading-snug text-cream-200">Curiosidades, preparo e aviso de café novo.</p>
+      <h2 className="type-section text-label">Um café por e-mail</h2>
+      <p className="mt-1 font-body text-base leading-snug text-cream-200">Uma vez por mês: receita, curiosidade e aviso de café novo.</p>
       <div className="mt-3 flex max-w-md gap-2 lg:mt-4">
         <Input
           type="email"

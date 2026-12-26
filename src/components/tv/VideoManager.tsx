@@ -253,7 +253,7 @@ export default function VideoManager() {
 
   return <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 lg:py-12">
     <header className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-border pb-7">
-      <div><p className="mb-3 text-[11px] uppercase tracking-[.3em] text-gold">La Régence · TV</p><h1 className="font-display text-3xl sm:text-5xl">Sua vitrine em movimento.</h1><p className="mt-3 max-w-xl text-sm text-muted-foreground">Envie os vídeos e escolha o que passa na televisão. A programação se repete automaticamente.</p></div>
+      <div><p className="mb-3 text-[11px] uppercase tracking-[.3em] text-gold">La Regence · TV</p><h1 className="font-display text-3xl sm:text-5xl">Sua vitrine em movimento.</h1><p className="mt-3 max-w-xl text-sm text-muted-foreground">Envie os vídeos e escolha o que passa na televisão. A programação se repete automaticamente.</p></div>
       <div className="flex gap-3"><Link to="/admin" className={actionClass}>Painel</Link><a href="/video" target="_blank" rel="noopener noreferrer" className={`${actionClass} bg-gold text-white hover:bg-gold-dark`}><MonitorPlay size={18} />Abrir player</a></div>
     </header>
     <div className="grid items-start gap-8 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
@@ -269,7 +269,7 @@ export default function VideoManager() {
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">MP4 ou WebM · até 50 MB por vídeo<br />Para TVs, prefira MP4/H.264 em horizontal (16:9).</p>
           </div>
           {file && <div className="mt-5 space-y-4">
-            <label className="block space-y-2 text-xs text-muted-foreground"><span>Nome do vídeo</span><input name="upload-title" className={inputClass} maxLength={120} required placeholder="Ex.: Café La Régence — Café do futuro" value={title} disabled={busy} aria-invalid={!!validation && !!validateUploadTitle(title)} aria-describedby={validation ? "upload-error" : undefined} onChange={event => setTitle(event.target.value)} /></label>
+            <label className="block space-y-2 text-xs text-muted-foreground"><span>Nome do vídeo</span><input name="upload-title" className={inputClass} maxLength={120} required placeholder="Ex.: Café La Regence — Café do futuro" value={title} disabled={busy} aria-invalid={!!validation && !!validateUploadTitle(title)} aria-describedby={validation ? "upload-error" : undefined} onChange={event => setTitle(event.target.value)} /></label>
             <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={active} disabled={busy} onChange={event => setActive(event.target.checked)} className="h-4 w-4 accent-gold" />Exibir na TV após o envio</label>
             {busy && <div role="status"><div className="mb-2 flex justify-between text-xs"><span>{phase}</span><span>{progress}%</span></div><progress value={progress} max={100} aria-label="Progresso do envio" className="h-2 w-full accent-gold" /></div>}
             <button type="submit" disabled={busy || isLoading || isError || organizing} className={`${actionClass} w-full bg-gold text-white hover:bg-gold-dark`}><UploadCloud size={17} />{busy ? "Enviando…" : "Enviar vídeo"}</button>

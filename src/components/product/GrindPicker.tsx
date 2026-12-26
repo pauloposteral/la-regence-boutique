@@ -20,10 +20,10 @@ interface GrindPickerProps {
 const nameOf = (grind: Grind) => (grind === "graos" ? "Em grãos, para moer em casa" : `${GRIND_FOR[grind]}, moagem ${GRIND_LABELS[grind]}`);
 
 /** The pieces of the kitchen in one row: touching the coffee maker chooses the grind. */
-const GrindPicker = ({ grinds, grind, onChange, className = "mt-6 lg:mt-8" }: GrindPickerProps) => (
+const GrindPicker = ({ grinds, grind, onChange, className }: GrindPickerProps) => (
   <fieldset className={className}>
     <legend className="font-body text-base font-semibold text-brown-dark">Como você prepara?</legend>
-    <div className="mt-2.5 grid auto-cols-fr grid-flow-col gap-1.5">
+    <div className="mt-1.5 grid auto-cols-fr grid-flow-col gap-1.5 lg:mt-2.5">
       {grinds.map((item) => (
         <label key={item} className={choicePiece(item === grind)}>
           <input type="radio" name="moagem" value={item} aria-label={nameOf(item)} checked={item === grind} onChange={() => onChange(item)} className="sr-only" />
@@ -31,7 +31,7 @@ const GrindPicker = ({ grinds, grind, onChange, className = "mt-6 lg:mt-8" }: Gr
         </label>
       ))}
     </div>
-    <p className="mt-2.5 font-body text-[15px] text-muted-foreground">{grind === "graos" ? "Vai inteiro, para você moer na hora." : `A gente mói para você: moagem ${GRIND_LABELS[grind].toLowerCase()}.`}</p>
+    <p className="mt-2 font-body text-[15px] text-muted-foreground max-lg:sr-only" aria-live="polite">{grind === "graos" ? "Vai inteiro, para você moer na hora." : `A gente mói para você: moagem ${GRIND_LABELS[grind].toLowerCase()}.`}</p>
   </fieldset>
 );
 

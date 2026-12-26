@@ -9,17 +9,18 @@ export const WHATSAPP = "https://wa.me/5518996540883";
 const PICTURES = `${SITE}/images/email`;
 
 const PAPER = "#f4f0e8";
-const INK = "#32251c";
-const TEXT = "#504036";
+const INK = "#33242a";
+const TEXT = "#54423b";
 const LABEL = "#ead299";
 const PLUM = "#312038";
 const LEAF = "#1b473b";
-const LEAF_SOFT = "#d9e8dd";
-const GOLD = "#c4a164";
-const ON_GOLD = "#201710";
-const LINK = "#6d4e27";
+const NOTE = "#f7ecd3";
+const GOLD = "#ef9d12";
+const ON_GOLD = "#1e1323";
+const LINK = "#7c4513";
 const WAITING = "#e0d8ca";
-const SERIF = "'La Regence Display','Playfair Display',Georgia,'Times New Roman',serif";
+/** WHY the fallbacks: Gmail does not load letters, and these are the narrow and heavy ones that phones and computers already have. */
+const POSTER = "'La Regence Cartaz','AvenirNextCondensed-Heavy','HelveticaNeue-CondensedBlack',Impact,'Roboto Condensed','Arial Narrow',sans-serif";
 const SANS = "Outfit,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
 
 /** Grounds of the opening. Each photo was shot on one of them, so picture and color are one piece. */
@@ -27,7 +28,7 @@ const TONES = {
   marigold: { ground: "#ef9d12", title: PLUM },
   leaf: { ground: LEAF, title: LABEL },
   plum: { ground: PLUM, title: LABEL },
-  cherry: { ground: "#a81b1a", title: "#f3dfae" },
+  cherry: { ground: "#921c24", title: "#f3dfae" },
 } as const;
 export type EmailTone = keyof typeof TONES;
 export type EmailPhoto = "xicara" | "cafeteira-italiana" | "prensa-francesa" | "cold-brew" | "ramo-de-cafe" | "verde-e-torrado";
@@ -47,7 +48,7 @@ export const link = (value: unknown, fallback: string) => (/^https:\/\/[^\s"'<>]
 export const p = (content: string) => `<p style="margin:0 0 16px;font:400 17px/1.5 ${SANS};color:${TEXT}">${content}</p>`;
 export const strong = (content: string) => `<strong style="font-weight:600;color:${INK}">${content}</strong>`;
 export const a = (href: string, label: string) => `<a href="${href}" style="color:${LINK};font-weight:600;text-decoration:underline">${label}</a>`;
-export const h2 = (content: string) => `<h2 style="margin:30px 0 12px;font:700 25px/1.15 ${SERIF};color:${INK}">${content}</h2>`;
+export const h2 = (content: string) => `<h2 style="margin:30px 0 12px;font:700 28px/1.18 ${POSTER};color:${PLUM}">${content}</h2>`;
 export const button = (href: string, label: string) =>
   `<p style="margin:24px 0 16px"><a href="${href}" style="display:inline-block;background:${GOLD};color:${ON_GOLD};text-decoration:none;padding:15px 30px;border-radius:999px;font:600 17px/1.3 ${SANS}">${label}</a></p>`;
 
@@ -58,7 +59,7 @@ const longWord = "overflow-wrap:anywhere;word-break:break-word";
 
 /** The label of the pack: stamped edges and thin rules, around one real table. */
 function label(caption: string, head: string, rows: string): string {
-  const title = caption ? `<caption style="padding:0 0 10px;font:700 21px/1.2 ${SERIF};color:${PLUM};text-align:left">${caption}</caption>` : "";
+  const title = caption ? `<caption style="padding:0 0 10px;font:700 23px/1.2 ${POSTER};color:${PLUM};text-align:left">${caption}</caption>` : "";
   return `<div style="margin:22px 0 24px">${edge("etiqueta-cima")}<div style="background:${LABEL};padding:16px 20px 18px"><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-bottom:1px solid ${PLUM}">${title}${head}<tbody>${rows}</tbody></table></div>${edge("etiqueta-baixo")}</div>`;
 }
 
@@ -92,17 +93,17 @@ const STAGES = ["Pago", "Separado", "Enviado", "Entregue"] as const;
 export function progress(done: 1 | 2 | 3 | 4): string {
   const stretch = STAGES.map((name, index) => {
     const reached = index < done;
-    return `<td width="25%" style="padding:0 ${index === 3 ? 0 : 3}px 0 ${index === 0 ? 0 : 3}px;font:${index === done - 1 ? 600 : 400} 14px/1.3 ${SANS};color:${reached ? LEAF : TEXT}"><div style="height:8px;border-radius:8px;background:${reached ? LEAF : WAITING};margin:0 0 7px;font-size:0;line-height:0">&nbsp;</div>${name}</td>`;
+    return `<td width="25%" style="padding:0 ${index === 3 ? 0 : 3}px 0 ${index === 0 ? 0 : 3}px;font:${index === done - 1 ? 600 : 400} 14px/1.3 ${SANS};color:${reached ? PLUM : TEXT}"><div style="height:8px;border-radius:8px;background:${reached ? GOLD : WAITING};margin:0 0 7px;font-size:0;line-height:0">&nbsp;</div>${name}</td>`;
   });
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 22px"><tr>${stretch.join("")}</tr></table>`;
 }
 
 /** "Did you know?": one fact about coffee, on the green of the leaves. */
 export function curiosity(fact: CoffeeFact, title = "Você sabia?"): string {
-  const more = fact.more ? `<br><a href="${SITE}${fact.more.path}" style="display:inline-block;margin-top:8px;color:${LEAF};font-weight:600;text-decoration:underline">${fact.more.label}</a>` : "";
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 22px;background:${LEAF_SOFT};border-radius:18px"><tr>
+  const more = fact.more ? `<br><a href="${SITE}${fact.more.path}" style="display:inline-block;margin-top:8px;color:${LINK};font-weight:600;text-decoration:underline">${fact.more.label}</a>` : "";
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 22px;background:${NOTE};border-radius:18px"><tr>
 <td width="72" style="padding:18px 0 18px 16px;vertical-align:top"><img src="${PICTURES}/icone-${fact.icon}.png" width="60" height="60" alt="" style="display:block;border:0"></td>
-<td style="padding:18px 20px 20px 14px;font:400 16px/1.45 ${SANS};color:${LEAF}"><h2 style="margin:0 0 5px;font:700 21px/1.2 ${SERIF};color:${LEAF}">${title}</h2>${fact.text}${more}</td></tr></table>`;
+<td style="padding:18px 20px 20px 14px;font:400 16px/1.45 ${SANS};color:${TEXT}"><h2 style="margin:0 0 5px;font:700 23px/1.2 ${POSTER};color:${PLUM}">${title}</h2>${fact.text}${more}</td></tr></table>`;
 }
 
 export interface Card { title: string; text: string; href: string; photo: string }
@@ -111,7 +112,7 @@ export interface Card { title: string; text: string; href: string; photo: string
 export function cards(items: readonly Card[]): string {
   const width = Math.floor(100 / items.length);
   const column = ({ title, text: line, href, photo }: Card, index: number) =>
-    `<td width="${width}%" style="padding:${index ? "0 0 0 8px" : "0 8px 0 0"};vertical-align:top;font:400 15px/1.35 ${SANS};color:${TEXT}"><a href="${href}" style="color:${INK};text-decoration:none"><img src="${PICTURES}/${photo}.jpg" width="260" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:14px"><strong style="display:block;margin:10px 0 2px;font:700 19px/1.15 ${SERIF};color:${INK}">${title}</strong>${line}</a></td>`;
+    `<td width="${width}%" style="padding:${index ? "0 0 0 8px" : "0 8px 0 0"};vertical-align:top;font:400 15px/1.35 ${SANS};color:${TEXT}"><a href="${href}" style="color:${INK};text-decoration:none"><img src="${PICTURES}/${photo}.jpg" width="260" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:14px"><strong style="display:block;margin:10px 0 2px;font:700 19px/1.15 ${POSTER};color:${INK}">${title}</strong>${line}</a></td>`;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 10px"><tr>${items.map(column).join("")}</tr></table>`;
 }
 
@@ -131,13 +132,13 @@ export function page({ title, preview, tone, photo, heading, body, leave }: Page
   const { ground, title: onGround } = TONES[tone];
   const footLink = `color:${LABEL};text-decoration:underline`;
   return `<!doctype html><html lang="pt-BR" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${title}</title>
-<style>@font-face{font-family:'La Regence Display';src:url('${SITE}/fonts/la-regence-display.woff2') format('woff2')}@media (max-width:480px){.lr-in{padding-left:20px!important;padding-right:20px!important}.lr-h1{font-size:33px!important}}</style></head>
+<style>@font-face{font-family:'La Regence Cartaz';font-weight:100 900;src:url('${SITE}/fonts/la-regence-cartaz.woff2') format('woff2')}@media (max-width:480px){.lr-in{padding-left:20px!important;padding-right:20px!important}.lr-h1{font-size:42px!important}}</style></head>
 <body style="margin:0;padding:0;background:${PAPER}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${preview}</div>
 <div lang="pt-BR" dir="ltr"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;background:${PAPER}"><tr><td align="center" style="padding:18px 10px 28px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;table-layout:fixed;background:#ffffff;border-radius:22px;overflow:hidden;text-align:left">
-<tr><td align="center" style="padding:14px 20px 12px"><a href="${SITE}"><img src="${SITE}/images/logo-laregence-email.png" width="92" height="80" alt="Café La Regence, ir para a loja" style="display:block;border:0"></a></td></tr>
-<tr><td bgcolor="${ground}" style="background:${ground}"><div class="lr-in" style="padding:28px 32px ${photo ? 6 : 28}px"><h1 class="lr-h1" style="margin:0;font:700 40px/1.04 ${SERIF};letter-spacing:-.01em;color:${onGround}">${heading}</h1></div>
+<tr><td align="center" bgcolor="${PLUM}" style="background:${PLUM};padding:16px 20px 12px"><a href="${SITE}"><img src="${SITE}/images/logo-laregence-email.png" width="92" height="80" alt="Café La Regence, ir para a loja" style="display:block;border:0"></a></td></tr>
+<tr><td bgcolor="${ground}" style="background:${ground}"><div class="lr-in" style="padding:28px 32px ${photo ? 6 : 28}px"><h1 class="lr-h1" style="margin:0;font:700 50px/1.12 ${POSTER};text-transform:uppercase;color:${onGround}">${heading}</h1></div>
 ${photo ? `<img src="${PICTURES}/${photo}.jpg" width="600" alt="" style="display:block;width:100%;height:auto;border:0">` : ""}</td></tr>
 <tr><td class="lr-in" style="padding:28px 32px 30px">${body}</td></tr>
 <tr><td style="padding:0;font-size:0;line-height:0">${edge("rodape-cima")}</td></tr>

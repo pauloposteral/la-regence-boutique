@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { deliveryTime, type ShippingOption } from "@/components/checkout/types";
 import { Button } from "@/components/ui/button";
@@ -16,13 +16,17 @@ interface ShippingCalculatorProps {
   varianteId?: string | null;
   quantidade: number;
   precoUnitario: number;
+  /** What to show while there is no answer, in place of the line about free shipping. */
+  children?: ReactNode;
 }
 
 const MAX_OPTIONS = 4;
 /** Tapping + three times asks the carriers once. */
 const SETTLE_MS = 400;
 
-async function askCarriers(cep: string, { produtoId, varianteId, quantidade, precoUnitario }: ShippingCalculatorProps): Promise<ShippingOption[]> {
+class UnknownCep extends Error {}
+
+async function askCarriers(cep: string, { produtoId, varianteId, quantidade, precoUnitario }: Omit<ShippingCalculatorProps, "children">): Promise<ShippingOption[]> {
   const { data, error } = await supabase.functions.invoke("calcular-frete", {
     body: {
       cep_destino: cep,
@@ -32,6 +36,8 @@ async function askCarriers(cep: string, { produtoId, varianteId, quantidade, pre
       items: [{ produtoId, varianteId: varianteId || null, quantidade }],
     },
   });
+  // WHY 422: the carrier answers it to a CEP that does not exist; trying again would not help.
+  if ((error as { context?: { status?: number } } | null)?.context?.status === 422) throw new UnknownCep();
   if (error) throw error;
   if (data?.error) throw new Error(data.error);
   return ((data?.options ?? []) as ShippingOption[]).slice(0, MAX_OPTIONS).map((option) => {
@@ -42,7 +48,7 @@ async function askCarriers(cep: string, { produtoId, varianteId, quantidade, pre
 }
 
 /** Price and day of arrival for a CEP. The answer follows the number of packs, which is what frees the shipping. */
-const ShippingCalculator = ({ produtoId, varianteId = null, quantidade, precoUnitario }: ShippingCalculatorProps) => {
+const ShippingCalculator = ({ produtoId, varianteId = null, quantidade, precoUnitario, children }: ShippingCalculatorProps) => {
   const [typed, setTyped] = useState(() => maskCep(recallCep()));
   const [asked, setAsked] = useState(recallCep);
   const [attempt, setAttempt] = useState(0);
@@ -66,7 +72,7 @@ const ShippingCalculator = ({ produtoId, varianteId = null, quantidade, precoUni
           if (cancelled) return;
           console.error("[produto] frete", cause);
           setOptions(null);
-          setError("Não deu para calcular agora. Tente de novo.");
+          setError(cause instanceof UnknownCep ? "Esse CEP não existe. Confira os números." : "Não deu para calcular agora. Tente de novo.");
         })
         .finally(() => { if (!cancelled) setLoading(false); });
     }, SETTLE_MS);
@@ -82,7 +88,7 @@ const ShippingCalculator = ({ produtoId, varianteId = null, quantidade, precoUni
   };
 
   return (
-    <section className="border-t border-cream-400 pt-5 font-body">
+    <section className="font-body">
       <h2 className="font-body text-base font-semibold text-brown-dark lg:text-base">Quando chega e quanto custa o frete</h2>
       <form onSubmit={(e) => { e.preventDefault(); calculate(); }} className="mt-2 flex gap-2">
         <Input aria-label="CEP para calcular o frete" autoComplete="postal-code" inputMode="numeric" placeholder="Seu CEP" value={typed} onChange={(e) => setTyped(maskCep(e.target.value))} className="h-12 bg-card text-base md:text-base" />
@@ -105,7 +111,7 @@ const ShippingCalculator = ({ produtoId, varianteId = null, quantidade, precoUni
             );
           })}
         </ul>
-      ) : (
+      ) : children ?? (
         <p className="mt-2 text-sm text-muted-foreground">Grátis a partir de {formatBRL(FREE_SHIPPING.saoPaulo)} em SP e de {formatBRL(FREE_SHIPPING.brazil)} no resto do Brasil.</p>
       )}
     </section>

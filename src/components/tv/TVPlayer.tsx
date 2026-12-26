@@ -220,7 +220,7 @@ export default function TVPlayer({ videos, onRefresh, refreshing = false, initia
   const buttonClass = "rounded-full border border-white/25 bg-brown-deep/85 p-3 text-white hover:bg-gold focus-visible:ring-2 focus-visible:ring-gold transition-colors";
 
   return (
-    <div ref={stage} tabIndex={0} aria-label="TV La Régence" className={`fixed inset-0 z-[150] h-[100dvh] w-screen overflow-hidden bg-brown-deep text-white outline-none ${controlsVisible || blocked ? "" : "cursor-none"}`}
+    <div ref={stage} tabIndex={0} aria-label="TV La Regence" className={`fixed inset-0 z-[150] h-[100dvh] w-screen overflow-hidden bg-brown-deep text-white outline-none ${controlsVisible || blocked ? "" : "cursor-none"}`}
       onMouseMove={showControls} onPointerDown={showControls} onFocus={event => { if (event.target !== stage.current) showControls(); }}
       onKeyDown={event => {
         showControls();
@@ -248,7 +248,7 @@ export default function TVPlayer({ videos, onRefresh, refreshing = false, initia
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-5 p-8 text-center">
           <img src="/favicon.jpeg" alt="" className="h-24 w-24 rounded-full border border-gold/50 object-cover" />
-          <p className="font-display text-4xl lg:text-6xl">La Régence</p>
+          <p className="font-display text-4xl lg:text-6xl">La Regence</p>
           <p className="text-gold-light text-lg" role="status">{playlist.length ? "Tentando retomar a programação…" : "Nenhum vídeo ativo na programação."}</p>
           <p className="text-white/60">{playlist.length ? "A reprodução será retomada automaticamente." : "Adicione vídeos em cafelaregence.com.br/video/enviar"}</p>
         </div>
@@ -265,7 +265,7 @@ export default function TVPlayer({ videos, onRefresh, refreshing = false, initia
       </div>}
       {mediaActive && playback.duration > 0 && (controlsVisible || paused || blocked) && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-white/10" role="progressbar" aria-label="Progresso do vídeo" aria-valuemin={0} aria-valuemax={playback.duration} aria-valuenow={Math.min(playback.seconds, playback.duration)}><div className="h-full bg-gold" style={{width:`${Math.min(100, playback.seconds / playback.duration * 100)}%`}} /></div>}
       <div role="group" aria-label="Controles da TV" className={`absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-3 bg-gradient-to-t from-brown-deep/95 to-transparent p-5 pt-16 transition-opacity duration-300 ${controlsVisible || paused || blocked ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-        <div className="mr-auto min-w-0"><p className="text-[10px] uppercase tracking-[.3em] text-gold-light">La Régence · TV</p><p className="mt-1 truncate text-sm text-white/80">{displayed?.title ?? current?.title ?? "Programação"}</p><p className="mt-1 text-xs text-white/60">{current ? `${playlist.length} vídeos · ${paused ? "Pausado" : blocked ? "Aguardando início" : "Aleatório sem repetição"}` : ""}{mediaActive && playback.duration > 0 ? ` · ${Math.floor(playback.seconds)} / ${Math.ceil(playback.duration)} s` : ""}</p>{current && !mediaActive && <p className="mt-1 text-xs text-white/60">{displayed && presented?.key !== selectedKey ? `Preparando: ${current.title}` : "Aguardando o início do vídeo."}</p>}</div>
+        <div className="mr-auto min-w-0"><p className="text-[10px] uppercase tracking-[.3em] text-gold-light">La Regence · TV</p><p className="mt-1 truncate text-sm text-white/80">{displayed?.title ?? current?.title ?? "Programação"}</p><p className="mt-1 text-xs text-white/60">{current ? `${playlist.length} vídeos · ${paused ? "Pausado" : blocked ? "Aguardando início" : "Aleatório sem repetição"}` : ""}{mediaActive && playback.duration > 0 ? ` · ${Math.floor(playback.seconds)} / ${Math.ceil(playback.duration)} s` : ""}</p>{current && !mediaActive && <p className="mt-1 text-xs text-white/60">{displayed && presented?.key !== selectedKey ? `Preparando: ${current.title}` : "Aguardando o início do vídeo."}</p>}</div>
         {current && <>
           <button className={buttonClass} onClick={togglePause} aria-label={paused ? "Reproduzir" : "Pausar"}>{paused ? <Play /> : <Pause />}</button>
           <button className={buttonClass} onClick={() => advance()} aria-label="Próximo vídeo"><SkipForward /></button>
