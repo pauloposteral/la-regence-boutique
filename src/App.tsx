@@ -10,6 +10,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import QuickBuy from "@/components/quickbuy/QuickBuy";
 import { basketsUrl } from "@/lib/basketsShortcut";
+import { CART_LINK } from "@/lib/quickBuy";
 
 // Eager: critical path
 import Index from "./pages/Index";
@@ -18,7 +19,6 @@ const ProdutoPage = lazy(() => import("./pages/ProdutoPage"));
 import NotFound from "./pages/NotFound";
 
 // Lazy: secondary pages
-const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const ContaPage = lazy(() => import("./pages/ContaPage"));
@@ -115,7 +115,8 @@ const App = () => (
                   <Route path="/video/enviar" element={<VideoUploadPage />} />
                   <Route path="/cafes" element={<CafesPage />} />
                   <Route path="/cafe/:slug" element={<ProdutoPage />} />
-                  <Route path="/checkout" element={<CheckoutPage />} />
+                  {/* The address the e-mails know. The purchase now happens in a window over the store. */}
+                  <Route path="/checkout" element={<Navigate replace to={CART_LINK} />} />
                   <Route path="/auth" element={<AuthPage />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                   <Route path="/conta" element={<ProtectedRoute><ContaPage /></ProtectedRoute>} />

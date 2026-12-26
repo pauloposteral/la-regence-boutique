@@ -11,6 +11,10 @@ export interface QuickBuyRequest {
   packs?: number;
 }
 
+/** In the place of a coffee: the purchase takes what is in the cart. */
+export const CART_SLUG = "carrinho";
+export const CART_LINK = `/?comprar=${CART_SLUG}`;
+
 const PARAMS = ["comprar", "moagem", "pacotes"] as const;
 const ORDER_KEY = "lr-compra-rapida";
 

@@ -127,7 +127,7 @@ const CafesPage = () => {
   ];
 
   return (
-    <Layout oneScreen>
+    <Layout>
       <SEOHead {...seoFor("/cafes")} {...(products.length > 0 ? { jsonLd: coffeeListJsonLd(sortForStorefront(products).filter(isCoffee).map((coffee) => ({ slug: coffee.slug, name: coffee.nome }))) } : {})} />
       <SEOBreadcrumb items={[{ name: "Início", url: absoluteUrl("/") }, { name: "Cafés", url: absoluteUrl("/cafes") }]} />
       <ColorBand tone="marigold" title="Nossos cafés" photo="/images/loja/ramo-de-cafe-800.webp" photoClass="object-[50%_28%]"><p>Torrados aqui na casa e moídos na medida do seu preparo.</p></ColorBand>

@@ -16,11 +16,9 @@ interface LayoutProps {
   children: ReactNode;
   /** The page brings its own bar for the phone (see ActionBar), in place of the store menu. */
   actionBar?: boolean;
-  /** On the phone the page is one screen: nothing scrolls down (see `Deck` and `Pages`). */
-  oneScreen?: boolean;
 }
 
-const Layout = ({ children, actionBar = false, oneScreen = false }: LayoutProps) => {
+const Layout = ({ children, actionBar = false }: LayoutProps) => {
   usePrefetchRoutes();
   const location = useLocation();
 
@@ -35,7 +33,7 @@ const Layout = ({ children, actionBar = false, oneScreen = false }: LayoutProps)
   }, [location.pathname]);
   
   return (
-    <div className={cn("flex min-h-screen flex-col", oneScreen && "one-screen", actionBar && "with-action-bar")}>
+    <div className={cn("one-screen flex min-h-screen flex-col", actionBar && "with-action-bar")}>
       {/* Skip to content (accessibility) */}
       <a href="#main-content" className="skip-to-content">Ir para o conteúdo</a>
       <Header />

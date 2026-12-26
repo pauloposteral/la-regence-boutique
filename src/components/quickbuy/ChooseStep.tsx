@@ -15,6 +15,8 @@ interface ChooseStepProps {
   onAddToCart: () => void;
 }
 
+const link = "inline-flex min-h-11 items-center underline underline-offset-4";
+
 /** First step: how the customer brews and how many packs. */
 const ChooseStep = ({ choice, slug, onNext, onAddToCart }: ChooseStepProps) => {
   const { grinds, grind, setGrind, offers, quantity, setQuantity, stock, unitPrice } = choice;
@@ -28,11 +30,11 @@ const ChooseStep = ({ choice, slug, onNext, onAddToCart }: ChooseStepProps) => {
         </div>
       }
     >
-      {grind && <GrindPicker grinds={grinds} grind={grind} onChange={setGrind} className="" />}
-      {offers.length > 1 && <PackPicker offers={offers} quantity={quantity} onChange={setQuantity} className="mt-5" />}
-      <p className="mt-3 flex flex-wrap gap-x-6 font-body text-[15px] font-semibold text-gold-ink">
-        <button type="button" onClick={onAddToCart} className="min-h-11 underline underline-offset-4">Pôr no carrinho</button>
-        <Link to={`/cafe/${slug}`} className="inline-flex min-h-11 items-center underline underline-offset-4">Conhecer este café</Link>
+      {grind && <GrindPicker grinds={grinds} grind={grind} onChange={setGrind} />}
+      {offers.length > 1 && <PackPicker offers={offers} quantity={quantity} onChange={setQuantity} className="mt-3 lg:mt-6" />}
+      <p className="mt-1.5 flex justify-between gap-x-6 font-body text-[15px] font-semibold text-gold-ink lg:mt-4">
+        <button type="button" onClick={onAddToCart} className={link}>Pôr no carrinho</button>
+        <Link to={`/cafe/${slug}`} className={link}>Conhecer este café</Link>
       </p>
     </StepFrame>
   );

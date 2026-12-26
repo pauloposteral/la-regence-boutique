@@ -6,10 +6,10 @@ import type { PayMethod, PayOffer } from "@/components/quickbuy/PayStep";
 import type { CartItem } from "@/contexts/CartContext";
 import { useAuth } from "@/hooks/useAuth";
 import { productQuery } from "@/hooks/useProdutos";
-import { useShippingQuote } from "@/hooks/useShippingQuote";
+import { useShippingQuote, type CouponPreview } from "@/hooks/useShippingQuote";
 import { trackBeginCheckout } from "@/lib/analytics";
 import { rememberCep } from "@/lib/cepMemory";
-import { requestPayment } from "@/lib/checkoutPayment";
+import { requestPayment, type CardInside, type PixInside } from "@/lib/checkoutPayment";
 import { saveAddress } from "@/lib/checkoutPrefill";
 import { forgetCustomer, rememberCustomer } from "@/lib/customerMemory";
 import { serverReason } from "@/lib/functionError";
@@ -19,8 +19,17 @@ import { checkoutTotals } from "../../supabase/functions/_shared/checkoutAmounts
 
 const nothing = () => {};
 
+export interface AppliedCoupon { code: string; type: "desconto" | "frete_gratis"; discount: number }
+/** The payment opened inside the store, waiting for the customer. */
+export interface OpenPayment { payment: PixInside | CardInside; orderId: string; method: PayMethod; total: number }
+
 interface QuickPurchase {
-  item: CartItem;
+  items: CartItem[];
+  /** Applied in the cart; the quick purchase of one coffee has none. */
+  coupon?: AppliedCoupon | null;
+  onCoupon?: (preview: CouponPreview) => void;
+  /** Purchase that opens again if the payment does not pass. Null when it came from the cart, which keeps itself. */
+  again: QuickBuyRequest | null;
   form: CheckoutForm;
   update: UpdateForm;
   /** The carriers are asked as soon as the address is known, while the customer still types the name. */
@@ -29,21 +38,23 @@ interface QuickPurchase {
 }
 
 /** Shipping and total of each way of paying, and the payment itself. The server checks all of it again. */
-export function useQuickPurchase({ item, form, update, quoting, remember }: QuickPurchase) {
+export function useQuickPurchase({ items, coupon = null, onCoupon = nothing, again, form, update, quoting, remember }: QuickPurchase) {
   const { user } = useAuth();
   const queries = useQueryClient();
   const [paying, setPaying] = useState<PayMethod | null>(null);
-  const items = [item];
-  const subtotal = safely(() => roundMoney(effectivePrice(item.preco, item.precoPromocional) * item.quantidade));
+  const [open, setOpen] = useState<OpenPayment | null>(null);
+  const subtotal = safely(() => roundMoney(items.reduce((sum, item) => sum + effectivePrice(item.preco, item.precoPromocional) * item.quantidade, 0)));
+  const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
 
-  const question = { enabled: quoting && Number.isFinite(subtotal), cep: form.cep, state: form.estado, items, subtotal, coupon: null, onQuote: nothing, onCoupon: nothing };
-  const card = useShippingQuote({ ...question, paymentMethod: "card" });
-  const pix = useShippingQuote({ ...question, paymentMethod: "pix" });
+  const question = { enabled: quoting && Number.isFinite(subtotal), cep: form.cep, state: form.estado, items, subtotal, coupon: coupon?.code ?? null, onQuote: nothing };
+  const card = useShippingQuote({ ...question, onCoupon, paymentMethod: "card" });
+  const pix = useShippingQuote({ ...question, onCoupon: nothing, paymentMethod: "pix" });
 
   const offerOf = (method: PayMethod): PayOffer => {
     const quote = method === "pix" ? pix : card;
-    const option = quote.fresh ? quote.options.find((o) => String(o.id) === form.frete) ?? quote.options[0] ?? null : null;
-    return { quote, option, total: option ? checkoutTotals(subtotal, 0, option.price, method === "pix").total : null };
+    const chosen = quote.fresh ? quote.options.find((o) => String(o.id) === form.frete) ?? quote.options[0] ?? null : null;
+    const option = chosen && coupon?.type === "frete_gratis" ? { ...chosen, price: 0, free: true } : chosen;
+    return { quote, option, total: option ? checkoutTotals(subtotal, discount, option.price, method === "pix").total : null };
   };
   const offers = { card: offerOf("card"), pix: offerOf("pix") };
 
@@ -54,30 +65,35 @@ export function useQuickPurchase({ item, form, update, quoting, remember }: Quic
     return () => window.removeEventListener("pageshow", free);
   }, []);
 
-  const pay = async (method: PayMethod) => {
+  /** `inside` false asks for the page of Stripe, the way out when the fields of the card do not open here. */
+  const pay = async (method: PayMethod, inside = true) => {
     const { option, total } = offers[method];
     if (paying || !option || total === null) return;
     setPaying(method);
     const order = { ...form, ...shippingSelection(option), metodoPagamento: method };
-    const request: QuickBuyRequest = { slug: item.slug, grind: item.moagem as QuickBuyRequest["grind"], packs: item.quantidade };
     try {
-      trackBeginCheckout(total, [{ id: item.produtoId, name: item.nome, price: item.precoPromocional ?? item.preco, quantity: item.quantidade }]);
-      const payment = await requestPayment({ items, form: order, coupon: null, total });
-      if (payment.status === "changed") {
-        toast.error(`O total confirmado é ${formatBRL(payment.total)}. Confira antes de pagar.`);
-        await queries.invalidateQueries({ queryKey: productQuery(item.slug).queryKey });
+      trackBeginCheckout(total, items.map((item) => ({ id: item.produtoId, name: item.nome, price: item.precoPromocional ?? item.preco, quantity: item.quantidade })));
+      const answer = await requestPayment({ items, form: order, coupon: coupon?.code ?? null, total, inside });
+      if (answer.status === "changed") {
+        toast.error(`O total confirmado é ${formatBRL(answer.total)}. Confira antes de pagar.`);
+        await Promise.all(items.map((item) => queries.invalidateQueries({ queryKey: productQuery(item.slug).queryKey })));
         card.refresh();
         pix.refresh();
         setPaying(null);
         return;
       }
-      if (payment.orderId) keepQuickOrder(payment.orderId, request);
+      if (answer.orderId && again) keepQuickOrder(answer.orderId, again);
       if (remember) rememberCustomer(order, "device");
       else forgetCustomer();
       rememberCustomer(order, "visit");
       rememberCep(order.cep.replace(/\D/g, ""));
       if (user) await saveAddress(user.id, order);
-      window.location.href = payment.url;
+      if (answer.status === "inside") {
+        setOpen({ payment: answer.payment, orderId: answer.orderId, method, total });
+        setPaying(null);
+        return;
+      }
+      window.location.href = answer.url;
       // The button stays busy until the payment page takes the place of this one.
     } catch (cause: unknown) {
       console.error("[compra rápida] pagamento", cause);
@@ -86,7 +102,7 @@ export function useQuickPurchase({ item, form, update, quoting, remember }: Quic
     }
   };
 
-  return { offers, paying, pay, chooseShipping: (frete: string) => update({ frete }) };
+  return { subtotal, offers, paying, pay, open, leavePayment: () => setOpen(null), chooseShipping: (frete: string) => update({ frete }) };
 }
 
 function safely(read: () => number): number {

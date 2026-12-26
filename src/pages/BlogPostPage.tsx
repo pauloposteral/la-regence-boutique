@@ -42,7 +42,7 @@ const BlogPostPage = () => {
   const photo = articlePhoto(article);
   const seo = seoPage(`/blog/${article.slug}`) ?? guideBySlug(article.slug)?.seo;
   return (
-    <Layout oneScreen>
+    <Layout>
       <SEOHead
         title={seo?.title ?? article.titulo}
         description={seo?.description ?? (article.resumo || `${article.titulo}, nos guias da La Regence`)}

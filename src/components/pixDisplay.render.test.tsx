@@ -17,6 +17,8 @@ const base = { isOpen: true, closeCart: vi.fn(), removeItem: vi.fn(), updateQuan
   setCupom: vi.fn(), setDesconto: vi.fn(), setCupomTipo: vi.fn(), cupomTipo: null };
 const item = { produtoId: "p1", varianteId: null, nome: "Café Teste", slug: "cafe-teste", preco: 23.65, quantidade: 1, imagemUrl: "" };
 
+vi.mock("@/hooks/useProdutos", () => ({ useProdutos: () => ({ data: [] }) }));
+
 describe("Pix display uses the shared cent rule", () => {
   it("helper boundaries: 23.65 -> 21.28, 0.05 -> 0.04, invalid stays NaN", () => {
     expect(calculatePixPrice(23.65)).toBe(21.28);

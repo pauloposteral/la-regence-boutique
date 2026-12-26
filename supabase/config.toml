@@ -47,3 +47,6 @@ verify_jwt = false
 
 [functions.tiao-chat]
 verify_jwt = false
+
+[functions.payment-status]
+verify_jwt = false

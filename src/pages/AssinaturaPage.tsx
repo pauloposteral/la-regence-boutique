@@ -136,7 +136,7 @@ const AssinaturaPage = () => {
   ];
 
   return (
-    <Layout actionBar={!subscription} oneScreen>
+    <Layout actionBar={!subscription}>
       <SEOHead {...seoFor("/assinatura")} />
       <div id="planos" className="flex min-h-0 flex-1 flex-col lg:grid lg:h-[calc(100dvh-var(--header))] lg:min-h-[43rem] lg:flex-none lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
         <div className="relative hidden min-h-0 overflow-hidden bg-photo lg:block"><PersonPhoto name="clube" eager sizes="52vw" className="absolute inset-0 h-full w-full object-[50%_72%]" /></div>

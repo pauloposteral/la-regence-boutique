@@ -29,8 +29,8 @@ describe("coming back from the payment", () => {
     show(<PagamentoErroPage />, "quick-1");
     expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute("href", "/?comprar=lr-mel-500g&moagem=media&pacotes=2");
   });
-  it("should go back to the checkout when the order came from the cart", () => {
+  it("should go back to the purchase of the cart when the order came from the cart", () => {
     show(<PagamentoErroPage />, "cart-1");
-    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute("href", "/checkout");
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute("href", "/?comprar=carrinho");
   });
 });

@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 const MAX_RELATED = 2;
 
 const ProductSkeleton = () => (
-  <Layout actionBar oneScreen>
+  <Layout actionBar>
     <div className="flex min-h-0 flex-1 animate-pulse flex-col motion-reduce:animate-none lg:grid lg:h-[calc(100dvh-var(--header))] lg:grid-cols-2" aria-busy="true" aria-label="Carregando o produto">
       <div className="min-h-[9rem] flex-1 bg-cream-400" />
       <div className="space-y-3 p-4 lg:p-[4.5vw]">{[0, 1, 2].map((i) => <div key={i} className="h-20 rounded-xl bg-cream-300" />)}</div>
@@ -87,7 +87,7 @@ const ProdutoPage = () => {
   ];
 
   return (
-    <Layout actionBar oneScreen>
+    <Layout actionBar>
       <SEOHead
         title={seo?.title ?? product.nome}
         description={seo?.description ?? `${product.nome}${notes}. Da ${STORE.name}, em grãos ou moído para o seu método, com entrega em todo o Brasil.`}

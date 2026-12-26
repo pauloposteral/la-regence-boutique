@@ -124,18 +124,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Price validation on cart open
   const lastValidation = useRef(0);
-  const validatePricesCore = useCallback(async (currentItems: CartItem[], force = false) => {
+  const validatePricesCore = useCallback(async (currentItems: CartItem[], force = false, quiet = false) => {
     if (currentItems.length === 0) return false;
     const now = Date.now();
     if (!force && now - lastValidation.current < 30000) return false;
     lastValidation.current = now;
     try {
       const productIds = [...new Set(currentItems.map((i) => i.produtoId))];
-      const { data: produtos, error: productError } = await supabase.from("produtos").select("id, preco, preco_promocional").in("id", productIds);
+      const { data: produtos, error: productError } = await supabase.from("produtos").select("id, preco, preco_promocional, ativo, estoque").in("id", productIds);
       if (productError) throw productError;
       const variantIds = currentItems.map((i) => i.varianteId).filter(Boolean) as string[];
       const { data: variantes, error: variantError } = variantIds.length > 0
-        ? await supabase.from("variantes").select("id, preco").in("id", variantIds)
+        ? await supabase.from("variantes").select("id, preco, ativo, estoque").in("id", variantIds)
         : { data: [], error: null };
       if (variantError) throw variantError;
 
@@ -145,7 +145,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       let repriced = false;
 
       // Both reads worked, so what is missing left the store: keeping it would block the payment forever.
-      const gone = currentItems.filter((item) => !prodMap.has(item.produtoId) || (item.varianteId && !varMap.has(item.varianteId)));
+      // WHY `ativo`: the team is allowed to read products that are off the store, so for them nothing would ever be missing (Paulo, 25/12/2026).
+      const stockOf = (item: CartItem) => {
+        const row = prodMap.get(item.produtoId);
+        const variant = item.varianteId ? varMap.get(item.varianteId) : null;
+        if (!row || row.ativo === false || (item.varianteId && (!variant || variant.ativo === false))) return 0;
+        return Math.min(row.estoque ?? MAX_ITEM_QUANTITY, variant?.estoque ?? MAX_ITEM_QUANTITY, MAX_ITEM_QUANTITY);
+      };
+      const gone = currentItems.filter((item) => stockOf(item) < 1);
       if (gone.length > 0) {
         const keys = new Set(gone.map((item) => getKey(item.produtoId, item.varianteId)));
         setItems((prev) => prev.filter((item) => !keys.has(getKey(item.produtoId, item.varianteId))));
@@ -158,27 +165,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
           const variant = item.varianteId ? varMap.get(item.varianteId) : null;
           const newPreco = moneyValue(variant?.preco ?? prod.preco);
           const newPromo = variantPromo(prod.preco, prod.preco_promocional, newPreco);
-          if (newPreco !== item.preco || newPromo !== item.precoPromocional) {
+          const quantidade = Math.min(item.quantidade, stockOf(item));
+          if (newPreco !== item.preco || newPromo !== item.precoPromocional || quantidade !== item.quantidade) {
             updated = true;
-            repriced = true;
-            return { ...item, preco: newPreco, precoPromocional: newPromo };
+            repriced ||= newPreco !== item.preco || newPromo !== item.precoPromocional;
+            return { ...item, preco: newPreco, precoPromocional: newPromo, quantidade };
           }
           return item;
         });
-      if (repriced) setItems((prev) => prev.map((item) => {
+      if (validated.some((item) => !currentItems.includes(item))) setItems((prev) => prev.map((item) => {
         const fresh = validated.find((v) => getKey(v.produtoId, v.varianteId) === getKey(item.produtoId, item.varianteId));
-        return fresh ? { ...item, preco: fresh.preco, precoPromocional: fresh.precoPromocional } : item;
+        return fresh ? { ...item, preco: fresh.preco, precoPromocional: fresh.precoPromocional, quantidade: Math.min(item.quantidade, stockOf(item)) } : item;
       }));
       if (repriced) toast.info("Alguns preços foram atualizados no seu carrinho.");
       return updated;
-    } catch {
-      toast.error("Não foi possível validar os preços. Tente novamente antes de pagar.");
+    } catch (cause: unknown) {
+      console.warn("[carrinho] conferência", cause);
+      if (!quiet) toast.error("Não foi possível validar os preços. Tente novamente antes de pagar.");
       return true;
     }
   }, []);
 
   const validatePrices = useCallback((currentItems: CartItem[]) => validatePricesCore(currentItems, false), [validatePricesCore]);
   const validatePricesNow = useCallback(() => validatePricesCore(items, true), [items, validatePricesCore]);
+
+  // A cart kept on the phone, or brought by the account, may be months old: it is checked as soon as its products are known.
+  const known = items.map((item) => getKey(item.produtoId, item.varianteId)).join();
+  useEffect(() => {
+    if (known) void validatePricesCore(items, true, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- WHY: only another set of products asks for another check, not each touch on the quantity.
+  }, [known, validatePricesCore]);
 
   const openCart = useCallback(() => {
     setIsOpen(true);

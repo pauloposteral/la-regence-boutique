@@ -66,7 +66,7 @@ const ResetPasswordPage = () => {
   return (
     <Layout>
       <SEOHead title="Nova senha" noIndex />
-      <div className="mx-auto max-w-md px-5 py-10 lg:py-20">
+      <div className="mx-auto w-full max-w-md px-5 py-6 lg:py-20">
         <PageTitle title="Crie a nova senha" />
         <form onSubmit={handleReset} className="mt-7 space-y-5">
           <div>

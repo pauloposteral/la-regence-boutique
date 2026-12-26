@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import TrackingCode from "@/components/account/TrackingCode";
 import Field from "@/components/checkout/Field";
 import HelpPage from "@/components/HelpPage";
+import PersonPhoto from "@/components/PersonPhoto";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { serverReason } from "@/lib/functionError";
@@ -45,30 +46,36 @@ const RastreioPage = () => {
   };
 
   return (
-    <HelpPage path="/rastreio" tone="plum" title="Onde está o meu café?" intro={<p>Use o código que chegou no seu e-mail. Não precisa ter conta.</p>} message="Oi! Quero saber do meu pedido.">
-      <div className="max-w-xl">
-        <form onSubmit={(event) => void search(event)} className="space-y-5" aria-busy={loading}>
-          <Field id="rastreio-pedido" label="Código do pedido" autoComplete="off" autoCapitalize="characters" placeholder="7B70F02E" required value={order} onChange={setOrder} />
-          <Field id="rastreio-email" label="E-mail da compra" type="email" inputMode="email" autoComplete="email" required value={email} onChange={setEmail} />
-          <Button type="submit" size="lg" disabled={loading} className="w-full">{loading ? "Procurando…" : "Rastrear"}</Button>
-          {problem && <p role="alert" className="font-body text-base text-destructive">{problem}</p>}
-        </form>
-
-        {tracking && (
-          <section aria-live="polite" className="mt-9 border-t border-cream-500 pt-6">
-            <h2 className="type-section text-plum">{STATUS_LABELS[tracking.pedido.status] ?? tracking.pedido.status}</h2>
-            <p className="mt-1 font-body text-base text-muted-foreground">Pedido {tracking.pedido.numero.replace("#", "")}</p>
+    <HelpPage
+      path="/rastreio" tone="plum" title="Onde está o meu café?" intro={<p>Use o código que chegou no seu e-mail.</p>} message="Oi! Quero saber do meu pedido."
+      person={<PersonPhoto name="entrega" silent eager sizes="36rem" className="h-full w-full object-[50%_32%]" />}
+    >
+      <div className="flex h-full max-w-xl flex-col gap-3 lg:block lg:space-y-7">
+        {!tracking && <PersonPhoto name="entrega" silent eager sizes="92vw" className="h-0 min-h-[6rem] w-full flex-1 rounded-2xl object-[50%_28%] lg:hidden" />}
+        {tracking ? (
+          <section aria-live="polite">
+            <div className="rounded-3xl bg-leaf px-4 py-3.5 text-cream-100 lg:px-7 lg:py-6">
+              <h2 className="type-section text-label">{STATUS_LABELS[tracking.pedido.status] ?? tracking.pedido.status}</h2>
+              <p className="font-body text-base">Pedido {tracking.pedido.numero.replace("#", "")}</p>
+            </div>
             {tracking.pedido.codigoRastreamento && <TrackingCode code={tracking.pedido.codigoRastreamento} />}
-            <ol className="mt-4 divide-y divide-cream-500 border-y border-cream-500">
+            <ol className="mt-3 divide-y divide-cream-500 border-y border-cream-500">
               {[{ label: "Pedido recebido", em: tracking.pedido.criadoEm }, ...tracking.historico.map((step) => ({ label: STATUS_LABELS[step.status] ?? step.status, em: step.em }))].map((step, index) => (
-                <li key={index} className="flex justify-between gap-4 py-3 font-body text-base"><span className="text-brown-dark">{step.label}</span><time dateTime={step.em} className="text-right text-muted-foreground">{moment(step.em)}</time></li>
+                <li key={index} className="flex justify-between gap-4 py-2.5 font-body text-base"><span className="text-brown-dark">{step.label}</span><time dateTime={step.em} className="text-right text-muted-foreground">{moment(step.em)}</time></li>
               ))}
             </ol>
+            <button type="button" onClick={() => setTracking(null)} className={`${linkClass} mt-2 min-h-11 font-body text-base`}>Procurar outro pedido</button>
           </section>
+        ) : (
+          <form onSubmit={(event) => void search(event)} className="shrink-0 space-y-3 lg:space-y-5" aria-busy={loading}>
+            <Field id="rastreio-pedido" label="Código do pedido" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="7B70F02E" required value={order} onChange={setOrder} />
+            <Field id="rastreio-email" label="E-mail da compra" type="email" inputMode="email" autoComplete="email" required value={email} onChange={setEmail} />
+            {problem && <p role="alert" className="font-body text-[15px] leading-snug text-destructive">{problem}</p>}
+            <Button type="submit" size="lg" disabled={loading} className="w-full">{loading ? "Procurando…" : "Rastrear"}</Button>
+          </form>
         )}
-
-        <p className="mt-7 font-body text-base leading-snug text-brown">
-          Se você tem conta, os pedidos estão em <Link to="/conta" className={linkClass}>Minha conta</Link>. Não achou o código? <a href={whatsappUrl("Oi! Quero saber do meu pedido.")} target="_blank" rel="noopener noreferrer" className={linkClass}>Fale com a gente</a>.
+        <p className="shrink-0 pb-6 font-body text-[15px] leading-snug text-brown lg:pb-0 lg:text-base">
+          Tem conta? Os pedidos estão em <Link to="/conta" className={linkClass}>Minha conta</Link>. Sem o código, <a href={whatsappUrl("Oi! Quero saber do meu pedido.")} target="_blank" rel="noopener noreferrer" className={linkClass}>fale com a gente</a>.
         </p>
       </div>
     </HelpPage>

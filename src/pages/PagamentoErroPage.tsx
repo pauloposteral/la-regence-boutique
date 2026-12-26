@@ -4,7 +4,7 @@ import Layout from "@/components/layout/Layout";
 import Notice from "@/components/Notice";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
-import { quickOrderLink } from "@/lib/quickBuy";
+import { CART_LINK, quickOrderLink } from "@/lib/quickBuy";
 import { whatsappUrl } from "@/lib/storeInfo";
 
 const REASONS = [
@@ -30,7 +30,7 @@ const PagamentoErroPage = () => {
         }
         actions={
           <>
-            <Button asChild size="lg"><Link to={quickOrder ?? "/checkout"}>Tentar de novo</Link></Button>
+            <Button asChild size="lg"><Link to={quickOrder ?? CART_LINK}>Tentar de novo</Link></Button>
             <Button asChild size="lg" variant="outline">
               <a href={whatsappUrl(`Oi! Tive um problema no pagamento${order ? ` do pedido ${order}` : ""}.`)} target="_blank" rel="noopener noreferrer"><MessageCircle /> Falar com a equipe</a>
             </Button>

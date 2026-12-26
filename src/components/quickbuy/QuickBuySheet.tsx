@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { EMPTY_FORM, type CheckoutForm, type UpdateForm } from "@/components/checkout/types";
+import PackPhoto from "@/components/product/PackPhoto";
 import { Button } from "@/components/ui/button";
-import { useCart } from "@/contexts/CartContext";
+import { useCart, type CartItem } from "@/contexts/CartContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useProductChoice, type ProductWithVariants } from "@/hooks/useProductChoice";
 import { useProdutoBySlug } from "@/hooks/useProdutos";
 import type { QuickBuyStep, useQuickBuy } from "@/hooks/useQuickBuy";
-import { useQuickPurchase } from "@/hooks/useQuickPurchase";
+import { useQuickPurchase, type AppliedCoupon } from "@/hooks/useQuickPurchase";
+import type { CouponPreview } from "@/hooks/useShippingQuote";
 import { coffeeName } from "@/lib/catalog";
 import { recallCep } from "@/lib/cepMemory";
 import { loadSavedCustomer } from "@/lib/checkoutPrefill";
@@ -17,11 +20,15 @@ import { forgetCustomer, isRememberedHere, recallCustomer } from "@/lib/customer
 import type { Grind } from "@/lib/grind";
 import { maskCep } from "@/lib/masks";
 import { listNotes } from "@/lib/notes";
-import { localSrcSet } from "@/lib/productPhotos";
+import { packArt } from "@/lib/packArt";
+import { CART_SLUG, type QuickBuyRequest } from "@/lib/quickBuy";
+import { TONES } from "@/lib/tones";
 import { addressSchema, customerSchema, fieldErrors } from "@/lib/validation";
 import { cn } from "@/lib/utils";
+import CardPayment from "./CardPayment";
 import ChooseStep from "./ChooseStep";
 import PayStep from "./PayStep";
+import PixPayment from "./PixPayment";
 import WhereStep from "./WhereStep";
 
 const TITLES = ["Seu café", "Para onde vai?", "Como quer pagar?"] as const;
@@ -39,7 +46,7 @@ const firstForm = (): CheckoutForm => ({ ...EMPTY_FORM, cep: maskCep(recallCep()
 /** The purchase in three touches, over any page: the coffee, the address, the payment. */
 const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
   const { user } = useAuth();
-  const { data: product, isLoading } = useProdutoBySlug(request.slug);
+  const { data: product, isLoading } = useProdutoBySlug(request.slug === CART_SLUG ? "" : request.slug);
   const [form, setForm] = useState(firstForm);
 
   // What the customer typed before the account answered wins over what is saved there.
@@ -52,8 +59,12 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
     return () => { active = false; };
   }, [user]);
 
-  const photo = product?.imagens?.[1] ?? product?.imagens?.[0];
-  const step = product ? quickBuy.step : CHOOSE;
+  const fromCart = request.slug === CART_SLUG;
+  const step = product || fromCart ? quickBuy.step : CHOOSE;
+  const choosing = step === CHOOSE && !fromCart;
+  const art = product ? packArt(product.slug) : null;
+  const tone = TONES[fromCart ? "plum" : art?.ground ?? "plum"];
+  const size = product ? product.nome.slice(coffeeName(product.nome).length).trim() : "";
 
   return (
     <Dialog.Root open={open} onOpenChange={(next) => { if (!next) quickBuy.close(); }}>
@@ -62,31 +73,40 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
         <Dialog.Content
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => event.preventDefault()}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[1.75rem] bg-background shadow-2xl outline-none duration-300 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom motion-reduce:animate-none lg:inset-0 lg:m-auto lg:grid lg:h-[min(46rem,92dvh)] lg:w-[62rem] lg:max-w-[94vw] lg:grid-cols-[24rem_1fr] lg:rounded-[1.75rem] lg:data-[state=closed]:slide-out-to-bottom-8 lg:data-[state=open]:slide-in-from-bottom-8 lg:data-[state=closed]:fade-out-0 lg:data-[state=open]:fade-in-0"
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[96dvh] flex-col overflow-hidden rounded-t-[1.75rem] bg-background shadow-2xl outline-none duration-300 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom motion-reduce:animate-none lg:inset-0 lg:m-auto lg:grid lg:h-[min(46rem,92dvh)] lg:w-[62rem] lg:max-w-[94vw] lg:grid-cols-[24rem_1fr] lg:rounded-[1.75rem] lg:data-[state=closed]:slide-out-to-bottom-8 lg:data-[state=open]:slide-in-from-bottom-8 lg:data-[state=closed]:fade-out-0 lg:data-[state=open]:fade-in-0"
         >
-          <div className={cn("relative isolate h-[clamp(9.5rem,34dvh,19rem)] shrink-0 overflow-hidden bg-brown-deep lg:block lg:h-full", step !== CHOOSE && "hidden")}>
-            {photo && <img src={photo.url} srcSet={localSrcSet(photo.url)} sizes="(min-width: 1024px) 24rem, 100vw" alt={photo.alt_text ?? ""} className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_66%] lg:object-center" />}
-            <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,hsl(var(--scrim)/0.96),hsl(var(--scrim)/0.7)_26%,transparent_58%)]" />
-            {product && (
-              <div className="absolute inset-x-0 bottom-0 p-5 text-white lg:p-8">
-                <p className="type-section">{coffeeName(product.nome)}</p>
-                <p className="mt-1.5 font-body text-base leading-snug text-cream-200">{product.nome.slice(coffeeName(product.nome).length).trim()}{product.notas_sensoriais?.length ? `, notas de ${listNotes(product.notas_sensoriais)}` : ""}</p>
+          {/* The coffee, whole, on its color. After the first step the phone keeps the room for the fields. */}
+          <div className={cn("grid h-[clamp(8.5rem,28dvh,16rem)] shrink-0 grid-cols-[42%_1fr] items-center gap-3 px-4 py-3 lg:flex lg:h-full lg:flex-col lg:items-stretch lg:p-8", tone.ground, tone.text, !choosing && "max-lg:hidden")}>
+            {fromCart ? (
+              <div className="flex h-full flex-col justify-center gap-4">
+                <p className={cn("type-section", tone.title)}>Seu pedido</p>
+                <CartPacks />
               </div>
+            ) : product && (
+              <>
+                <div className="h-full min-h-0 lg:h-0 lg:flex-1"><PackPhoto slug={product.slug} photo={product.imagens?.[0]?.url} piece="scene" alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="(min-width: 1024px) 20rem, 42vw" className="lg:object-center" /></div>
+                <div className="min-w-0 pr-9 lg:pr-0">
+                  <p className={cn("type-section !text-[1.9rem] lg:!text-[2.75rem]", tone.title)}>{coffeeName(product.nome)}</p>
+                  <p className="mt-0.5 font-body text-base leading-snug lg:mt-2 lg:text-lg">{size}{product.notas_sensoriais?.length ? `, notas de ${listNotes(product.notas_sensoriais)}` : ""}</p>
+                </div>
+              </>
             )}
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col lg:h-full">
-            <div className={cn("z-10 flex items-center gap-2 px-3 pt-2 lg:static lg:px-8 lg:pt-6", step === CHOOSE && "absolute inset-x-0 top-0 lg:relative")}>
-              {step !== CHOOSE && <button type="button" onClick={quickBuy.back} aria-label="Voltar um passo" className={cn(round, "text-brown-dark hover:bg-cream-300")}><ChevronLeft className="h-6 w-6" /></button>}
-              <Dialog.Title className={cn("min-w-0 flex-1 type-sub text-plum lg:pl-2", step === CHOOSE && "opacity-0 lg:opacity-100")}>{TITLES[step]}</Dialog.Title>
-              <button type="button" onClick={quickBuy.close} aria-label="Fechar a compra" className={cn(round, "text-brown-dark hover:bg-cream-300", step === CHOOSE && "bg-background/90 lg:bg-transparent")}><X className="h-5 w-5" /></button>
+            <div className={cn("z-10 flex items-center gap-2 px-3 pt-2 lg:static lg:px-8 lg:pt-6", choosing && "absolute inset-x-0 top-0 lg:relative")}>
+              {!choosing && <button type="button" onClick={quickBuy.back} aria-label="Voltar um passo" className={cn(round, "text-brown-dark hover:bg-cream-300")}><ChevronLeft className="h-6 w-6" /></button>}
+              <Dialog.Title className={cn("min-w-0 flex-1 type-sub text-plum lg:pl-2", choosing && "opacity-0 lg:opacity-100")}>{TITLES[step]}</Dialog.Title>
+              <button type="button" onClick={quickBuy.close} aria-label="Fechar a compra" className={cn(round, "text-brown-dark hover:bg-cream-300", choosing && "bg-background/90 lg:bg-transparent")}><X className="h-5 w-5" /></button>
             </div>
-            <ol aria-label="Passos da compra" className="grid shrink-0 grid-cols-3 gap-1.5 px-5 pb-3 pt-3 lg:px-10 lg:pb-5">
-              {TITLES.map((title, index) => <li key={title} aria-current={index === step ? "step" : undefined} className={cn("h-1 rounded-full transition-colors duration-300", index <= step ? "bg-gold" : "bg-cream-500")}><span className="sr-only">{title}</span></li>)}
+            <ol aria-label="Passos da compra" className="grid shrink-0 grid-cols-3 gap-1.5 px-5 pb-2.5 pt-2.5 lg:px-10 lg:pb-5">
+              {TITLES.map((title, index) => <li key={title} aria-current={index === step ? "step" : undefined} className={cn("h-1 rounded-full transition-colors duration-300", index <= step ? "bg-marigold" : "bg-cream-500")}><span className="sr-only">{title}</span></li>)}
             </ol>
-            {product
-              ? <Purchase key={`${request.slug}-${request.grind}-${request.packs}`} product={product} request={request} open={open} quickBuy={quickBuy} form={form} setForm={setForm} signedIn={Boolean(user)} />
-              : isLoading ? <Waiting /> : <Missing onClose={quickBuy.close} />}
+            {fromCart
+              ? <CartPurchase open={open} quickBuy={quickBuy} form={form} setForm={setForm} signedIn={Boolean(user)} />
+              : product
+                ? <CoffeePurchase key={`${request.slug}-${request.grind}-${request.packs}`} product={product} request={request} open={open} quickBuy={quickBuy} form={form} setForm={setForm} signedIn={Boolean(user)} />
+                : isLoading ? <Waiting /> : <Missing onClose={quickBuy.close} />}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -94,17 +114,82 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
   );
 };
 
-interface PurchaseProps extends QuickBuySheetProps {
-  product: ProductWithVariants;
+/** The packs of the cart at the side, on the computer. */
+const CartPacks = () => {
+  const { items } = useCart();
+  return (
+    <ul className="space-y-3 font-body">
+      {items.map((item) => (
+        <li key={`${item.produtoId}-${item.varianteId}`} className={cn("flex items-center gap-4 rounded-2xl px-4 py-2 leading-tight", TONES[packArt(item.slug)?.ground ?? "marigold"].ground, TONES[packArt(item.slug)?.ground ?? "marigold"].text)}>
+          <span className="block h-20 w-14 shrink-0"><PackPhoto slug={item.slug} photo={item.imagemUrl} sizes="4rem" /></span>
+          <span><strong className="type-name block font-normal">{coffeeName(item.nome)}</strong><span className="mt-1 block text-base">{item.quantidade} {item.quantidade === 1 ? "pacote" : "pacotes"}</span></span>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+interface BuyerProps {
+  open: boolean;
+  quickBuy: ReturnType<typeof useQuickBuy>;
   form: CheckoutForm;
   setForm: React.Dispatch<React.SetStateAction<CheckoutForm>>;
   signedIn: boolean;
 }
 
-const Purchase = ({ product, request, open, quickBuy, form, setForm, signedIn }: PurchaseProps) => {
-  const navigate = useNavigate();
-  const { addItem, closeCart } = useCart();
+/** One coffee: chosen here, paid in the next two steps. */
+const CoffeePurchase = ({ product, request, ...buyer }: BuyerProps & Pick<QuickBuySheetProps, "request"> & { product: ProductWithVariants }) => {
+  const { quickBuy, form } = buyer;
+  const { addItem } = useCart();
   const choice = useProductChoice(product, { grind: request.grind, packs: request.packs });
+  if (!choice.available) return <Missing soldOut onClose={quickBuy.close} />;
+
+  const addToCart = () => { addItem(choice.item); quickBuy.close(); };
+  if (quickBuy.step === CHOOSE) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col motion-safe:animate-fade-in">
+        <ChooseStep choice={choice} slug={product.slug} onNext={() => quickBuy.goTo(isComplete(form) ? PAY : WHERE)} onAddToCart={addToCart} />
+      </div>
+    );
+  }
+  return <Payment {...buyer} items={[choice.item]} again={{ slug: product.slug, grind: choice.grind, packs: choice.quantity }} onCoupon={addToCart} />;
+};
+
+/** What is in the cart, with its coupon. */
+const CartPurchase = (buyer: BuyerProps) => {
+  const { items, cupom, cupomTipo, desconto, setCupom, setCupomTipo, setDesconto, openCart } = useCart();
+  const { quickBuy, open } = buyer;
+  const choosing = quickBuy.step === CHOOSE;
+
+  // The first step of this purchase is the cart itself: going back there closes this window and opens it.
+  useEffect(() => {
+    if (!open || !choosing) return;
+    quickBuy.close();
+    openCart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- WHY: once for each arrival at this step.
+  }, [open, choosing]);
+
+  if (items.length === 0) return <Missing empty onClose={quickBuy.close} />;
+  if (choosing) return <Waiting />;
+  const checkCoupon = (preview: CouponPreview) => {
+    if (preview.valid) { setDesconto(preview.desconto); setCupomTipo(preview.tipo); return; }
+    setCupom(null); setDesconto(0); setCupomTipo(null);
+    toast.error("O cupom não vale mais para este carrinho e foi removido.");
+  };
+  return <Payment {...buyer} items={items} again={null} coupon={cupom ? { code: cupom, type: cupomTipo ?? "desconto", discount: desconto } : null} checkCoupon={checkCoupon} />;
+};
+
+interface PaymentProps extends BuyerProps {
+  items: CartItem[];
+  again: QuickBuyRequest | null;
+  coupon?: AppliedCoupon | null;
+  checkCoupon?: (preview: CouponPreview) => void;
+  onCoupon?: () => void;
+}
+
+/** The address and the payment, the same for one coffee and for the cart. The money is paid here, without leaving the store. */
+const Payment = ({ items, again, coupon, checkCoupon, onCoupon, open, quickBuy, form, setForm, signedIn }: PaymentProps) => {
+  const navigate = useNavigate();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [remember, setRemember] = useState(isRememberedHere);
   /** "Mudar", in the payment, opens the fields; the back button only shows what was filled. */
@@ -116,33 +201,39 @@ const Purchase = ({ product, request, open, quickBuy, form, setForm, signedIn }:
     setErrors((current) => Object.fromEntries(Object.entries(current).filter(([field]) => !(field in patch))));
   };
 
-  const missing = missingFields(form);
-  const complete = Object.keys(missing).length === 0;
+  const complete = isComplete(form);
   // A step kept in the history of a page that was reloaded without the data goes back to where the data is asked.
   const step: QuickBuyStep = quickBuy.step === PAY && !complete ? WHERE : quickBuy.step;
-  const purchase = useQuickPurchase({ item: choice.item, form, update, quoting: open && step !== CHOOSE, remember });
+  const purchase = useQuickPurchase({ items, coupon, onCoupon: checkCoupon, again, form, update, quoting: open, remember });
+  const { open: opened, leavePayment } = purchase;
 
   useEffect(() => { body.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(); }, [errors]);
-
-  if (!choice.available) return <Missing soldOut onClose={quickBuy.close} />;
+  // Back to the address: the payment that was open no longer matches what will be paid.
+  useEffect(() => { if (step !== PAY && opened) leavePayment(); }, [step, opened, leavePayment]);
 
   const confirmAddress = () => {
-    if (complete) { setErrors({}); setEditing(false); quickBuy.goTo(PAY); } else setErrors(missing);
+    if (complete) { setErrors({}); setEditing(false); quickBuy.goTo(PAY); } else setErrors(missingFields(form));
   };
-  const addToCart = () => { addItem(choice.item); quickBuy.close(); };
-  const finishInCheckout = () => { addItem(choice.item); closeCart(); navigate("/checkout"); };
+
+  if (step === PAY && opened) {
+    const paid = () => navigate(`/pagamento-sucesso?pedido=${opened.orderId}`, { replace: true });
+    return opened.payment.kind === "pix"
+      ? <PixPayment pix={opened.payment} orderId={opened.orderId} total={opened.total} onPaid={paid} onOver={leavePayment} />
+      : <CardPayment card={opened.payment} total={opened.total} onPaid={paid} onOutside={() => { leavePayment(); void purchase.pay("card", false); }} />;
+  }
 
   return (
     <div ref={body} key={step} className="flex min-h-0 flex-1 flex-col motion-safe:animate-fade-in">
-      {step === CHOOSE && <ChooseStep choice={choice} slug={product.slug} onNext={() => quickBuy.goTo(complete ? PAY : WHERE)} onAddToCart={addToCart} />}
       {step === WHERE && (
         <WhereStep editing={editing} form={form} errors={errors} update={update} signedIn={signedIn} remember={remember} onRemember={setRemember} onNext={confirmAddress}
           onForget={() => { forgetCustomer(); setRemember(false); setForm(EMPTY_FORM); }} />
       )}
-      {step === PAY && <PayStep item={choice.item} form={form} offers={purchase.offers} paying={purchase.paying} onShipping={purchase.chooseShipping} onEdit={() => { setEditing(true); quickBuy.goTo(WHERE); }} onPay={(method) => void purchase.pay(method)} onCheckout={finishInCheckout} />}
+      {step === PAY && <PayStep items={items} form={form} update={update} offers={purchase.offers} paying={purchase.paying} onShipping={purchase.chooseShipping} onEdit={() => { setEditing(true); quickBuy.goTo(WHERE); }} onPay={(method) => void purchase.pay(method)} onCoupon={onCoupon} />}
     </div>
   );
 };
+
+const isComplete = (form: CheckoutForm) => Object.keys(missingFields(form)).length === 0;
 
 /** Everything still missing to deliver, with the reason under each field. */
 function missingFields(form: CheckoutForm): Record<string, string> {
@@ -157,9 +248,9 @@ const Waiting = () => (
   </div>
 );
 
-const Missing = ({ soldOut = false, onClose }: { soldOut?: boolean; onClose: () => void }) => (
+const Missing = ({ soldOut = false, empty = false, onClose }: { soldOut?: boolean; empty?: boolean; onClose: () => void }) => (
   <div className="px-5 pb-10 font-body lg:px-10">
-    <p className="text-lg leading-snug text-brown">{soldOut ? "Este café acabou agora. Os outros estão na loja." : "Este café saiu da loja. Os que temos hoje estão na página de cafés."}</p>
+    <p className="text-lg leading-snug text-brown">{empty ? "Seu carrinho está vazio. Escolha um café e volte aqui." : soldOut ? "Este café acabou agora. Os outros estão na loja." : "Este café saiu da loja. Os que temos hoje estão na página de cafés."}</p>
     <Button type="button" className="mt-5 w-full" onClick={onClose}>Voltar para a loja</Button>
   </div>
 );

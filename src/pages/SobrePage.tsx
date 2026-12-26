@@ -28,7 +28,7 @@ const QUOTES = [
 const pad = "px-4 pb-9 pt-4 lg:p-0";
 
 const SobrePage = () => (
-  <Layout oneScreen>
+  <Layout>
     <SEOHead {...seoFor("/sobre")} />
     <div className="flex min-h-0 flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
       <div className="relative hidden overflow-hidden bg-photo lg:sticky lg:top-[var(--header)] lg:block lg:h-[calc(100dvh-var(--header))]">

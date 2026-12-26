@@ -71,12 +71,17 @@ serve(async (req) => {
     if (pedido.stripe_payment_intent) {
       try {
         const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2025-08-27.basil" });
-        await stripe.refunds.create({
-          payment_intent: pedido.stripe_payment_intent,
-          reason: "requested_by_customer",
-          metadata: { pedido_id, motivo: motivo || "" },
-        });
-        refunded = true;
+        if (pedido.status === "pendente") {
+          // A Pix shown in the store and not paid yet: its code stops working together with the order.
+          await stripe.paymentIntents.cancel(pedido.stripe_payment_intent);
+        } else {
+          await stripe.refunds.create({
+            payment_intent: pedido.stripe_payment_intent,
+            reason: "requested_by_customer",
+            metadata: { pedido_id, motivo: motivo || "" },
+          });
+          refunded = true;
+        }
       } catch (e) {
         console.error("[cancel-order] refund error", (e as Error).message);
       }

@@ -3,7 +3,10 @@ import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { clubPlanOf } from "../_shared/clubPrices.ts";
 import { invoiceSubscriptionId, periodEndOf } from "../_shared/clubBilling.ts";
+import { markOrderPaid } from "../_shared/orderPaid.ts";
 import { ensureCicloAndNotify } from "../_shared/subscriptions.ts";
+
+const OWNER_EMAIL = Deno.env.get("OWNER_EMAIL") || "pauloposteral@hotmail.com";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -183,122 +186,17 @@ serve(async (req) => {
           break;
         }
 
-        // Idempotency: skip if already processed
-        const { data: existing } = await supabaseAdmin
-          .from("pedidos")
-          .select("id, status, stripe_payment_intent")
-          .eq("id", pedidoId)
-          .maybeSingle();
+        await markOrderPaid(supabaseAdmin, {
+          orderId: pedidoId, paymentIntent: session.payment_intent as string, payerEmail: session.customer_email, ownerEmail: OWNER_EMAIL,
+        });
+        break;
+      }
 
-        if (!existing) {
-          console.warn(`⚠️ Pedido ${pedidoId} não encontrado`);
-          break;
-        }
-
-        if (existing.status === "pago" || existing.status === "confirmado") {
-          console.log(`↩️ Pedido ${pedidoId} já processado (status=${existing.status})`);
-          break;
-        }
-
-        // Update order status to "pago" (matches new enum)
-        const { error: updErr } = await supabaseAdmin
-          .from("pedidos")
-          .update({
-            status: "pago",
-            stripe_payment_intent: session.payment_intent as string,
-          })
-          .eq("id", pedidoId);
-
-        if (updErr) {
-          console.error(`❌ Erro ao atualizar pedido ${pedidoId}:`, updErr.message);
-          throw updErr;
-        }
-        console.log(`✅ Pedido ${pedidoId} marcado como pago`);
-
-        // Decrement stock
-        const { data: orderItems } = await supabaseAdmin
-          .from("itens_pedido")
-          .select("produto_id, variante_id, quantidade")
-          .eq("pedido_id", pedidoId);
-
-        if (orderItems) {
-          for (const item of orderItems) {
-            if (item.variante_id) {
-              const { data: variante } = await supabaseAdmin
-                .from("variantes")
-                .select("estoque")
-                .eq("id", item.variante_id)
-                .maybeSingle();
-              if (variante) {
-                await supabaseAdmin
-                  .from("variantes")
-                  .update({ estoque: Math.max(0, variante.estoque - item.quantidade) })
-                  .eq("id", item.variante_id);
-              }
-            }
-            const { data: produto } = await supabaseAdmin
-              .from("produtos")
-              .select("estoque")
-              .eq("id", item.produto_id)
-              .maybeSingle();
-            if (produto) {
-              await supabaseAdmin
-                .from("produtos")
-                .update({ estoque: Math.max(0, produto.estoque - item.quantidade) })
-                .eq("id", item.produto_id);
-            }
-          }
-          console.log(`📦 Estoque decrementado para pedido ${pedidoId}`);
-        }
-
-        // Send confirmation email (customer) + notification (owner)
-        const { data: pedido } = await supabaseAdmin
-          .from("pedidos")
-          .select("*, itens_pedido(count)")
-          .eq("id", pedidoId)
-          .single();
-
-        if (pedido) {
-          const email = pedido.email_visitante || session.customer_email;
-          const totalFmt = Number(pedido.total).toFixed(2).replace(".", ",");
-          const paymentMethod = pedido.metodo_pagamento === "pix" ? "Pix" : "Cartão";
-          const itemCount = pedido.itens_pedido?.[0]?.count || 0;
-
-          if (email) {
-            try {
-              await supabaseAdmin.functions.invoke("send-email", {
-                body: {
-                  type: "order_confirmation",
-                  to: email,
-                  data: { orderId: pedidoId, total: totalFmt, paymentMethod, itemCount },
-                },
-              });
-            } catch (e: any) {
-              console.error("⚠️ Falha ao enviar email de confirmação:", e.message);
-            }
-          }
-
-          // Notify the store owner
-          const ownerEmail = Deno.env.get("OWNER_EMAIL") || "pauloposteral@hotmail.com";
-          try {
-            await supabaseAdmin.functions.invoke("send-email", {
-              body: {
-                type: "admin_new_order",
-                to: ownerEmail,
-                data: {
-                  orderId: pedidoId,
-                  total: totalFmt,
-                  paymentMethod,
-                  itemCount,
-                  customerEmail: email || "—",
-                  customerName: pedido.nome_cliente || pedido.nome_visitante || "",
-                },
-              },
-            });
-          } catch (e: any) {
-            console.error("⚠️ Falha ao notificar dono:", e.message);
-          }
-        }
+      // The Pix shown inside the store has no Checkout Session: the order comes in the metadata of the payment itself.
+      case "payment_intent.succeeded": {
+        const intent = event.data.object as Stripe.PaymentIntent;
+        const pedidoId = intent.metadata?.pedido_id;
+        if (pedidoId) await markOrderPaid(supabaseAdmin, { orderId: pedidoId, paymentIntent: intent.id, payerEmail: intent.receipt_email, ownerEmail: OWNER_EMAIL });
         break;
       }
 

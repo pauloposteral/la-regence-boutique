@@ -25,7 +25,7 @@ interface InstitucionalPageProps {
 }
 
 const InstitucionalPage = ({ path, tone, title, intro, children }: InstitucionalPageProps) => (
-  <HelpPage path={path} tone={tone} title={title} intro={<p>{intro}</p>} message={`Olá! Tenho uma dúvida sobre ${title.toLowerCase()}.`}>
+  <HelpPage pages path={path} tone={tone} title={title} intro={<p>{intro}</p>} message={`Olá! Tenho uma dúvida sobre ${title.toLowerCase()}.`}>
     <article className={articleClass}>{children}<div className="keep pt-2 lg:hidden"><HelpTiles message={`Olá! Tenho uma dúvida sobre ${title.toLowerCase()}.`} /></div></article>
   </HelpPage>
 );

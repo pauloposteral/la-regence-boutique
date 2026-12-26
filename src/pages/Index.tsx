@@ -5,7 +5,7 @@ import { seoFor } from "@/lib/seoPages";
 
 /** One screen on the phone: the film with everything on sale, and beside it everything to know. */
 const Index = () => (
-  <Layout oneScreen>
+  <Layout>
     <SEOHead {...seoFor("/")} />
     <HomePanels />
   </Layout>

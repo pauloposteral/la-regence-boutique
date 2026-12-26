@@ -37,7 +37,7 @@ const BlogPage = () => {
   const articles = withGuides(published);
 
   return (
-    <Layout oneScreen>
+    <Layout>
       <SEOHead {...seoFor("/blog")} />
       <ColorBand tone="leaf" title="Guias de café" photo="/images/loja/prensa-francesa-800.webp" photoClass="object-[50%_76%] lg:hidden" person={<PersonPhoto name="janela" silent eager sizes="36rem" className="h-full w-full object-[50%_34%]" />}><p>Preparo, moagem e origem, explicados por quem torra.</p></ColorBand>
       {/* On the phone the covers pass side by side and the last one is the letter of the house. */}
