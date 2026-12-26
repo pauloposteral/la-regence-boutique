@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import AlbumPhoto from "@/components/album/AlbumPhoto";
-import PackPhoto from "@/components/product/PackPhoto";
+import LivePack from "@/components/motion/LivePack";
 import PhotoPlaceholder from "@/components/ui/photo-placeholder";
 import { thumbnail, type ProductPhoto } from "@/lib/productPhotos";
 import { packArt } from "@/lib/packArt";
@@ -11,10 +11,12 @@ interface ProductGalleryProps {
   slug: string;
   images: ProductPhoto[];
   productName: string;
+  /** Receives the place of the whole pack, for the one in three dimensions. */
+  stageRef?: (place: HTMLElement | null) => void;
 }
 
 /** Photos in a strip the finger swipes (native scroll), edge to edge; the thumbnails rest on the photo. */
-const ProductGallery = ({ slug, images: photos, productName }: ProductGalleryProps) => {
+const ProductGallery = ({ slug, images: photos, productName, stageRef }: ProductGalleryProps) => {
   const strip = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
 
@@ -40,7 +42,7 @@ const ProductGallery = ({ slug, images: photos, productName }: ProductGalleryPro
         {images.map((image, i) => (
           <div key={image.url} className="relative h-full w-full shrink-0 snap-center">
             {image.url === art?.scene
-              ? <div className={cn("h-full p-[6%] pb-[15%]", TONES[art.ground].ground)}><PackPhoto art={art} piece="scene" alt={image.alt_text ?? ""} eager sizes="46vw" /></div>
+              ? <div data-stage className={cn("h-full p-[6%] pb-[15%]", TONES[art.ground].ground)}><div ref={stageRef} className="relative h-full"><LivePack art={art} piece="scene" alt={image.alt_text ?? ""} eager sizes="46vw" /></div></div>
               : <AlbumPhoto src={image.url} alt={image.alt_text || productName} className={image.url === art?.person?.url ? "object-[50%_40%]" : "object-[50%_100%]"} />}
           </div>
         ))}

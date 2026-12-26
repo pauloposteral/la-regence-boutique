@@ -9,6 +9,7 @@ import { ClubCoffee, ClubGrind } from "@/components/club/ClubPreferences";
 import LabelTable from "@/components/LabelTable";
 import Deck, { type DeckPanel } from "@/components/layout/Deck";
 import Layout from "@/components/layout/Layout";
+import PanelPhoto from "@/components/PanelPhoto";
 import PersonPhoto from "@/components/PersonPhoto";
 import QuestionList from "@/components/QuestionList";
 import SEOHead from "@/components/SEOHead";
@@ -133,8 +134,8 @@ const AssinaturaPage = () => {
         </div>
       ),
     },
-    { id: "compare", label: "Compare", content: <div className={pad}><LabelTable {...CLUB_TABLE} captionHidden="phone" strong={2} /></div> },
-    { id: "duvidas", label: "Dúvidas", content: <div className={pad}><h2 className="type-sub mb-2 text-plum">Dúvidas sobre o Clube</h2><QuestionList questions={CLUB_QUESTIONS} /></div> },
+    { id: "compare", label: "Compare", content: <div className={`flex h-full flex-col ${pad}`}><LabelTable {...CLUB_TABLE} captionHidden="phone" strong={2} /><PanelPhoto name="amigos" className="object-[50%_42%]" /></div> },
+    { id: "duvidas", label: "Dúvidas", content: <div className={`flex h-full flex-col ${pad}`}><h2 className="type-sub mb-2 text-plum">Dúvidas sobre o Clube</h2><QuestionList questions={CLUB_QUESTIONS} /><PanelPhoto name="avo" className="object-[50%_38%]" /></div> },
   ];
 
   return (

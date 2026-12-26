@@ -5,6 +5,19 @@
 
 .pack-stage, .pack-breath { display: block; position: relative; height: 100%; width: 100%; }
 .pack-foil { display: none; }
+/* The stage in three dimensions fills the place of the photo and draws over the whole color around it. Up and down still scroll; to the sides, the pack turns. */
+.pack-place { position: absolute; inset: 0; touch-action: pan-y; }
+.pack-place canvas { position: absolute; max-width: none; pointer-events: none; opacity: 0; transition: opacity 0.28s ease-out 0.05s; }
+[data-staged] > .pack-place { cursor: grab; }
+[data-staged] > .pack-place:active { cursor: grabbing; }
+[data-staged] > .pack-place canvas { opacity: 1; }
+/* The photo leaves quickly: two packs at the same time would look like a mistake. */
+[data-staged] > .pack-stage { opacity: 0; transition: opacity 0.12s ease-out; }
+[data-staged] > .pack-stage .pack-breath, [data-staged] > .pack-stage .pack-foil::before { animation-play-state: paused; }
+/* The photo at the foot of a panel. WHY a container: it asks for the room that is left, and shows nothing when it would be a strip. */
+.panel-photo { position: relative; flex: 1 1 0%; min-height: 0; container-type: size; }
+.panel-photo > * { display: none; position: absolute; inset: 1rem 0 0; width: 100%; height: calc(100% - 1rem); border-radius: 1rem; }
+@container (min-height: 8.5rem) { .panel-photo > * { display: block; } }
 .roll { display: inline-block; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -42,6 +55,9 @@
   /* The photo settles, as when the camera finds its distance. */
   [data-live] > li:not([data-seen]) .settles { transform: scale(1.12); }
   [data-live] > li .settles { transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  /* The photo at the foot is uncovered from the bottom up, like a cup that fills. */
+  [data-live] > li:not([data-seen]) .panel-photo > * { clip-path: inset(100% 0 0 0 round 1rem); }
+  [data-live] > li .panel-photo > * { clip-path: inset(0 round 1rem); transition: clip-path 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) 0.15s; }
   /* The Tião comes from below and waves. */
   [data-live] > li:not([data-seen]) .jumps { transform: translateY(70%) rotate(8deg); }
   [data-live] > li .jumps { transform-origin: 60% 100%; transition: transform 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) 0.25s; }

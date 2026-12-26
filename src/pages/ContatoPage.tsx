@@ -1,15 +1,18 @@
 import { useState, type FormEvent } from "react";
+import { MapPin } from "lucide-react";
 import { toast } from "sonner";
 import Field from "@/components/checkout/Field";
 import LabelTable from "@/components/LabelTable";
 import HelpPage from "@/components/HelpPage";
 import HelpTiles from "@/components/HelpTiles";
+import PanelPhoto from "@/components/PanelPhoto";
 import PersonPhoto from "@/components/PersonPhoto";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { STORE } from "@/lib/storeInfo";
+import { localSrcSet } from "@/lib/productPhotos";
+import { MAP_URL, STORE } from "@/lib/storeInfo";
 
 /** WHY the padding with a negative margin: 44 px for the finger without a taller row. */
 const rowLink = "-my-3 inline-block py-3 font-semibold underline decoration-plum/50 underline-offset-4";
@@ -66,15 +69,23 @@ const ContatoPage = () => {
         {
           id: "onde", label: "Onde estamos",
           content: (
-            <LabelTable
-              caption="Onde encontrar a gente"
-              rows={[
-                ["Telefone", <a key="tel" href={`tel:${STORE.phoneE164}`} className={rowLink}>{STORE.phoneDisplay}</a>],
-                ["E-mail", <a key="mail" href={`mailto:${STORE.email}`} className={rowLink}>contato@<wbr />cafelaregence.com.br</a>],
-                ["Endereço", `${STORE.addressLine}, ${STORE.city}, ${STORE.state}`],
-                ["Instagram", <a key="insta" href={STORE.instagramUrl} target="_blank" rel="noopener noreferrer" className={rowLink}>{STORE.instagramHandle}</a>],
-              ]}
-            />
+            <div className="flex h-full flex-col lg:block">
+              <LabelTable
+                caption="Onde encontrar a gente"
+                rows={[
+                  ["Telefone", <a key="tel" href={`tel:${STORE.phoneE164}`} className={rowLink}>{STORE.phoneDisplay}</a>],
+                  ["E-mail", <a key="mail" href={`mailto:${STORE.email}`} className={rowLink}>contato@<wbr />cafelaregence.com.br</a>],
+                  ["Endereço", `${STORE.addressLine}, ${STORE.city}, ${STORE.state}`],
+                  ["Instagram", <a key="insta" href={STORE.instagramUrl} target="_blank" rel="noopener noreferrer" className={rowLink}>{STORE.instagramHandle}</a>],
+                ]}
+              />
+              <PanelPhoto>
+                <a href={MAP_URL} target="_blank" rel="noopener noreferrer" className="overflow-hidden bg-photo">
+                  <img src="/images/loja/torrefacao-800.webp" srcSet={localSrcSet("/images/loja/torrefacao-800.webp")} sizes="92vw" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-[50%_18%]" />
+                  <span className="absolute bottom-3 left-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-background px-4 font-body text-base font-semibold text-plum"><MapPin className="h-5 w-5" aria-hidden="true" /> Ver no mapa</span>
+                </a>
+              </PanelPhoto>
+            </div>
           ),
         },
         { id: "escrever", label: "Escrever", content: <><h2 className="type-sub mb-4 hidden text-plum lg:block">Escrever por aqui</h2>{write}</> },

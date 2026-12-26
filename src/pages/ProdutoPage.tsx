@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import Deck, { type DeckPanel } from "@/components/layout/Deck";
 import PackPhoto from "@/components/product/PackPhoto";
@@ -42,6 +42,7 @@ const ProdutoPage = () => {
   const { data: allProducts = [] } = useProdutos();
   const { data: ratings } = useProdutoRatings();
   const { user } = useAuth();
+  const [gallery, setGallery] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!product) return;
@@ -79,7 +80,7 @@ const ProdutoPage = () => {
     </section>
   );
   const panels: DeckPanel[] = [
-    { id: "comprar", label: "Comprar", content: <ProductBuyBox key={product.id} product={product} /> },
+    { id: "comprar", label: "Comprar", content: <ProductBuyBox key={product.id} product={product} gallery={gallery} /> },
     { id: "sobre", label: "Sobre", content: <AboutPanel product={product} /> },
     ...(coffee ? [{ id: "ficha", label: "Ficha", content: <SheetPanel product={product}>{also}</SheetPanel> }, { id: "preparo", label: "Preparo", content: <BrewPanel /> }] : []),
     { id: "entrega", label: "Entrega", content: <DeliveryPanel calculator={(rules) => (isAvailable(product) && Number.isFinite(price) ? <ShippingCalculator produtoId={product.id} quantidade={1} precoUnitario={price}>{rules}</ShippingCalculator> : rules)} /> },
@@ -103,7 +104,7 @@ const ProdutoPage = () => {
       ]} />
 
       <div className="flex min-h-0 flex-1 flex-col lg:grid lg:h-[calc(100dvh-var(--header))] lg:min-h-[43rem] lg:flex-none lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
-        <div className="relative hidden min-h-0 overflow-hidden bg-photo lg:block"><ProductGallery slug={product.slug} images={product.imagens || []} productName={product.nome} /></div>
+        <div className="relative hidden min-h-0 overflow-hidden bg-photo lg:block"><ProductGallery slug={product.slug} images={product.imagens || []} productName={product.nome} stageRef={setGallery} /></div>
         <Deck key={product.id} label={product.nome} tone="plum" everywhere panels={panels} />
       </div>
     </Layout>
