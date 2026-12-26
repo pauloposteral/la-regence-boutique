@@ -18,7 +18,7 @@ interface DeckProps {
   /** Ground of the tabs: the plum of the header, or the page. */
   tone?: "plum" | "page";
   className?: string;
-  /** The list on the computer: a grid, a stack. */
+  /** The list on the computer: a grid, a stack. One panel under the other when the page does not say. */
   computer?: string;
   /** Keeps the names and one panel at a time on the computer too, for a page that has a photo beside it. */
   everywhere?: boolean;
@@ -84,7 +84,7 @@ const Deck = ({ label, panels, tone = "page", className, computer, everywhere = 
           </button>
         ))}
       </div>
-      <ul ref={track} data-track data-deck onScroll={follow} className={cn("relative flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", !everywhere && "lg:overflow-visible", computer)}>
+      <ul ref={track} data-track data-deck onScroll={follow} className={cn("relative flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", !everywhere && cn("lg:overflow-visible", computer ?? "lg:block"))}>
         {panels.map((panel) => (
           <li key={panel.id} id={panel.id} className={cn("relative h-full w-full min-w-0 shrink-0 snap-start overflow-y-auto overflow-x-hidden overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", !everywhere && "lg:h-auto lg:w-auto lg:overflow-visible", panel.place)}>
             {panel.content}
