@@ -73,6 +73,22 @@ const Deck = ({ label, panels, tone = "page", className, computer, everywhere = 
     if (row && tab && row.scrollWidth > row.clientWidth) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: calm() ? "auto" : "smooth" });
   }, [current]);
 
+  // On a very low screen a panel scrolls inside: the arrows of the keyboard only reach it when it can take the focus.
+  useEffect(() => {
+    const list = track.current;
+    if (!list || typeof ResizeObserver !== "function") return;
+    const measure = () => {
+      for (const panel of list.children) {
+        if (panel.scrollHeight > panel.clientHeight + 1 && getComputedStyle(panel).overflowY === "auto") panel.setAttribute("tabindex", "0");
+        else panel.removeAttribute("tabindex");
+      }
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    for (const panel of list.children) if (panel.firstElementChild) observer.observe(panel.firstElementChild);
+    return () => observer.disconnect();
+  }, [panels.length]);
+
   const plum = tone === "plum";
   return (
     <section aria-label={label} className={cn("flex min-h-0 flex-1 flex-col", !everywhere && "lg:block", className)}>

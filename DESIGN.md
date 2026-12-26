@@ -75,18 +75,28 @@ Honor reduced motion for chrome; the requested TV videos themselves continue pla
 Existing app-wide UX/lint debt is outside this feature's scope.
 
 ## Store
-- **Home** (`src/pages/Index.tsx`), two screens: `HeroFilm` with `OfferTiles` (the coffees and the club) and `HomePanels` (club, brewing,
-  history, Tião), side by side on the phone and all in view on the computer. Then `PromiseStrip`. A new subject becomes a panel, not a section.
+- **One screen** (Paulo, 25/12/2026: every screen without scrolling): on the phone no page of the store scrolls down. `Layout` puts `one-screen` on the
+  page: header, content and bottom bar fill `100dvh`, and the foot of the store is in the menu, with the legal name, the CNPJ and the address. Measured at
+  375×667, 390×664, 390×844 and 440×772; at 320×568 a panel scrolls inside itself, never cut.
+- **Deck** (`components/layout/Deck`): several subjects in that one screen, side by side, moved by the thumb or by their names, each with its own address
+  (`#clube`). On the computer the same panels are all in view, in the place each page gives them; `everywhere` keeps one at a time beside a photo.
+- **Pages** (`components/layout/Pages`): a long text turns in pages, like a book, on the phone. On the computer it is one column.
+- **Home** (`HomePanels`): a deck of five, store, club, house, brewing and Tião; on the computer the film opens the page and the four panels come below it.
 - **The photo is the button** (Paulo, 25/12/2026: no calls to action, little scroll). What leads somewhere is a photo or an icon with its name
   and price. Gold buttons are left for what finishes something: add to the cart, subscribe, pay, sign in, send.
-- **Quick purchase** (`src/components/quickbuy`): touching the photo of a coffee opens the purchase over the page, in three steps: the coffee,
-  the address, the payment. It lives in the address (`?comprar=lr-caramelo-250g&moagem=media&pacotes=3`), so the back button walks through it and the
+- **Whole packs** (Paulo, 25/12/2026: photos never cut): a pack always shows whole, cut out, on the colour where it stands out (`PackPhoto`, `src/lib/packArt.ts`):
+  Caramelo on leaf, Mel on marigold, the club on cherry. Never `object-cover` on a pack.
+- **People** (`PersonPhoto`): made by AI, for warmth: brewing, tasting, opening the box. Never beside a name, a quote or a review, as if they were customers.
+- **Purchase** (`src/components/quickbuy`): one window for everything, over any page, in three parts: the coffee, the delivery (address, then who receives), the
+  payment. Pix (code and copy) and card are paid inside it; see `docs/compra-rapida.md`. `/checkout` and the cart open the same window. It lives in the address (`?comprar=lr-caramelo-250g&moagem=media&pacotes=3`), so the back button walks through it and the
   same link opens it from a story or a message. The payment step has two buttons, Pix and card, each with its final price; the wallet is named only
-  where the device has it. The cart and `/checkout` stay for several coffees, a coupon or a gift.
+  where the device has it.
+- **Cart** (`CartDrawer`): takes out by itself what is no longer on sale and says so, and gives one advice at a time (`src/lib/cartAdvice.ts`): the pack that frees the
+  shipping, or the other coffee.
 - **Address** (`src/components/address`): the CEP brings the street, a pasted address fills everything, and "Não sei meu CEP" finds it by the street or by
   the position of the phone. The checkout, the quick purchase and the club use the same one. The CPF is never written on the device.
-- **Logo** (`public/images/logo`): `la-regence.svg` is the crest without the ornaments, for the header and small sizes; `la-regence-brasao.svg` is the whole
-  crest, for 160px or more; `la-regence-linha*.svg` are the one-line versions. All of them redraw the official art; nothing was invented.
+- **Logo** (`public/images/logo`): the official art, as the owner uses it: `la-regence-original-240.webp` and `-480.webp`, in the header and while the store loads. Never a
+  redrawing (Paulo, 25/12/2026). The SVG versions stay only for the icons and e-mails that already use them.
 - **Price** (`Price`): the number in the display letter with a small raised "R$". Prices inside a sentence stay in the body letter.
 - **Header** (`Header`): plum, one line, with the crest in the middle hanging over the page. The place where you are has a gold line under it.
 - **Bottom bar** (`BottomNav`): Cafés, Clube, Tião, Carrinho, Conta. The crest leads home, so home has no button. The chosen one has a gold tab and its
@@ -99,8 +109,6 @@ Existing app-wide UX/lint debt is outside this feature's scope.
 - **Film** (`HeroFilm`): the first frame is a photo; the film comes after it and never on data saving, 2G or reduced motion.
   It always has a pause button. It shows the roaster of the house, with its own plate. On the computer the text and the tiles keep to the left, so
   the machine and the beans are never covered.
-- **Photo page** (`AlbumFrame`): the photo fills the top of the phone or the left half of the computer, edge to edge.
-  Coffee, club, history, sign-in and guides use it.
 - **Colour band** (`ColorBand`): opening of the pages without an album photo. One tone, the title, one sentence and an object photographed on
   that very colour, so it stands on the page; without a photo, the coffee branch of the pack (`CoffeeBranch`).
 - **Stamped edge** (`stamp-foot`, `stamp-head`, `stamp-paper`): the edge of the label on the pack. It is the only way two colours meet.
@@ -110,7 +118,7 @@ Existing app-wide UX/lint debt is outside this feature's scope.
 - **One left edge**: on the computer everything starts where the logo row starts, `max-w-[90rem]` with `4.5vw` at the sides. A narrower
   text limits its own width and keeps that edge. The photo pages start at the second half.
 - **Guides** (`src/content/guides.ts`): kept with the code, with their own photo, tables and steps. An article published in the admin with the same address wins.
-- **E-mails**: see `docs/emails.md`.
+- **E-mails**: see `docs/emails.md`. **Prices and changes by WhatsApp**: see `docs/dono.md`.
 - **Lines, not cards.** Lists are separated by hairlines (`FactList`, `RowLink`). A border around something means it can be chosen (`choiceRow`, `choicePill`).
 - **One action per screen.** On the phone the coffee and the club bring their own bar (`ActionBar`) with price and button, in place of
   the store menu. Nothing floats over it.

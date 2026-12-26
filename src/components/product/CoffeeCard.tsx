@@ -36,7 +36,7 @@ const CoffeeCard = ({ product, eager = false }: CoffeeCardProps) => {
           : <PhotoPlaceholder label={product.nome} />}
       </div>
       <div className="min-w-0 lg:self-end">
-        <h2 className={cn("type-tile lg:!text-[2.6rem]", tone.title)}>
+        <h2 translate="no" className={cn("type-tile lg:!text-[2.6rem]", tone.title)}>
           {available
             ? <QuickBuyLink slug={product.slug} className={cover}>{product.nome}</QuickBuyLink>
             : <Link to={`/cafe/${product.slug}`} className={cover}>{product.nome}</Link>}

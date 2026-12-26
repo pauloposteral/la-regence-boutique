@@ -66,7 +66,7 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
       <div className={cn("relative grid min-h-[9rem] flex-1 grid-cols-[minmax(0,42fr)_minmax(0,58fr)] items-center gap-3 px-4 py-3 lg:block lg:min-h-0 lg:bg-transparent lg:p-0", tone.ground)}>
         <div className="h-full min-h-0 lg:hidden"><div className="relative h-full"><div className="absolute inset-0"><PackPhoto slug={product.slug} photo={product.imagens?.[0]?.url} alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="45vw" /></div></div></div>
         <div className={cn("min-w-0 lg:text-brown", tone.text)}>
-          <h1 className={cn("type-page normal-case !leading-[1.08] max-lg:!text-[2rem] lg:!text-[4rem] lg:text-plum", tone.title)}>{coffeeName(product.nome)} <span className="whitespace-nowrap font-body text-[0.5em] font-semibold">{product.nome.slice(coffeeName(product.nome).length).trim()}</span></h1>
+          <h1 translate="no" className={cn("type-page normal-case !leading-[1.08] max-lg:!text-[2rem] lg:!text-[4rem] lg:text-plum", tone.title)}>{coffeeName(product.nome)} <span className="whitespace-nowrap font-body text-[0.5em] font-semibold">{product.nome.slice(coffeeName(product.nome).length).trim()}</span></h1>
           {product.notas_sensoriais && product.notas_sensoriais.length > 0 && (
             <p className="mt-1 font-body text-[15px] leading-snug lg:mt-3 lg:text-xl">Notas de {listNotes(product.notas_sensoriais)}</p>
           )}

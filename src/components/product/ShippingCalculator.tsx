@@ -24,6 +24,8 @@ const MAX_OPTIONS = 4;
 /** Tapping + three times asks the carriers once. */
 const SETTLE_MS = 400;
 
+class UnknownCep extends Error {}
+
 async function askCarriers(cep: string, { produtoId, varianteId, quantidade, precoUnitario }: Omit<ShippingCalculatorProps, "children">): Promise<ShippingOption[]> {
   const { data, error } = await supabase.functions.invoke("calcular-frete", {
     body: {
@@ -34,6 +36,8 @@ async function askCarriers(cep: string, { produtoId, varianteId, quantidade, pre
       items: [{ produtoId, varianteId: varianteId || null, quantidade }],
     },
   });
+  // WHY 422: the carrier answers it to a CEP that does not exist; trying again would not help.
+  if ((error as { context?: { status?: number } } | null)?.context?.status === 422) throw new UnknownCep();
   if (error) throw error;
   if (data?.error) throw new Error(data.error);
   return ((data?.options ?? []) as ShippingOption[]).slice(0, MAX_OPTIONS).map((option) => {
@@ -68,7 +72,7 @@ const ShippingCalculator = ({ produtoId, varianteId = null, quantidade, precoUni
           if (cancelled) return;
           console.error("[produto] frete", cause);
           setOptions(null);
-          setError("Não deu para calcular agora. Tente de novo.");
+          setError(cause instanceof UnknownCep ? "Esse CEP não existe. Confira os números." : "Não deu para calcular agora. Tente de novo.");
         })
         .finally(() => { if (!cancelled) setLoading(false); });
     }, SETTLE_MS);

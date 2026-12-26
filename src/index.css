@@ -93,6 +93,8 @@
     @apply border-border;
   }
 
+  /* WHY: no 300 ms wait and no gray flash on what the thumb presses. */
+  a, button, summary, label, input, select, textarea, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   html {
     overflow-x: clip;
   }
@@ -220,39 +222,6 @@
     .animate-marquee {
       animation: none;
       transform: none;
-    }
-  }
-
-  /* Micro-animations */
-  .btn-hover {
-    @apply transition-all duration-300;
-  }
-  .btn-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px hsl(var(--gold) / 0.2);
-  }
-  .btn-hover:active {
-    transform: translateY(0) scale(0.98);
-  }
-
-  /* Card hover lift */
-  .card-tilt {
-    transition: transform 0.4s ease, box-shadow 0.4s ease;
-  }
-  .card-tilt:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 40px -12px hsl(var(--gold) / 0.12);
-  }
-
-  /* Parallax background */
-  .parallax-bg {
-    background-attachment: fixed;
-    background-size: cover;
-    background-position: center;
-  }
-  @media (max-width: 768px) {
-    .parallax-bg {
-      background-attachment: scroll;
     }
   }
 

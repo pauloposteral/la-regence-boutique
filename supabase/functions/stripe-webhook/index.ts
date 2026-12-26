@@ -221,10 +221,12 @@ serve(async (req) => {
         const piId = obj.payment_intent || obj.id;
         if (piId) {
           const newStatus = event.type === "charge.refunded" ? "reembolsado" : "cancelado";
-          await supabaseAdmin
+          const update = supabaseAdmin
             .from("pedidos")
             .update({ status: newStatus })
             .eq("stripe_payment_intent", piId);
+          // WHY: events arrive out of order. A refusal that comes late must not cancel an order already paid.
+          await (newStatus === "cancelado" ? update.eq("status", "pendente") : update);
           console.log(`🔄 Pedido(s) com PI ${piId} → ${newStatus}`);
         }
         break;

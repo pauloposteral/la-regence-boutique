@@ -32,10 +32,10 @@ const read = (text: string) => (text.trim() ? Number(text.replace(/\./g, text.in
 async function loadCoffees() {
   const { data, error } = await supabase.from("produtos").select("nome, preco, preco_promocional, peso_padrao").eq("ativo", true).gt("peso_padrao", 0).order("nome");
   if (error) throw error;
-  return data.map((coffee) => ({ nome: coffee.nome, price: coffee.preco_promocional ?? coffee.preco, grams: Number(coffee.peso_padrao) }));
+  return data.map((coffee) => ({ nome: coffee.nome, price: coffee.preco_promocional ?? coffee.preco, grams: Number(coffee.peso_padrao) })).filter(({ grams }) => grams > 0);
 }
 
-const left = ({ left: value, margin }: PricingLine["near"]) => `${formatBRL(value)} (${Math.round(margin)}%)`;
+const Left = ({ left, margin }: PricingLine["near"]) => <><span className="whitespace-nowrap">{formatBRL(left)}</span> <span className="whitespace-nowrap">({Math.round(margin)}%)</span></>;
 
 const AdminPrecos = () => {
   const [inputs, setInputs] = useState(savedInputs);
@@ -67,7 +67,7 @@ const AdminPrecos = () => {
         <p className="mt-1 max-w-prose text-base text-brown">Mude um custo e veja o que sobra de cada venda. Nada aqui altera a loja.</p>
       </header>
 
-      <form className="grid gap-4 rounded-2xl bg-cream-200 p-4 sm:grid-cols-2 lg:grid-cols-5 lg:p-6" onSubmit={(event) => event.preventDefault()}>
+      <form className="grid grid-cols-2 gap-4 rounded-2xl bg-cream-200 p-4 lg:grid-cols-5 lg:p-6" onSubmit={(event) => event.preventDefault()}>
         {FIELDS.map(({ key, label, unit, hint }) => (
           <div key={key}>
             <Label htmlFor={`custo-${key}`} className="text-[15px] font-semibold text-brown-dark">{label}</Label>
@@ -78,14 +78,14 @@ const AdminPrecos = () => {
             <p id={`custo-${key}-dica`} className="mt-1 text-sm text-brown">{hint}{GUESSED.includes(key) && inputs[key] === DEFAULT_INPUTS[key] ? " Este é um chute." : ""}</p>
           </div>
         ))}
-        {problem && <p role="alert" className="text-[15px] font-semibold text-cherry sm:col-span-2 lg:col-span-5">{problem} A tabela ficou com os últimos números certos.</p>}
+        {problem && <p role="alert" className="text-[15px] font-semibold text-cherry col-span-full">{problem} A tabela ficou com os últimos números certos.</p>}
       </form>
 
       {isError && <p role="alert" className="text-cherry">Os cafés não carregaram. A tabela mostra só o Clube.</p>}
       <LabelTable
-        caption="O que sobra hoje" strong={3}
-        head={["", "Preço", "Café e pacote", "Sobra em São Paulo", "Sobra em outras capitais"]}
-        rows={[...loose, ...club].map((line) => [line.nome, formatBRL(line.price), formatBRL(line.goods), left(line.near), left(line.far)])}
+        caption="O que sobra hoje" strong={2}
+        head={["", "Café e pacote", "Sobra em São Paulo", "Sobra em outras capitais"]}
+        rows={[...loose, ...club].map((line) => [<>{line.nome}<span className="block whitespace-nowrap font-normal">{formatBRL(line.price)}</span></>, formatBRL(line.goods), <Left key="near" {...line.near} />, <Left key="far" {...line.far} />])}
         note="Venda no cartão, com um pedido por caixa. Já saíram café, embalagem, caixa, frete, Stripe e imposto. Falta pagar gás, equipe e aluguel. No Pix, a loja dá 10% e a sobra cai."
       />
 
@@ -93,7 +93,7 @@ const AdminPrecos = () => {
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <Label htmlFor="sobra" className="text-[15px] font-semibold text-brown-dark">Quero que sobre pelo menos</Label>
-            <div className="mt-1.5 flex gap-2" id="sobra" role="group" aria-label="Quanto deve sobrar">
+            <div className="mt-1.5 flex flex-wrap gap-2" id="sobra" role="group" aria-label="Quanto deve sobrar">
               {[20, 25, 30, 35, 40].map((value) => <Button key={value} type="button" variant={value === margin ? "default" : "outline"} aria-pressed={value === margin} onClick={() => setMargin(value)}>{value}%</Button>)}
             </div>
           </div>

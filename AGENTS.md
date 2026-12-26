@@ -5,7 +5,7 @@
 - Keep Deno dependency resolution configured in `supabase/functions/deno.json` with automatic npm installation so function checks resolve their pinned dependencies independently of the frontend package versions.
 - Treat existing commerce database/cart/shipping amounts as BRL major units; use the shared money module for display and validation, with centavos conversion only at an explicitly named Stripe boundary. This prevents double conversion and fictitious zero prices.
 - Use the generated Lovable Cloud OAuth helper for Google and a public same-origin callback; resume sanitized destinations only after session hydration. The helper handles editor popups without custom Safari/iframe hacks.
-- Preserve the canonical fonts and color identity recorded in `DESIGN.md` (Playfair Display, Outfit, warm gold and brown: the store's own since March 2026; evolve them, do not replace them); use separate readable gold-ink and focus tokens for contrast rather than changing brand gold.
+- Preserve the canonical fonts and color identity recorded in `DESIGN.md` (La Regence Cartaz and Outfit; the plum, marigold, cherry and leaf of the crest and of the LR Caramelo pack; evolve them, do not replace them); use separate readable gold-ink and focus tokens for contrast rather than changing brand gold.
 - Share checkout cent rounding and Pix discount subtraction between browser and Edge Functions so reviewed totals match gateway line totals exactly.
 - Keep catalog/product route modules lazy and prefetch their JS only on navigation intent; never eagerly warm secondary routes on page boot.
 - Resolve OAuth storage through a callback inside the guarded helper because browser storage getters themselves can throw.

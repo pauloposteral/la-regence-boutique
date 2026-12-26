@@ -24,8 +24,8 @@ const PagamentoErroPage = () => {
         pose="atencao"
         title="O pagamento não passou"
         footnote={
-          <ul className="divide-y divide-cream-500 mt-6 border-y border-cream-500 text-left max-lg:[@media(max-height:740px)]:hidden font-body text-base leading-snug text-brown">
-            {REASONS.map((reason) => <li key={reason} className="py-3">{reason}</li>)}
+          <ul className="mt-4 divide-y divide-cream-500 border-y lg:mt-6 border-cream-500 text-left max-lg:[@media(max-height:740px)]:hidden font-body text-[15px] leading-snug text-brown lg:text-base">
+            {REASONS.map((reason) => <li key={reason} className="py-2 lg:py-3">{reason}</li>)}
           </ul>
         }
         actions={

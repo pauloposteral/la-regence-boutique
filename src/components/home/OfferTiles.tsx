@@ -31,7 +31,7 @@ const Tile = ({ slug, art, to, photo, name, detail, price }: TileProps) => {
   const face = (
     <>
       <span className="-mt-5 mb-1.5 block h-0 min-h-0 flex-1 px-1 lg:-mt-8 lg:mb-3"><PackPhoto slug={slug} art={art} photo={photo} eager sizes="(min-width: 1024px) 12rem, 30vw" className="transition-transform duration-500 motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:scale-[1.03]" /></span>
-      <strong className="type-tile whitespace-nowrap">{name}</strong>
+      <strong translate="no" className="type-tile whitespace-nowrap">{name}</strong>
       <span className="mt-1 text-[0.875rem] leading-tight lg:text-lg">{detail}</span>
       <span className="text-[0.9375rem] font-semibold tabular-nums leading-tight lg:text-xl">{price}</span>
     </>
