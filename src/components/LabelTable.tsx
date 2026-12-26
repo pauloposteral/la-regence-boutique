@@ -38,7 +38,7 @@ const LabelTable = ({ caption, captionHidden = false, head, rows, strong, note, 
       )}
       <tbody className={cn(!head && "border-t border-plum/60")}>
         {rows.map((row, index) => (
-          <tr key={index} className="border-b border-plum/25 last:border-plum/60">
+          <tr key={index} className="arrives border-b border-plum/25 last:border-plum/60">
             {row.map((value, column) => column === 0
               ? <th key={column} scope="row" className={cn(cell, row.length > 3 ? "w-[25%]" : "w-[30%]", "font-semibold")}>{written(value)}</th>
               : <td key={column} className={cn(cell, edge(column === strong), "border-l tabular-nums", column === strong && "bg-white/35 font-medium")}>{written(value)}</td>)}

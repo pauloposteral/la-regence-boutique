@@ -20,7 +20,9 @@ function canStage(): boolean {
 
 /**
  * Puts a scene in three dimensions over the photo that is the parent of the returned place: it turns under the finger, and what the customer chooses happens there.
- * It draws over the whole `[data-stage]` around it, so nothing that falls or jumps is cut.
+ * It draws over the whole `[data-stage]` around it, so nothing that falls or jumps is cut. A `[data-air]` inside it takes the drawing past the color of the
+ * stage: the pack is taller than its panel and the beans roll out of it. Its value is how many pixels, from the left, have words under the panel;
+ * the words on the panel itself carry `[data-keep]`, and the ones at its side, on the computer, `[data-keep="beside"]`.
  * WHY the photo stays under it: it loads first, screen readers read it, it flies to the cart, and it is what remains if the 3D fails.
  * `open` (null: only the photo) and `choice` must keep their identity while nothing changes.
  */
@@ -45,14 +47,22 @@ export function useStage<Choice>(open: OpenStage<Choice> | null, choice: Choice)
     let picture: HTMLCanvasElement | null = null;
     let stage: Staged<Choice> | null = null;
 
+    const sheet = ground.closest<HTMLElement>("[data-sheet]") ?? ground;
+    const air = ground.querySelector<HTMLElement>("[data-air]") ?? ground;
     const fit = () => {
       if (!picture) return;
-      const [all, own] = [ground.getBoundingClientRect(), box.getBoundingClientRect()];
+      const [all, own, color] = [air, box, ground].map((element) => element.getBoundingClientRect());
       if (!all.width || !all.height || !own.width || !own.height) return;
+      const beside = all.right > color.right + 1;
       Object.assign(picture.style, { left: `${all.x - own.x}px`, top: `${all.y - own.y}px`, width: `${all.width}px`, height: `${all.height}px` });
       stage?.resize({
         width: Math.round(all.width), height: Math.round(all.height),
         left: (own.x - all.x) / all.width, top: (own.y - all.y) / all.height, right: (own.right - all.x) / all.width, bottom: (own.bottom - all.y) / all.height,
+        ...(air !== ground && { color: { right: Math.min(1, (color.right - all.x) / all.width), bottom: Math.min(1, (color.bottom - all.y) / all.height) }, words: Number(air.dataset.air) / all.width }),
+        keep: Array.from(sheet.querySelectorAll<HTMLElement>(beside ? "[data-keep]" : "[data-keep='']"), (words) => {
+          const at = words.getBoundingClientRect();
+          return { left: (at.x - all.x) / all.width, top: (at.y - all.y) / all.height, right: (at.right - all.x) / all.width, bottom: (at.bottom - all.y) / all.height };
+        }),
       }, window.devicePixelRatio);
     };
     const leave = () => {
@@ -88,6 +98,7 @@ export function useStage<Choice>(open: OpenStage<Choice> | null, choice: Choice)
     watch.observe(box);
     const size = new ResizeObserver(fit);
     size.observe(ground);
+    if (air !== ground) size.observe(air);
     size.observe(box);
 
     let start: { x: number; y: number; id: number } | null = null;

@@ -1,15 +1,17 @@
-import { Group, MathUtils, Mesh, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, ShadowMaterial, type BufferGeometry, type Texture } from "three";
+import { Group, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, type BufferGeometry, type Texture } from "three";
 import type { Grind } from "@/lib/grind";
 import { MailerBox } from "./board";
 import { Coffee } from "./coffee";
 import { bagGeometry, pouchGeometry } from "./geometry";
-import { BEAN_PAINT, BOX, BOX_ASIDE, BOX_FOOT, BOX_PAINT, BOX_ROOM, CLUB_KINDS, MAX_IN_BOX, SURPRISES, boxSpots, kindAt, type ClubCoffeeKind } from "./layout";
-import { folds, spotTexture } from "./light";
+import { BEAN_PAINT, BOX, BOX_ASIDE, BOX_FOOT, BOX_PAINT, BOX_ROOM, BOX_SURFACE, CLUB_KINDS, HEAP_PAINT, MAX_IN_BOX, SURPRISES, boxSpots, kindAt, type ClubCoffeeKind } from "./layout";
+import { ROOM_PAINT, spotTexture } from "./light";
 import { Spring, fall } from "./spring";
-import { Stage, foilOf, paint } from "./stage";
+import { Stage, foilOf, measure, paint } from "./stage";
 
 /** `coffee` is null for the surprise of the month. */
 export interface BoxChoice { packs: number; coffee: ClubCoffeeKind | null; grind: Grind | null }
+
+interface BoxPaints { board: Texture; paper: Texture; bean: Texture; heaps: Texture; cafe: Texture; /** One for each kind of `CLUB_KINDS`. */ art: Texture[]; surfaces: Texture[] }
 
 interface Standing {
   body: Group; looks: Record<ClubCoffeeKind, Mesh>; kind: ClubCoffeeKind; next: ClubCoffeeKind;
@@ -44,21 +46,23 @@ export class BoxScene extends Stage<BoxChoice> {
   private choice: BoxChoice = { packs: 1, coffee: null, grind: null };
 
   static async open(canvas: HTMLCanvasElement, onSlow: () => void): Promise<BoxScene> {
-    const [board, paper, bean, ...art] = await Promise.all([BOX_PAINT.board, BOX_PAINT.paper, BEAN_PAINT, ...CLUB_KINDS.map((kind) => BOX_PAINT[kind])].map(paint));
-    const stage = new BoxScene(canvas, board, paper, bean, art, onSlow);
-    await stage.ready(board, paper, bean, ...art);
+    const [[board, paper, bean, heaps, cafe, ...art], surfaces] = await Promise.all([
+      Promise.all([BOX_PAINT.board, BOX_PAINT.paper, BEAN_PAINT, HEAP_PAINT, ROOM_PAINT, ...CLUB_KINDS.map((kind) => BOX_PAINT[kind])].map(paint)),
+      Promise.all(CLUB_KINDS.map((kind) => measure(BOX_SURFACE[kind]))),
+    ]);
+    const stage = new BoxScene(canvas, { board, paper, bean, heaps, cafe, art, surfaces }, onSlow);
+    await stage.ready(board, paper, bean, heaps, ...art, ...surfaces);
     return stage;
   }
 
-  private constructor(canvas: HTMLCanvasElement, board: Texture, paper: Texture, bean: Texture, art: Texture[], onSlow: () => void) {
-    super(canvas, onSlow);
+  private constructor(canvas: HTMLCanvasElement, { board, paper, bean, heaps, cafe, art, surfaces }: BoxPaints, onSlow: () => void) {
+    super(canvas, cafe, onSlow);
     this.rise = 0.33;
     this.curious = 0.3;
-    this.cast();
+    this.cast({ reach: 1.7, color: 0x1c0406, opacity: 0.42 });
     this.box = new MailerBox(board, paper);
-    const bend = folds();
     const shapes: Record<ClubCoffeeKind, BufferGeometry> = { "lr-caramelo-250g": pouchGeometry(), "lr-mel-500g": bagGeometry() };
-    const foils = art.map((map) => foilOf(map, bend));
+    const foils = art.map((map, i) => foilOf(map, surfaces[i]));
     this.packs = Array.from({ length: MAX_IN_BOX }, (_, place) => {
       const body = new Group();
       body.visible = false;
@@ -73,13 +77,13 @@ export class BoxScene extends Stage<BoxChoice> {
       const kind = kindAt(null, place, 0);
       return { body, looks, kind, next: kind, spin: 1, x: new Spring(0, 0, 90, 15), z: new Spring(0, 0, 90, 15), y: new Spring(AWAY, AWAY, 46, 12), yaw: new Spring(0, 0, 80, 14), press: new Spring(0, 0, 260, 13), here: false, wait: 0 };
     });
-    this.coffee = new Coffee(this.table, bean, true, () => this.wake());
+    this.coffee = new Coffee(this.table, bean, heaps, this.rise);
 
-    const soft = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: spotTexture("20,4,4", 0.8), transparent: true, depthWrite: false, toneMapped: false }));
+    const soft = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: spotTexture([20, 4, 4], 0.8), transparent: true, depthWrite: false, toneMapped: false }));
     soft.position.y = 0.0004;
     soft.scale.set(BOX.width * 1.32, 1, BOX.depth * 1.6);
     soft.renderOrder = -3;
-    const warm = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: spotTexture("255,205,130", 0.52), transparent: true, depthWrite: false }));
+    const warm = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: spotTexture([255, 205, 130], 0.52), transparent: true, depthWrite: false }));
     warm.position.set(BOX_FOOT.heap, 0.0006, BOX_FOOT.edge + 0.12);
     warm.scale.set(0.95, 1, 0.8);
     warm.renderOrder = -2;
@@ -89,31 +93,11 @@ export class BoxScene extends Stage<BoxChoice> {
     this.soft = soft.material;
     this.half.value = this.half.target = BOX_ROOM.half;
     this.clean.push(() => {
-      this.coffee.dispose(); this.box.dispose(); bend.dispose();
+      this.coffee.dispose(); this.box.dispose();
       Object.values(shapes).forEach((shape) => shape.dispose());
       foils.forEach((foil) => foil.dispose());
       for (const { geometry, material } of [soft, warm]) { geometry.dispose(); material.map?.dispose(); material.dispose(); }
     });
-  }
-
-  /** One lamp throws the shadows of the packs on the lid, on the paper and on the floor. */
-  private cast() {
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = PCFShadowMap;
-    this.key.intensity = 1.9;
-    this.key.position.set(-1.5, 3.1, 2.7);
-    this.key.castShadow = true;
-    const { shadow } = this.key;
-    shadow.mapSize.setScalar(1024);
-    Object.assign(shadow.camera, { left: -1.7, right: 1.7, top: 1.7, bottom: -1.5, near: 0.5, far: 8 });
-    shadow.radius = 5;
-    shadow.bias = -0.0006;
-    shadow.normalBias = 0.012;
-    const floor = new Mesh(new PlaneGeometry(5, 4).rotateX(-Math.PI / 2), new ShadowMaterial({ color: 0x1c0406, opacity: 0.42 }));
-    floor.receiveShadow = true;
-    floor.renderOrder = -4;
-    this.scene.add(floor);
-    this.clean.push(() => { floor.geometry.dispose(); floor.material.dispose(); shadow.dispose(); });
   }
 
   show(choice: BoxChoice) {
@@ -203,7 +187,7 @@ export class BoxScene extends Stage<BoxChoice> {
       body.rotation.y = pack.yaw.value + turned(spin) * TAU;
       body.scale.set(1 - press.value * 0.45, 1 + press.value, 1 - press.value * 0.45);
     });
-    this.coffee.pose(dt);
+    this.coffee.pose(dt, this.table.rotation.y);
   }
 }
 

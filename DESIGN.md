@@ -122,7 +122,9 @@ Existing app-wide UX/lint debt is outside this feature's scope.
     - The photo stays under it. It loads first, and it is what remains with less motion, data saving, little memory, a slow drawing or an error.
     - `scripts/stage/packs.py` flattens the photos, Higgsfield repaints them, and `scripts/stage/paint.py` lays each painting over the real pack: the logo and the lettering stay where they are on it, and what the painting invented goes out.
     - The backs were never photographed: they are plain foil in the colors of the pack, with nothing written. The handwritten lines on the side of LR Mel are only a drawing of the real ones. Real photos replace both.
-    - The beans and each grind are painted too, and their light is even: the light of the stage is the one that moves.
+    - The beans (four of them, turned at random) and the heap of each grind are painted too, and their light is even: the light of the stage is the one that moves. `scripts/stage/cafe.py` makes these pictures and the ones below.
+    - The pack stands in a corner of the café in the color of its label (`StageSet`), with what it tastes of at its side. The same corner, painted, is what shines on the foil (`light.ts`), and a relief of each pack says where the foil folds, where it is matte and where there is gold (`*-relevo-v3.webp`).
+    - In the purchase window the coffee leaves the picture (Paulo, 26/12/2026): the pack is taller than its panel and beans roll over the paper under it. Beans never stop over a word or a button: `[data-air]` is where they may go, `[data-keep]` is where they may not (`farSeats`).
     - Three.js comes only after the page, in its own file, and only when the stage is on the screen. It stops drawing when nothing moves.
     - One stage at a time on a screen. The other places keep `LivePack`.
   - `ClubBoxStage` (`src/lib/stage/box.ts`): on the page of the club the box lands closed, opens, and receives the packs of the plan. It shares the engine with `PackStage` (`stage.ts`, `coffee.ts`, `useStage.ts`) and the same rules. What is only of the box:
@@ -136,8 +138,11 @@ Existing app-wide UX/lint debt is outside this feature's scope.
     - If nothing opens on Android, the page stays where it was and says so.
     - `scripts/stage/ar/export.py` writes the models from the shapes and the paintings of the stage. Changed one of them? Run it again.
     - The size cannot be changed by the customer. The heights in `TABLE_PACKS` are estimated, so the store does not say "real size" until Paulo measures the packs.
+  - `useTurnedStep`: inside the purchase window the next step is pulled over the one before, and the pack flies to the side of the title. Back, the other way.
   - `BeanFall`: a handful of beans falls once over the film; touching the film drops more, and they bounce on the tiles (`data-ledge`).
   - `PageTurner`: the new page is pulled over the old one with the stamped edge of the label. The bars stay still.
+    Beans ride that edge and fall over the new page (`beanWave.ts`), the sun of the window passes over it with the shadow of a coffee branch, the title is printed and the things stand up one after the other
+    (`.arrives`, `.arrives-title`, `.arrives-thing`). Only when the page changes: the first one a customer opens is simply there, and nothing waits for a movement to be touched.
     The page changes only when the next one is ready, also where nothing turns; Cafés, the club and the coffee come down ahead, never on data saving.
   Small ones: prices roll (`RollingText`), the gold line of the deck follows the thumb, a panel enters once (`printed`, `drifts`, `stamped`, `settles`).
   Only `transform`, `opacity` and `clip-path` move. With reduced motion everything is simply there, and nothing waits for an animation to be usable.

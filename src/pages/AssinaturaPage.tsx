@@ -11,6 +11,7 @@ import LabelTable from "@/components/LabelTable";
 import Deck, { type DeckPanel } from "@/components/layout/Deck";
 import Layout from "@/components/layout/Layout";
 import PanelPhoto from "@/components/PanelPhoto";
+import StageSet from "@/components/stage/StageSet";
 import PersonPhoto from "@/components/PersonPhoto";
 import QuestionList from "@/components/QuestionList";
 import SEOHead from "@/components/SEOHead";
@@ -102,6 +103,7 @@ const AssinaturaPage = () => {
         content: (
           <div className="flex h-full flex-col">
             <div data-stage className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-cherry px-4 pb-1 pt-4 text-cream-100 mid:flex-row mid:items-center mid:gap-2 mid:py-2 low:flex-none low:py-1.5 lg:block lg:flex-none lg:overflow-visible lg:bg-transparent lg:px-[4.5vw] lg:pb-0 lg:pt-8 lg:text-brown">
+              <StageSet tone="cherry" wide shade="above" className="club-set lg:hidden" />
               <div className="relative z-10 mid:min-w-0 mid:flex-1">
                 <h1 className="type-page text-white max-lg:!text-[min(10.4vw,3.25rem)] lg:!text-[4.25rem] lg:text-plum">Café bom <em className="not-italic text-marigold lg:text-cherry">todo mês</em></h1>
                 <p className="mt-1.5 font-body text-[15px] leading-snug text-balance lg:mt-3 lg:text-xl">Moído do seu jeito, com o frete no preço. Sem fidelidade.</p>
@@ -147,6 +149,7 @@ const AssinaturaPage = () => {
       <div id="planos" className="flex min-h-0 flex-1 flex-col lg:grid lg:h-[calc(100dvh-var(--header))] lg:min-h-[43rem] lg:flex-none lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
         {/* While the customer chooses, the box answers. After that, the people who receive it. */}
         <div data-stage className="relative hidden min-h-0 overflow-hidden bg-cherry lg:block">
+          <StageSet tone="cherry" shade={null} />
           {!subscription && <ClubBox packs={plan.packs} slug={coffee?.slug ?? null} grind={method.grind} sizes="46vw" className="absolute inset-x-[5%] bottom-[11%] top-[5%]" />}
           <PersonPhoto name="clube" sizes="52vw" className={cn("absolute inset-0 h-full w-full object-[50%_72%] transition-opacity duration-500", !subscription && CHOICES.some(({ id }) => id === panel) && "pointer-events-none opacity-0")} />
         </div>

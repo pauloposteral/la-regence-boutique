@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import AlbumPhoto from "@/components/album/AlbumPhoto";
 import LivePack from "@/components/motion/LivePack";
+import StageSet from "@/components/stage/StageSet";
 import PhotoPlaceholder from "@/components/ui/photo-placeholder";
 import { thumbnail, type ProductPhoto } from "@/lib/productPhotos";
 import { packArt } from "@/lib/packArt";
@@ -42,7 +43,7 @@ const ProductGallery = ({ slug, images: photos, productName, stageRef }: Product
         {images.map((image, i) => (
           <div key={image.url} className="relative h-full w-full shrink-0 snap-center">
             {image.url === art?.scene
-              ? <div data-stage className={cn("h-full p-[6%] pb-[15%]", TONES[art.ground].ground)}><div ref={stageRef} className="relative h-full"><LivePack art={art} piece="scene" alt={image.alt_text ?? ""} eager sizes="46vw" /></div></div>
+              ? <div data-stage className={cn("relative h-full p-[6%] pb-[15%]", TONES[art.ground].ground)}><StageSet tone={art.ground} shade={null} /><div ref={stageRef} className="relative h-full"><LivePack art={art} piece="scene" alt={image.alt_text ?? ""} eager sizes="46vw" /></div></div>
               : <AlbumPhoto src={image.url} alt={image.alt_text || productName} className={image.url === art?.person?.url ? "object-[50%_40%]" : "object-[50%_100%]"} />}
           </div>
         ))}

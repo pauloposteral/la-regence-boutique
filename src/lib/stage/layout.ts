@@ -1,25 +1,42 @@
 import type { Grind } from "@/lib/grind";
+import { floorUnder, viewOf } from "./view";
 
 /** Where everything stands on the stage, in heights of the pack. No drawing here: only places, so it can be tested. */
+
+export interface Area { left: number; top: number; right: number; bottom: number }
+/** The canvas in pixels, and the place of the subject inside it, in parts of it: the rest is only room for what falls, jumps and rolls away. */
+export interface StageFrame {
+  width: number; height: number; left: number; top: number; right: number; bottom: number;
+  /** Where the color of the stage ends, in parts of the canvas, when the canvas goes past it. */
+  color?: { right: number; bottom: number };
+  /** Past the color, at its foot, this part of the width has words: nothing stops over them. */
+  words?: number;
+  /** Words on the color itself, in parts of the canvas: nothing stops over them either. */
+  keep?: readonly Area[];
+}
+/** What the camera has to hold, in heights of a pack: half of the width, and the lowest and the highest point. */
+export interface StageRoom { half: number; top: number; bottom: number }
 
 export interface StagePack {
   /** `bag` has four seams (LR Mel); `pouch` is sealed at the sides (LR Caramelo). */
   shape: "bag" | "pouch";
   texture: string;
+  /** How its foil answers to the light. */
+  surface: string;
+  /** What it tastes of, painted, at its left: how wide, where its middle is, and its height in parts of its width. */
+  taste: { paint: string; width: number; x: number; tall: number };
   width: number;
   depth: number;
   /** Distance between neighbors, in widths of the pack: the wide pouch hides more of the one behind. */
   apart: number;
-  /** On a dark color the coffee at the foot needs light on the floor to be seen. */
-  lit?: boolean;
   /** How much it is turned when nobody touches it: the side of the bag has art too. */
   rest: number;
 }
 
 /** The coffees that were photographed well enough to stand here in three dimensions. */
 const STAGE: Record<string, StagePack> = {
-  "lr-caramelo-250g": { shape: "pouch", texture: "/images/palco/caramelo-v2.webp", width: 0.656, depth: 0.3, apart: 0.46, lit: true, rest: 0 },
-  "lr-mel-500g": { shape: "bag", texture: "/images/palco/mel-v2.webp", width: 0.34, depth: 0.23, apart: 0.72, rest: -0.3 },
+  "lr-caramelo-250g": { shape: "pouch", texture: "/images/palco/caramelo-v3.webp", surface: "/images/palco/caramelo-relevo-v3.webp", taste: { paint: "/images/palco/caramelos-v3.webp", width: 0.31, x: -0.33, tall: 454 / 420 }, width: 0.656, depth: 0.3, apart: 0.46, rest: 0 },
+  "lr-mel-500g": { shape: "bag", texture: "/images/palco/mel-v2.webp", surface: "/images/palco/mel-relevo-v3.webp", taste: { paint: "/images/palco/pote-de-mel-v3.webp", width: 0.38, x: -0.33, tall: 494 / 460 }, width: 0.34, depth: 0.23, apart: 0.72, rest: -0.3 },
 };
 export const stagePack = (slug: string): StagePack | null => STAGE[slug] ?? null;
 
@@ -60,21 +77,24 @@ export const stageRoom = (count: number, pack: Pick<StagePack, "width" | "apart"
 export const MOUND_WIDE = 1.2;
 export const MOUND_DEEP = 0.85;
 
-export interface Mound { /** Half size of a grain. */ grain: number; grains: number; radius: number; height: number; /** How many times its painting repeats over the heap, so the painted grains have the size of the loose ones. */ weave: number }
+export interface Mound { /** Half size of a grain. */ grain: number; radius: number; height: number }
 
-/** The paint of the beans (its two sides, next to each other) and of each grind, seen from above. */
-export const BEAN_PAINT = "/images/palco/grao.webp";
-export const GRIND_PAINT: Record<Exclude<Grind, "graos">, string> = {
-  grossa: "/images/palco/po-perto.webp", media: "/images/palco/po.webp", fina: "/images/palco/po.webp", extra_fina: "/images/palco/po.webp",
-};
+/** The paint of the beans: four of them, one over the other, each with its two sides next to each other. */
+export const BEAN_PAINT = "/images/palco/graos-v3.webp";
+export const BEAN_SKINS = 4;
+/** One heap for each grind, side by side, from the coarsest to the finest. */
+export const HEAP_PAINT = "/images/palco/montes-v3.webp";
+export const HEAPS = ["grossa", "media", "fina", "extra_fina"] as const satisfies readonly Exclude<Grind, "graos">[];
 
 /** What each grind looks like: the same coffee, in smaller and smaller grains. A bean is 1 cm; the pack has 22. */
 export const MOUNDS: Record<Exclude<Grind, "graos">, Mound> = {
-  grossa: { grain: 0.0082, grains: 900, radius: 0.165, height: 0.08, weave: 0.7 },
-  media: { grain: 0.0056, grains: 900, radius: 0.16, height: 0.09, weave: 0.75 },
-  fina: { grain: 0.0036, grains: 900, radius: 0.152, height: 0.1, weave: 1.5 },
-  extra_fina: { grain: 0.0023, grains: 800, radius: 0.145, height: 0.108, weave: 2.8 },
+  grossa: { grain: 0.0082, radius: 0.165, height: 0.1 },
+  media: { grain: 0.0056, radius: 0.16, height: 0.11 },
+  fina: { grain: 0.0036, radius: 0.152, height: 0.115 },
+  extra_fina: { grain: 0.0026, radius: 0.15, height: 0.12 },
 };
+/** Grains that fly when the beans break. The painted heap covers the ones that land on it; the others stay around. */
+export const GRAINS = 560;
 
 /** The same "random" numbers every time, so the heap does not change shape when the page is drawn again. */
 export function dice(seed: number): () => number {
@@ -104,32 +124,94 @@ const outside = (x: number, { wall }: Foot) => (wall !== undefined && x < wall ?
 /** In front of the packs and, when there is only one, a little to the right, so it does not hide the art. */
 export function packFoot({ width, depth, apart }: Pick<StagePack, "width" | "depth" | "apart">, count: number): Foot {
   const alone = count <= 1;
-  return { heap: width * (alone ? 0.32 : 0.1), beans: { x: alone ? width * 0.3 : 0, spread: width * 0.95 }, edge: packSpots(count, { width, apart })[0].z + depth / 2 };
+  return { heap: width * (alone ? 0.44 : 0.14), beans: { x: alone ? width * 0.3 : 0, spread: width * 0.95 }, edge: packSpots(count, { width, apart })[0].z + depth / 2 };
 }
 
 export const moundPlace = (mound: Mound, foot: Foot) => ({ x: foot.heap, z: foot.edge + mound.radius * 0.7 });
 
-/** The loose grains over the heap and around it. */
+/** The grains over the heap and around it. */
 export function groundSpots(grind: Exclude<Grind, "graos">, foot: Foot): Seat[] {
   const mound = MOUNDS[grind];
   const roll = dice(97);
   const { x: cx, z: cz } = moundPlace(mound, foot);
-  return Array.from({ length: mound.grains }, (_, i) => {
-    // One in ten falls outside of the heap, as on any counter.
-    const loose = i % 10 === 0;
-    const distance = loose ? mound.radius * (0.95 + roll() * roll() * 0.8) : mound.radius * Math.sqrt(roll());
+  return Array.from({ length: GRAINS - TRAIL }, (_, i) => {
+    // One in five falls outside of the heap, as on any counter.
+    const loose = i % 5 === 0;
+    const distance = loose ? mound.radius * (0.92 + roll() * roll() * 0.95) : mound.radius * Math.sqrt(roll());
     const angle = roll() * Math.PI * 2;
     const size = mound.grain * (0.75 + roll() * 0.6);
     return { x: outside(cx + Math.cos(angle) * distance * MOUND_WIDE, foot), z: cz + Math.sin(angle) * distance * MOUND_DEEP, y: (loose ? 0 : moundHeight(mound, distance)) + size * 0.4, size, yaw: roll() * 6.28, lean: roll() * 6.28, roll: roll() * 6.28 };
   });
 }
 
+/** Half of the length of a bean. */
+const BEAN = 0.031;
+/** At the foot of the pack, and the ones that rolled away from it. */
+export const NEAR_BEANS = 34, FAR_BEANS = 17;
+/** How many of the grains draw the trail that leaves the color. */
+const TRAIL = 110;
+/** In pixels, past the edge of the color: the thin line of the steps is there, and the words begin under it. */
+const LINE = 16;
+
+/** The stage as the camera sees it when it rests. */
+export interface Sight { frame: StageFrame; room: StageRoom; rise: number }
+
+/**
+ * Beans that rolled away: some stop on the color, and some past its edge, over the paper of the window (Paulo, 26/12/2026: "o grão saindo fora").
+ * WHY in pixels first: on any screen they have to show, and to keep away from the words. Nearer to the eye they look larger, and that is what takes them out of the picture.
+ */
+export function farSeats({ frame, room, rise }: Sight, foot: Foot): Seat[] {
+  const { width, height, color, words = 0, keep = [] } = frame;
+  if (!color) return [];
+  const view = viewOf(frame, room, room.half, rise);
+  const roll = dice(19);
+  const edge = { x: color.right * width, y: color.bottom * height };
+  const [under, beside] = [height - edge.y > 24, width - edge.x > 24];
+  // Half of a large bean, in pixels: the words keep at least this much air.
+  const air = Math.max(14, view.height * 0.065);
+  const seats: Seat[] = [];
+  for (let i = 0; seats.length < FAR_BEANS && i < 1400; i++) {
+    const past = seats.length < 9 && i < 500;
+    const left = 14 + roll() * (Math.min(edge.x, width) - 28);
+    const [x, y] = past && under ? [left, edge.y - 8 + roll() * (height - edge.y - 4)]
+      : past && beside ? [edge.x - 8 + roll() * roll() * (width - edge.x - air), edge.y * (0.6 + roll() * 0.38)]
+        : [left, frame.bottom * height + roll() * (edge.y - frame.bottom * height - 6)];
+    if (y > edge.y + LINE && x < words * width) continue;
+    if (keep.some(({ left: from, right, top, bottom }) => x > from * width - air && x < right * width + air && y > top * height - air && y < bottom * height + air)) continue;
+    const spot = floorUnder(view, frame, x, y);
+    if (!spot || spot.z < foot.edge + 0.12 || Math.hypot(spot.x - foot.heap, (spot.z - foot.edge - 0.12) * 0.8) < 0.24) continue;
+    if (seats.some((seat) => Math.hypot(seat.x - spot.x, seat.z - spot.z) < BEAN * 3.1)) continue;
+    const faceUp = roll() > 0.4;
+    // The nearer, the larger, and a little more than the lens would do: they are coming out of the picture.
+    const size = BEAN * (0.95 + roll() * 0.2) * (1 + 0.55 * Math.min(1, Math.max(0, (y - frame.bottom * height) / (height - frame.bottom * height))));
+    seats.push({ ...spot, y: size * 0.42, size, yaw: roll() * 6.28, lean: (faceUp ? 0 : Math.PI) + (roll() - 0.5) * 0.5, roll: (roll() - 0.5) * 0.4 });
+  }
+  return seats;
+}
+
+/** The grains that leave the heap and cross the edge of the color. */
+export function trailSpots(grind: Exclude<Grind, "graos">, { frame, room, rise }: Sight, foot: Foot): Seat[] {
+  const mound = MOUNDS[grind];
+  const { color } = frame;
+  if (!color || frame.height - color.bottom * frame.height < 24) return [];
+  const view = viewOf(frame, room, room.half, rise);
+  const roll = dice(61);
+  const from = moundPlace(mound, foot);
+  const to = floorUnder(view, frame, (frame.left + frame.right) / 2 * frame.width, color.bottom * frame.height + LINE - 2);
+  if (!to) return [];
+  return Array.from({ length: TRAIL }, () => {
+    const along = roll() ** 1.5;
+    const size = mound.grain * (0.8 + roll() * 0.7);
+    return { x: from.x + (roll() + roll() - 1) * (0.2 + along * 0.12), z: from.z + 0.1 + (to.z - from.z - 0.1) * along, y: size * 0.4, size, yaw: roll() * 6.28, lean: roll() * 6.28, roll: roll() * 6.28 };
+  });
+}
+
 /** Beans on the floor: most in front, some lying on others, each with a side up. */
 export function beanSpots(foot: Foot): Seat[] {
   const roll = dice(41);
-  const size = 0.031;
+  const size = BEAN;
   const seats: Seat[] = [];
-  const total = 34;
+  const total = NEAR_BEANS;
   for (let i = 0; seats.length < total && i < 900; i++) {
     const second = seats.length > 26;
     const near = second ? 0.5 : 1;
@@ -182,4 +264,5 @@ export const kindAt = (coffee: ClubCoffeeKind | null, place: number, round: numb
 export const SURPRISES = 2;
 
 /** The paint of the box. The bag of LR Mel comes here without its weight: the photographed one has 500 g, and the club sends 250 g. */
-export const BOX_PAINT = { board: "/images/palco/papelao.webp", paper: "/images/palco/papel-de-seda.webp", "lr-caramelo-250g": "/images/palco/caramelo-v2.webp", "lr-mel-500g": "/images/palco/mel-clube.webp" } as const;
+export const BOX_SURFACE = { "lr-caramelo-250g": "/images/palco/caramelo-relevo-v3.webp", "lr-mel-500g": "/images/palco/mel-relevo-v3.webp" } as const;
+export const BOX_PAINT = { board: "/images/palco/papelao.webp", paper: "/images/palco/papel-de-seda.webp", "lr-caramelo-250g": "/images/palco/caramelo-v3.webp", "lr-mel-500g": "/images/palco/mel-clube.webp" } as const;
