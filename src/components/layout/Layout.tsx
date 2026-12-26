@@ -44,7 +44,7 @@ const Layout = ({ children, actionBar = false }: LayoutProps) => {
       <TiaoGuide />
       <CartDrawer />
       {!actionBar && <BottomNav />}
-      <PWAInstallPrompt />
+      <PWAInstallPrompt buying={actionBar} />
       <CookieBanner />
     </div>
   );
