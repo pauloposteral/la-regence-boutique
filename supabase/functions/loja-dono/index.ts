@@ -4,7 +4,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.57.2";
 import { z } from "npm:zod@3.23.8";
-import { CLUB_PRICES } from "../_shared/clubPrices.ts";
+import { CLUB_CHECKOUT, CLUB_PRICES } from "../_shared/clubPrices.ts";
 import { adminClient } from "../_shared/notify.ts";
 import {
   Refusal, TABLE_OF, couponRow, diff, doubts, findRow, nameOf, noticeRow, readPatch, undoPatch, variantsToFollow, type Patch, type Row, type Target,
@@ -56,12 +56,12 @@ function inputsOf(changed: Partial<PricingInputs> | undefined): PricingInputs {
 const PACKS_OF: Readonly<Record<string, number>> = { mensal: 1, trimestral: 2, semestral: 3 };
 const packsText = (packs: number) => `${packs} ${packs === 1 ? "pacote" : "pacotes"}`;
 
-/** Prices of the club as Stripe charges them today. */
+/** Prices of the club as Stripe charges a new member today. */
 async function clubPlans(): Promise<PricedPlan[]> {
   const key = Deno.env.get("STRIPE_SECRET_KEY");
   if (!key) throw new Error("STRIPE_SECRET_KEY ausente");
-  return await Promise.all(Object.entries(CLUB_PRICES).map(async ([id, plan]) => {
-    const answer = await fetch(`https://api.stripe.com/v1/prices/${id}`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8_000) });
+  return await Promise.all(Object.entries(CLUB_CHECKOUT).map(async ([plan, { priceId }]) => {
+    const answer = await fetch(`https://api.stripe.com/v1/prices/${priceId}`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8_000) });
     if (!answer.ok) throw new Error(`Stripe respondeu ${answer.status} ao preço do Clube`);
     const packs = PACKS_OF[plan];
     return { nome: `Clube, ${packsText(packs)}`, packs, price: Number((await answer.json()).unit_amount) / 100 };

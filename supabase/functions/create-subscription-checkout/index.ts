@@ -4,6 +4,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { checkRateLimit, callerKey } from "../_shared/rateLimit.ts";
+import { CLUB_CHECKOUT } from "../_shared/clubPrices.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,16 +12,8 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Mapping tier interno -> price_id Stripe LIVE (Clube La Régence)
-// Enum DB mensal/trimestral/semestral é reutilizado como slot p/ os 3 tiers:
-//   mensal      => Explorador  (R$ 59)
-//   trimestral  => Connoisseur (R$ 109)
-//   semestral   => Sommelier   (R$ 189)
-const PLAN_PRICES: Record<string, { priceId: string; valor: number }> = {
-  mensal:     { priceId: "price_1Ts5aMK7VFRW1YcZViWs8hXH", valor: 59 },
-  trimestral: { priceId: "price_1Ts5aNK7VFRW1YcZiDHE58aM", valor: 109 },
-  semestral:  { priceId: "price_1Ts5aOK7VFRW1YcZarRopK2n", valor: 189 },
-};
+// The enum of the database (mensal/trimestral/semestral) is reused as the slot of the three plans: 1, 2 and 3 packs.
+const PLAN_PRICES: Record<string, { priceId: string; valor: number }> = CLUB_CHECKOUT;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -57,7 +50,7 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const { tipo, moagem, cafeSurpresa, produtoId, enderecoId, telefone, destinatario } = body;
-    const plan = PLAN_PRICES[tipo];
+    const plan = Object.prototype.hasOwnProperty.call(PLAN_PRICES, tipo) ? PLAN_PRICES[tipo] : undefined;
     if (!plan) {
       return new Response(JSON.stringify({ error: "Plano inválido" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },

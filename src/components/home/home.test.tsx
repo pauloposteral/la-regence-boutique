@@ -60,6 +60,6 @@ describe("ClubPanel", () => {
     show(<ClubPanel />);
     const plans = within(screen.getByRole("list")).getAllByRole("link");
     expect(plans.map((plan) => plan.getAttribute("href"))).toEqual(["mensal", "trimestral", "semestral"].map((plan) => `/assinatura?plano=${plan}#planos`));
-    expect(plans[1]).toHaveAccessibleName(/2 pacotes de 250 g por mês, R\$\s?109,00, nossa sugestão/);
+    expect(plans[1]).toHaveAccessibleName(/2 pacotes de 250 g por mês, R\$\s?99,90, nossa sugestão/);
   });
 });

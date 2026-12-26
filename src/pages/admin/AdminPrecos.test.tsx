@@ -17,7 +17,7 @@ describe("AdminPrecos", () => {
   it("should show what is left of each coffee and of each plan", async () => {
     open();
     expect(await line("LR Caramelo")).toContain("R$ 16,50 (37%)");
-    expect(await line("Clube, 3 pacotes")).toContain("R$ 189,00");
+    expect(await line("Clube, 3 pacotes")).toContain("R$ 129,90");
   });
 
   it("should recalculate and remember when the bag changes", async () => {
