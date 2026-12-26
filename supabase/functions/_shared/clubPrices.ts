@@ -3,8 +3,8 @@ type ClubPlanKey = "mensal" | "trimestral" | "semestral";
 /** What a new member pays, in reais. `valor` repeats `CLUB_PLANS` of the store; a test keeps the two together. */
 export const CLUB_CHECKOUT: Readonly<Record<ClubPlanKey, { priceId: string; valor: number }>> = {
   mensal: { priceId: "price_1Ts5aMK7VFRW1YcZViWs8hXH", valor: 59 },
-  trimestral: { priceId: "price_PENDENTE_99_90", valor: 99.9 },
-  semestral: { priceId: "price_PENDENTE_129_90", valor: 129.9 },
+  trimestral: { priceId: "price_1UqrT5K7VFRW1YcZXFGUcwD6", valor: 99.9 },
+  semestral: { priceId: "price_1UqrT5K7VFRW1YcZN1nDAsRp", valor: 129.9 },
 };
 
 /**
