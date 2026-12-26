@@ -76,7 +76,7 @@ export const FretePage = () => (
         id: "prazo", label: "Prazo e rastreio",
         content: (
           <div className="flex h-full flex-col gap-3 lg:block">
-            <PersonPhoto name="entrega" silent sizes="92vw" className="h-0 min-h-[6rem] w-full flex-1 rounded-2xl object-[50%_28%] lg:hidden" />
+            <PersonPhoto name="entrega" silent sizes="92vw" className="h-0 min-h-[6rem] w-full flex-1 rounded-2xl object-[50%_28%] low:hidden lg:hidden" />
             <div>
               <h2 className={panelTitle}>Prazo de entrega</h2>
               <p className={`mt-1 ${panelText}`}>Depende da sua cidade e da transportadora. O dia de chegada aparece quando você informa o CEP.</p>

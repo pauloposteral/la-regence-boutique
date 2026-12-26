@@ -58,7 +58,7 @@ const ContatoPage = () => {
           id: "conversar", label: "Conversar", phoneOnly: true,
           content: (
             <div className="flex h-full flex-col gap-3">
-              <PersonPhoto name="celular" silent eager sizes="92vw" className="h-0 min-h-[8rem] w-full flex-1 rounded-2xl object-[50%_34%]" />
+              <PersonPhoto name="celular" silent eager sizes="92vw" className="h-0 min-h-[8rem] w-full flex-1 rounded-2xl object-[50%_24%]" />
               <HelpTiles message={MESSAGE} />
             </div>
           ),

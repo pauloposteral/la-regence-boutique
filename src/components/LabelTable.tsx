@@ -15,7 +15,7 @@ interface LabelTableProps {
 }
 
 const written = (value: ReactNode) => (typeof value === "string" ? keepNumbers(value) : value);
-const cell = "border-plum/25 px-2.5 py-2 align-top leading-snug first:pl-0 lg:px-5 lg:py-3.5";
+const cell = "border-plum/25 px-2.5 py-2 align-top leading-snug first:pl-0 mid:py-1.5 low:py-1 lg:px-5 lg:py-3.5";
 /** The last column goes to the edge of the rules, except when it has a ground of its own. */
 const edge = (isStrong: boolean) => (isStrong ? "" : "last:pr-0");
 
@@ -24,9 +24,9 @@ const edge = (isStrong: boolean) => (isStrong ? "" : "last:pr-0");
  * It is a real table, so a screen reader and a search engine read the rows and the columns.
  */
 const LabelTable = ({ caption, captionHidden = false, head, rows, strong, note, className }: LabelTableProps) => (
-  <div className={cn("stamp-paper bg-label px-4 pb-5 pt-4 text-plum lg:px-8 lg:pb-9 lg:pt-8", className)}>
-    <table className="w-full border-collapse text-left font-body text-[0.9375rem] lg:text-lg">
-      <caption className={cn("pb-3 text-left type-sub text-plum lg:pb-5", captionHidden === true && "sr-only", captionHidden === "phone" && "max-lg:sr-only")}>{caption}</caption>
+  <div className={cn("stamp-paper bg-label px-4 pb-5 pt-4 text-plum low:pb-3.5 low:pt-3 lg:px-8 lg:pb-9 lg:pt-8", className)}>
+    <table className="w-full border-collapse text-left font-body text-[0.9375rem] low:text-sm lg:text-lg">
+      <caption className={cn("pb-3 low:pb-1.5 text-left type-sub text-plum lg:pb-5", captionHidden === true && "sr-only", captionHidden === "phone" && "max-lg:sr-only")}>{caption}</caption>
       {head && (
         <thead>
           <tr className="border-y border-plum/60">

@@ -30,7 +30,7 @@ const CoffeeCard = ({ product, eager = false }: CoffeeCardProps) => {
 
   return (
     <article className={cn("group relative flex h-full min-w-0 flex-col rounded-3xl p-3 font-body has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-[hsl(var(--focus))] lg:grid lg:min-h-[27rem] lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:p-7", tone.ground, tone.text)}>
-      <div className="mb-2 h-0 min-h-[6.5rem] flex-1 lg:mb-0 lg:h-[23.5rem]">
+      <div className="mb-2 h-0 min-h-[6.5rem] flex-1 low:mb-1 low:min-h-0 lg:mb-0 lg:h-[23.5rem]">
         {art || photo
           ? <PackPhoto slug={product.slug} photo={photo?.url} piece="scene" alt={photo?.alt_text || product.nome} eager={eager} sizes="(min-width: 1024px) 24vw, 45vw" className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
           : <PhotoPlaceholder label={product.nome} />}

@@ -245,7 +245,9 @@
     .one-screen > main { display: flex; flex-direction: column; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; padding-bottom: var(--bottom-nav); }
     .one-screen > footer { display: none; }
     /* On the smallest phones there is no room for one subject: the panel keeps its size and moves inside itself. */
-    @media (max-height: 610px) { .one-screen [data-deck] > li > * { min-height: 27.5rem; } }
+    @media (max-height: 610px) and (max-width: 359px), (max-height: 530px) { .one-screen [data-deck] > li > * { min-height: 27.5rem; } }
+    /* A low screen gives the space of the frame to the subject. */
+    @media (max-height: 610px) { .one-screen { --header: 3.5rem; } }
     /* A text that turns like a book: the browser breaks it into columns of one screen each. */
     .book { columns: 1; column-gap: 2.5rem; column-fill: auto; }
     .book :is(h1, h2, h3, caption) { break-after: avoid; }

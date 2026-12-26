@@ -86,7 +86,9 @@ const AssinaturaPage = () => {
     : <Button onClick={subscribe}>Assinar</Button>;
 
   const packs = plan.packs === 1 ? "1 pacote" : `${plan.packs} pacotes`;
-  const summary = `${packs}, ${coffee ? coffeeName(coffee.nome) : "surpresa do mês"}, ${method.grind === "graos" ? "em grãos" : `moído para ${method.phrase}`}`;
+  const choice = `${packs}, ${coffee ? coffeeName(coffee.nome) : "surpresa do mês"}`;
+  const whole = method.grind === "graos";
+  const summary = `${choice}, ${whole ? "em grãos" : `moído para ${method.phrase}`}`;
 
   const choices: DeckPanel[] = subscription
     ? [{ id: "quanto", label: "Assinatura", content: <div className={pad}><ActiveSubscription subscription={subscription} /></div> }]
@@ -95,12 +97,12 @@ const AssinaturaPage = () => {
         id: "quanto", label: "Quanto",
         content: (
           <div className="flex h-full flex-col">
-            <div className="grid min-h-0 flex-1 grid-cols-[1fr_1fr] items-center gap-3 bg-cherry px-4 py-3 text-cream-100 lg:block lg:flex-none lg:bg-transparent lg:px-[4.5vw] lg:pb-0 lg:pt-8 lg:text-brown">
+            <div className="grid min-h-0 flex-1 grid-cols-[1fr_1fr] items-center gap-3 bg-cherry px-4 py-3 text-cream-100 mid:grid-cols-[minmax(0,1fr)_auto] low:grid-cols-1 low:py-1 lg:block lg:flex-none lg:bg-transparent lg:px-[4.5vw] lg:pb-0 lg:pt-8 lg:text-brown">
               <div>
                 <h1 className="type-page text-white max-lg:!text-[min(9.6vw,2.9rem)] lg:!text-[4.25rem] lg:text-plum">Café bom <em className="not-italic text-marigold lg:text-cherry">todo mês</em></h1>
                 <p className="mt-1.5 font-body text-[15px] leading-snug lg:mt-3 lg:text-xl">Moído do seu jeito, com o frete no preço. Sem fidelidade.</p>
               </div>
-              <PersonPhoto name="clube" eager sizes="46vw" className="h-full min-h-0 w-full rounded-2xl object-[50%_80%] lg:hidden" />
+              <PersonPhoto name="clube" eager sizes="46vw" className="h-full min-h-0 w-full rounded-2xl object-[50%_80%] mid:aspect-[3/4] mid:h-auto mid:w-[19svh] low:hidden lg:hidden" />
             </div>
             <div className="shrink-0 px-4 pb-4 pt-3 lg:px-[4.5vw] lg:pt-7"><ClubPlanCards selected={planKey} onSelect={setPlanKey} /></div>
           </div>
@@ -151,7 +153,7 @@ const AssinaturaPage = () => {
         </div>
       </div>
 
-      {!subscription && <ActionBar value={`${formatBRL(plan.price)} por mês`} detail={summary}>{action}</ActionBar>}
+      {!subscription && <ActionBar value={`${formatBRL(plan.price)} por mês`} detail={`${choice}, ${whole ? "em grãos" : `para ${method.short.toLowerCase()}`}`}>{action}</ActionBar>}
       {user && <ClubAddressDialog open={addressOpen} onOpenChange={setAddressOpen} user={user} plan={plan} grind={method.grind} coffeeId={coffee?.id ?? null} />}
     </Layout>
   );

@@ -17,7 +17,7 @@ const TiaoPanel = () => (
         <span key={icon} className="flex items-center gap-3 font-body text-[17px] font-medium text-plum lg:text-lg"><StoreIcon name={icon} className="h-12 w-12 lg:h-14 lg:w-14" /> {text}</span>
       ))}
     </span>
-    <TiaoPose pose="oi" size={320} className="absolute bottom-0 right-0 h-[45%] w-auto lg:h-auto transition-transform duration-300 motion-safe:group-hover:-translate-y-1 lg:w-[52%]" />
+    <TiaoPose pose="oi" size={320} className="absolute bottom-0 right-0 h-[45%] w-auto mid:h-[41%] max-[359px]:h-[36%] lg:h-auto transition-transform duration-300 motion-safe:group-hover:-translate-y-1 lg:w-[52%]" />
   </button>
 );
 

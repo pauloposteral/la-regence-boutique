@@ -104,10 +104,10 @@ const CafesPage = () => {
     ...(comparison && pair.length === 2 ? [{
       id: "lado-a-lado", label: "Lado a lado",
       content: (
-        <div className={`${column} flex h-full flex-col justify-center pb-9 pt-4 lg:block lg:h-auto lg:pb-16 lg:pt-0`}>
-          <LabelTable captionHidden="phone" caption={comparison.caption} rows={comparison.rows} head={["", ...pair.map((coffee) => (
+        <div className={`${column} flex h-full flex-col pb-9 pt-4 mid:pb-8 mid:pt-3 lg:block lg:h-auto lg:pb-16 lg:pt-0`}>
+          <LabelTable className="my-auto" captionHidden="phone" caption={comparison.caption} rows={comparison.rows} head={["", ...pair.map((coffee) => (
             <Link key={coffee.id} to={`/cafe/${coffee.slug}`} className="block underline-offset-4 hover:underline">
-              <span className="mb-1.5 block h-[clamp(3.5rem,12svh,8rem)] lg:hidden"><PackPhoto slug={coffee.slug} photo={coffee.imagens?.[0]?.url} sizes="30vw" className="object-left-bottom" /></span>
+              <span className="mb-1.5 block h-[clamp(3.5rem,12svh,8rem)] mid:h-11 low:hidden lg:hidden"><PackPhoto slug={coffee.slug} photo={coffee.imagens?.[0]?.url} sizes="30vw" className="object-left-bottom" /></span>
               {comparison.head[pair.indexOf(coffee) + 1]}
             </Link>
           ))]} />

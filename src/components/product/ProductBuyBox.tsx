@@ -63,23 +63,23 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
   return (
     <div className="flex h-full flex-col lg:block lg:px-[4.5vw] lg:pb-6 lg:pt-6">
       {/* On the phone the coffee stands on its color beside the name and the price; on the computer the photo fills the other half of the page. */}
-      <div className={cn("relative grid min-h-[9rem] flex-1 grid-cols-[minmax(0,42fr)_minmax(0,58fr)] items-center gap-3 px-4 py-3 lg:block lg:min-h-0 lg:bg-transparent lg:p-0", tone.ground)}>
+      <div className={cn("relative grid min-h-[9rem] mid:min-h-[auto] low:py-2 flex-1 grid-cols-[minmax(0,42fr)_minmax(0,58fr)] items-center gap-3 px-4 py-3 lg:block lg:min-h-0 lg:bg-transparent lg:p-0", tone.ground)}>
         <div className="h-full min-h-0 lg:hidden"><div className="relative h-full"><div className="absolute inset-0"><PackPhoto slug={product.slug} photo={product.imagens?.[0]?.url} alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="45vw" /></div></div></div>
         <div className={cn("min-w-0 lg:text-brown", tone.text)}>
-          <h1 translate="no" className={cn("type-page normal-case !leading-[1.08] max-lg:!text-[2rem] lg:!text-[4rem] lg:text-plum", tone.title)}>{coffeeName(product.nome)} <span className="whitespace-nowrap font-body text-[0.5em] font-semibold">{product.nome.slice(coffeeName(product.nome).length).trim()}</span></h1>
+          <h1 translate="no" className={cn("type-page normal-case !leading-[1.08] max-lg:!text-[2rem] mid:!text-[min(6.3vw,1.5rem)] lg:!text-[4rem] lg:text-plum", tone.title)}>{coffeeName(product.nome)} <span className="whitespace-nowrap font-body text-[0.5em] font-semibold">{product.nome.slice(coffeeName(product.nome).length).trim()}</span></h1>
           {product.notas_sensoriais && product.notas_sensoriais.length > 0 && (
             <p className="mt-1 font-body text-[15px] leading-snug lg:mt-3 lg:text-xl">Notas de {listNotes(product.notas_sensoriais)}</p>
           )}
-          <p className="mt-2 font-body leading-tight lg:mt-3 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-3">
+          <p className="mt-2 font-body leading-tight low:mt-1 lg:mt-3 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-3">
             {promo != null && promo !== price && <span className="block text-[15px] line-through lg:text-lg">{formatBRL(price)}</span>}
-            <Price value={current} className={cn("block text-[2.1rem] leading-none lg:inline lg:text-5xl lg:text-plum", tone.title)} />
+            <Price value={current} className={cn("block text-[2.1rem] leading-none low:text-[1.75rem] lg:inline lg:text-5xl lg:text-plum", tone.title)} />
             <span className="mt-1 block text-[15px] lg:mt-0 lg:text-base lg:text-gold-ink">{formatBRL(pix)} no Pix</span>
           </p>
         </div>
         <div className="absolute bottom-3 right-3 text-plum lg:hidden [&_button]:border-0 [&_button]:bg-background/90"><FavoriteButton produtoId={product.id} /></div>
       </div>
 
-      <div className="shrink-0 space-y-2.5 px-4 pb-4 pt-3 lg:space-y-5 lg:p-0 lg:pt-5">
+      <div className="shrink-0 space-y-2.5 px-4 pb-4 pt-3 low:space-y-2 low:pb-3 low:pt-2.5 lg:space-y-5 lg:p-0 lg:pt-5">
         {inClub && Number.isFinite(current) && <PurchaseMode mode={mode} onChange={setMode} price={current} />}
 
         {grinds.length > 0 && grind && <GrindPicker grinds={grinds} grind={grind} onChange={setGrind} />}

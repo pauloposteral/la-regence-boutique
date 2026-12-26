@@ -24,7 +24,7 @@ const card = (tone: Tone, chosen: boolean) => cn(
   TONES[tone].ground, TONES[tone].text, chosen && "shadow-[0_0_0_3px_hsl(var(--background)),0_0_0_6px_hsl(var(--plum))]",
 );
 
-const Chosen = () => <span aria-hidden="true" className="ml-auto shrink-0 rounded-full bg-plum px-3 py-1 text-[0.875rem] font-semibold text-label">Escolhido</span>;
+const Chosen = () => <span aria-hidden="true" className="ml-auto shrink-0 rounded-full bg-plum px-3 py-1 text-[0.875rem] font-semibold text-label low:hidden">Escolhido</span>;
 
 /** Which coffee comes every month. */
 export const ClubCoffee = ({ coffees, coffeeId, onCoffee }: ClubCoffeeProps) => (

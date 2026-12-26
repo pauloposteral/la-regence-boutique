@@ -69,23 +69,23 @@ export const AboutPanel = ({ product }: { product: Produto }) => {
       ))}
     </dl>
   );
-  const text = about && <p className="mt-1 max-w-prose text-pretty font-body text-base leading-snug text-brown lg:mt-3 lg:text-lg lg:leading-relaxed">{about}</p>;
-  const photo = person && <img src={person.url} srcSet={localSrcSet(person.url)} sizes="(min-width: 1024px) 44vw, 92vw" alt={person.alt_text ?? ""} loading="lazy" decoding="async" width={1200} height={1600} className={cn("rounded-2xl bg-photo object-cover", bars ? "aspect-[3/4] w-full" : "h-0 min-h-[8rem] w-full flex-1 object-[50%_42%] lg:min-h-[16rem]")} />;
+  const text = about && <p className="mt-1 max-w-prose text-pretty font-body text-base leading-snug text-brown low:text-[15px] lg:mt-3 lg:text-lg lg:leading-relaxed">{about}</p>;
+  const photo = person && <img src={person.url} srcSet={localSrcSet(person.url)} sizes="(min-width: 1024px) 44vw, 92vw" alt={person.alt_text ?? ""} loading="lazy" decoding="async" width={1200} height={1600} className={cn("rounded-2xl bg-photo object-cover", bars ? "aspect-[3/4] w-full" : "h-0 min-h-[8rem] w-full flex-1 object-[50%_42%] low:aspect-[3/4] low:h-auto low:min-h-0 low:w-[50%] low:flex-none lg:min-h-[16rem]")} />;
   // With the bars of the taste there is a lot to say: the photo goes to the side and stays whole.
   if (bars) {
     return (
       <div className={pad}>
-        <div className="grid grid-cols-[46%_1fr] items-center gap-4 lg:grid-cols-[40%_1fr] lg:gap-8">{photo}<div>{title}{bars}</div></div>
+        <div className="grid grid-cols-[46%_1fr] items-center gap-4 low:grid-cols-[40%_1fr] lg:grid-cols-[40%_1fr] lg:gap-8">{photo}<div>{title}{bars}</div></div>
         <div className="mt-2 lg:mt-6">{text}</div>
       </div>
     );
   }
-  return <div className={`flex h-full flex-col gap-3 ${pad}`}>{photo}<div>{title}{text}</div></div>;
+  return <div className={`flex h-full flex-col gap-3 low:flex-row low:items-center low:gap-4 ${pad}`}>{photo}<div>{title}{text}</div></div>;
 };
 
 /** The sheet of the coffee, on the label of the pack, and what goes with it. */
 export const SheetPanel = ({ product, children }: { product: Produto; children?: ReactNode }) => (
-  <div className={`flex h-full flex-col justify-between gap-4 ${pad}`}>
+  <div className={`flex h-full flex-col justify-between gap-4 mid:gap-3 low:gap-2 low:!pb-2.5 low:!pt-2.5 ${pad}`}>
     <LabelTable caption="Ficha do café" rows={factsOf(product)} />
     {children}
   </div>
@@ -100,7 +100,7 @@ export const BrewPanel = () => (
 
 export const DeliveryPanel = ({ calculator }: { calculator: (rules: ReactNode) => ReactNode }) => (
   <div className={`flex h-full flex-col gap-3 lg:gap-6 ${pad}`}>
-    {calculator(<LabelTable {...SHIPPING_TABLE} className="mt-3 lg:mt-6" />)}
+    {calculator(<LabelTable {...SHIPPING_TABLE} className="mt-3 low:mt-2 lg:mt-6" />)}
     <p className="font-body text-base leading-snug text-brown">O código de rastreio chega no seu e-mail quando o pacote sai. Mudou de ideia? Você tem 7 dias depois de receber. <Link to="/trocas" className={link}>Como devolver</Link></p>
   </div>
 );

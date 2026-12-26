@@ -23,7 +23,7 @@ const HomePanels = () => (
     tone="plum"
     computer="lg:grid lg:grid-cols-[var(--edge)_repeat(12,minmax(0,1fr))_var(--edge)] lg:gap-y-4 lg:pb-10"
     panels={[
-      { id: "loja", label: "Loja", place: "lg:col-span-full lg:mb-4", content: <div className="flex h-full flex-col lg:block"><HeroFilm /><CuriosityStrip /></div> },
+      { id: "loja", label: "Loja", place: "lg:col-span-full lg:mb-4", content: <div className="flex h-full flex-col lg:block"><HeroFilm /><div className="low:hidden"><CuriosityStrip /></div></div> },
       { id: "clube", label: "Clube", place: `${card} lg:col-start-2 lg:col-span-7`, content: <ClubPanel /> },
       {
         id: "casa", label: "A casa", place: "lg:contents",
