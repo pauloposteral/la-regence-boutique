@@ -1,11 +1,20 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import HelpPage from "@/components/HelpPage";
+import HelpTiles from "@/components/HelpTiles";
+import PersonPhoto from "@/components/PersonPhoto";
 import LabelTable from "@/components/LabelTable";
 import { RETURNS_TABLE, SHIPPING_TABLE } from "@/lib/storeTables";
 import type { Tone } from "@/lib/tones";
 
 const linkClass = "font-semibold text-gold-ink underline underline-offset-4";
+
+const articleClass = "font-body text-[1.0625rem] leading-relaxed text-brown [&>*+*]:mt-3.5 [&_h2]:type-sub [&_h2]:text-plum [&>*+h2]:mt-6 [&>p]:max-w-prose [&_strong]:font-semibold [&_strong]:text-brown-dark lg:text-lg";
+const panelText = "font-body text-base leading-snug text-brown lg:text-lg lg:leading-relaxed";
+const panelTitle = "type-sub text-plum";
+
+/** @example shortDeadline("7 dias corridos depois de receber") // "7 dias" */
+const shortDeadline = (when: string) => when.match(/\d+ dias( úteis)?/)?.[0] ?? when;
 
 interface InstitucionalPageProps {
   path: string;
@@ -17,7 +26,7 @@ interface InstitucionalPageProps {
 
 const InstitucionalPage = ({ path, tone, title, intro, children }: InstitucionalPageProps) => (
   <HelpPage path={path} tone={tone} title={title} intro={<p>{intro}</p>} message={`Olá! Tenho uma dúvida sobre ${title.toLowerCase()}.`}>
-    <article className="space-y-4 font-body text-lg leading-relaxed text-brown [&_h2]:type-sub [&_h2]:text-plum [&_h2:not(:first-child)]:pt-5 [&>p]:max-w-prose [&_strong]:font-semibold [&_strong]:text-brown-dark">{children}</article>
+    <article className={articleClass}>{children}<div className="keep pt-2 lg:hidden"><HelpTiles message={`Olá! Tenho uma dúvida sobre ${title.toLowerCase()}.`} /></div></article>
   </HelpPage>
 );
 
@@ -55,25 +64,49 @@ export const TermosPage = () => (
 );
 
 export const FretePage = () => (
-  <InstitucionalPage path="/frete" tone="marigold" title="Frete e entrega" intro="De Andradina para todo o Brasil, com rastreio.">
-    <LabelTable {...SHIPPING_TABLE} strong={2} note="O valor da compra conta depois dos descontos." />
-    <h2>Prazo de entrega</h2>
-    <p>O prazo depende da sua cidade e da transportadora. Ele aparece na página de cada café e no fechamento do pedido, assim que você informa o CEP.</p>
-    <h2>Rastreamento</h2>
-    <p>Quando o pacote sai, o código de rastreio chega no seu e-mail. Você também pode <Link to="/rastreio" className={linkClass}>rastrear pelo site</Link>.</p>
-  </InstitucionalPage>
+  <HelpPage
+    path="/frete" tone="marigold" title="Frete e entrega" intro={<p>De Andradina para todo o Brasil, com rastreio.</p>} message="Olá! Tenho uma dúvida sobre frete e entrega."
+    person={<PersonPhoto name="entrega" silent eager sizes="36rem" className="h-full w-full object-[50%_32%]" />}
+    panels={[
+      { id: "preco", label: "Quanto custa", content: <div className="flex h-full flex-col justify-between gap-4"><LabelTable {...SHIPPING_TABLE} strong={2} note="O valor da compra conta depois dos descontos." /><p className={panelText}>Abaixo disso, o valor aparece na página de cada café e no fechamento, assim que você informa o CEP.</p></div> },
+      {
+        id: "prazo", label: "Prazo e rastreio",
+        content: (
+          <div className="flex h-full flex-col gap-3 lg:block">
+            <PersonPhoto name="entrega" silent sizes="92vw" className="h-0 min-h-[6rem] w-full flex-1 rounded-2xl object-[50%_28%] lg:hidden" />
+            <div>
+              <h2 className={panelTitle}>Prazo de entrega</h2>
+              <p className={`mt-1 ${panelText}`}>Depende da sua cidade e da transportadora. O dia de chegada aparece quando você informa o CEP.</p>
+              <h2 className={`mt-3 lg:mt-8 ${panelTitle}`}>Rastreamento</h2>
+              <p className={`mt-1 ${panelText}`}>Quando o pacote sai, o código chega no seu e-mail. Você também pode <Link to="/rastreio" className={linkClass}>rastrear pelo site</Link>.</p>
+            </div>
+          </div>
+        ),
+      },
+    ]}
+  />
 );
 
 export const TrocasPage = () => (
-  <InstitucionalPage path="/trocas" tone="cherry" title="Trocas e devoluções" intro="Mudou de ideia? Chegou com problema? A gente resolve.">
-    <LabelTable {...RETURNS_TABLE} />
-    <h2>Como pedir</h2>
-    <ol className="max-w-prose list-decimal space-y-1 pl-6 marker:font-display marker:text-cherry">
-      <li>Escreva para <a href="mailto:contato@cafelaregence.com.br" className={linkClass}>contato@cafelaregence.com.br</a> ou chame no WhatsApp <a href="tel:+5518996540883" className={linkClass}>(18) 99654-0883</a> com o número do pedido.</li>
-      <li>Se chegou avariado ou com defeito de fabricação, mande fotos do produto.</li>
-      <li>A gente responde em até 48 horas úteis.</li>
-      <li>Com a troca ou a devolução aprovada, você recebe as instruções de envio.</li>
-    </ol>
-    <p>O prazo de 7 dias para desistir de uma compra pela internet é do Código de Defesa do Consumidor. O produto precisa voltar lacrado e na embalagem original.</p>
-  </InstitucionalPage>
+  <HelpPage
+    path="/trocas" tone="cherry" title="Trocas e devoluções" intro={<p>Mudou de ideia? Chegou com problema? A gente resolve.</p>} message="Olá! Tenho uma dúvida sobre trocas e devoluções."
+    panels={[
+      { id: "prazos", label: "Prazos", content: <LabelTable caption={RETURNS_TABLE.caption} captionHidden="phone" head={["Prazo", "O que houve e o que fazer"]} rows={RETURNS_TABLE.rows.map(([what, when, how]) => [<span key="prazo" className="type-name font-normal text-cherry">{shortDeadline(when)}</span>, <><strong className="block font-semibold">{what}</strong>{when}. {how}.</>])} /> },
+      {
+        id: "como-pedir", label: "Como pedir",
+        content: (
+          <div className={panelText}>
+            <h2 className={`hidden lg:block ${panelTitle}`}>Como pedir</h2>
+            <ol className="max-w-prose list-decimal space-y-2 pl-6 marker:font-display marker:text-cherry lg:mt-3">
+              <li>Escreva para <a href="mailto:contato@cafelaregence.com.br" className={linkClass}>contato@cafelaregence.com.br</a> ou chame no WhatsApp <a href="tel:+5518996540883" className={linkClass}>(18) 99654-0883</a> com o número do pedido.</li>
+              <li>Se chegou avariado ou com defeito de fabricação, mande fotos do produto.</li>
+              <li>A gente responde em até 48 horas úteis.</li>
+              <li>Com a troca ou a devolução aprovada, você recebe as instruções de envio.</li>
+            </ol>
+            <p className="mt-3 max-w-prose rounded-2xl bg-cherry-soft p-3 lg:mt-6 lg:p-5">O prazo de 7 dias para desistir de uma compra pela internet é do Código de Defesa do Consumidor. O produto precisa voltar lacrado e na embalagem original.</p>
+          </div>
+        ),
+      },
+    ]}
+  />
 );

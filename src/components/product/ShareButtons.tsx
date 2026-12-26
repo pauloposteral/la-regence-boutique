@@ -5,10 +5,12 @@ import { Button } from "@/components/ui/button";
 interface ShareButtonsProps {
   url: string;
   title: string;
+  /** One line, for a small place. */
+  compact?: boolean;
 }
 
 /** The phone's own share sheet when there is one; WhatsApp and the link otherwise. */
-const ShareButtons = ({ url, title }: ShareButtonsProps) => {
+const ShareButtons = ({ url, title, compact = false }: ShareButtonsProps) => {
   const fullUrl = `${window.location.origin}${url}`;
 
   const share = async () => {
@@ -30,6 +32,10 @@ const ShareButtons = ({ url, title }: ShareButtonsProps) => {
     }
   };
 
+  if (compact) {
+    const native = typeof navigator.share === "function";
+    return <Button variant="ghost" className="h-full w-full rounded-2xl text-base" onClick={() => void (native ? share() : copy())}>{native ? <Share2 /> : <Link2 />} {native ? "Compartilhar" : "Copiar link"}</Button>;
+  }
   if (typeof navigator.share === "function") {
     return <Button variant="outline" onClick={() => void share()}><Share2 /> Compartilhar este café</Button>;
   }

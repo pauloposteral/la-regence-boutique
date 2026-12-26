@@ -274,6 +274,8 @@
     .one-screen { height: 100svh; height: 100dvh; min-height: 0; overflow: hidden; }
     .one-screen > main { display: flex; flex-direction: column; min-height: 0; padding-bottom: var(--bottom-nav); }
     .one-screen > footer, .one-screen > .foot-ground { display: none; }
+    /* On the smallest phones there is no room for one subject: the panel keeps its size and moves inside itself. */
+    @media (max-height: 610px) { .one-screen [data-deck] > li > * { min-height: 27.5rem; } }
     /* A text that turns like a book: the browser breaks it into columns of one screen each. */
     .book { columns: 1; column-gap: 2.5rem; column-fill: auto; }
     .book :is(h1, h2, h3, caption) { break-after: avoid; }
@@ -330,7 +332,7 @@
    */
   .type-hero, .type-page, .type-section, .type-article, .type-sub, .type-name, .type-price, .type-tab, .type-tile { @apply font-display; font-weight: 400; font-synthesis: none; text-wrap: balance; }
   .type-hero, .type-page, .type-section { text-transform: uppercase; }
-  .type-hero { font-size: clamp(3.75rem, min(21.5vw, 14svh), 7rem); line-height: 1.13; }
+  .type-hero { font-size: clamp(3.5rem, min(21.5vw, 12.2svh), 7rem); line-height: 1.13; }
   .type-page { font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1.16; }
   .type-article { font-size: clamp(2.35rem, 10.6vw, 3.5rem); line-height: 1.12; }
   .type-section { font-size: 2.125rem; line-height: 1.18; }

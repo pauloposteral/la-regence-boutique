@@ -41,7 +41,7 @@ const Pages = ({ label, children, className }: PagesProps) => {
 
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col lg:block", className)}>
-      <div ref={book} role="region" aria-label={label} tabIndex={0}
+      <div ref={book} data-track role="region" aria-label={label} tabIndex={0}
         onScroll={(event) => setPage(Math.round(event.currentTarget.scrollLeft / Math.max(1, event.currentTarget.clientWidth)))}
         className="relative min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] focus-visible:-outline-offset-4 lg:overflow-visible lg:focus-visible:outline-none [&::-webkit-scrollbar]:hidden">
         <div ref={text} className="book h-full px-5 pt-5 lg:h-auto lg:p-0">{children}</div>

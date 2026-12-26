@@ -1,4 +1,3 @@
-import { useState } from "react";
 import HelpPage from "@/components/HelpPage";
 import QuestionList from "@/components/QuestionList";
 import StoreIcon, { type StoreIconName } from "@/components/StoreIcon";
@@ -6,35 +5,33 @@ import { FAQ_SECTIONS } from "@/lib/faq";
 import { cn } from "@/lib/utils";
 
 /** Same order as `FAQ_SECTIONS`, each subject on its own color. */
-const SUBJECTS: { icon: StoreIconName; label: string; chosen: string }[] = [
-  { icon: "cartao", label: "Compra", chosen: "bg-marigold-soft border-marigold" },
-  { icon: "entrega", label: "Entrega", chosen: "bg-plum-soft border-plum" },
-  { icon: "xicara", label: "Café", chosen: "bg-leaf-soft border-leaf" },
-  { icon: "todo-mes", label: "Clube", chosen: "bg-cherry-soft border-cherry" },
-  { icon: "caixa", label: "Trocas", chosen: "bg-marigold-soft border-marigold" },
+const SUBJECTS: { id: string; icon: StoreIconName; label: string; ground: string }[] = [
+  { id: "compra", icon: "cartao", label: "Compra", ground: "bg-marigold-soft" },
+  { id: "entrega", icon: "entrega", label: "Entrega", ground: "bg-plum-soft" },
+  { id: "cafe", icon: "xicara", label: "Café", ground: "bg-leaf-soft" },
+  { id: "clube", icon: "todo-mes", label: "Clube", ground: "bg-cherry-soft" },
+  { id: "trocas", icon: "caixa", label: "Trocas", ground: "bg-marigold-soft" },
 ];
 
-const FAQPage = () => {
-  const [current, setCurrent] = useState(0);
-  return (
-    <HelpPage path="/faq" tone="marigold" title="Dúvidas" intro={<p>Escolha o assunto.</p>} photo="/images/loja/xicara-800.webp" photoClass="object-[50%_52%]" message="Olá! Tenho uma dúvida sobre a loja.">
-        <div role="group" aria-label="Escolha o assunto" className="grid grid-cols-5 gap-1 lg:gap-3">
-          {FAQ_SECTIONS.map((section, index) => (
-            <button key={section.title} type="button" aria-pressed={index === current} onClick={() => setCurrent(index)}
-              className={cn("flex min-w-0 flex-col items-center gap-1 rounded-xl border-b-2 py-2 font-body text-[0.875rem] leading-tight transition-colors lg:text-lg", index === current ? cn("font-semibold text-brown-dark", SUBJECTS[index]?.chosen) : "border-transparent text-brown hover:bg-cream-200")}>
-              <StoreIcon name={SUBJECTS[index]?.icon ?? "guia"} className="h-12 w-12 lg:h-20 lg:w-20" /> {SUBJECTS[index]?.label ?? section.title}
-            </button>
-          ))}
-        </div>
-        {/* WHY hidden and not removed: every answer stays in the page for search engines. */}
-        {FAQ_SECTIONS.map((section, index) => (
-          <section key={section.title} hidden={index !== current} className="mt-5 lg:mt-9">
-            <h2 className="mb-3 type-section text-plum">{section.title}</h2>
+const FAQPage = () => (
+  <HelpPage
+    path="/faq" tone="marigold" title="Dúvidas" intro={<p>Escolha o assunto.</p>} photo="/images/loja/xicara-800.webp" photoClass="object-[50%_52%]" message="Olá! Tenho uma dúvida sobre a loja."
+    panels={FAQ_SECTIONS.map((section, index) => {
+      const subject = SUBJECTS[index] ?? { id: `assunto-${index}`, icon: "guia" as const, label: section.title, ground: "bg-cream-200" };
+      return {
+        id: subject.id, label: subject.label,
+        content: (
+          <section>
+            <div className={cn("mb-2 flex items-center gap-3 rounded-2xl px-3 py-1.5 lg:mb-4 lg:gap-5 lg:px-6 lg:py-3", subject.ground)}>
+              <StoreIcon name={subject.icon} className="h-14 w-14 lg:h-20 lg:w-20" />
+              <h2 className="type-sub text-plum">{section.title}</h2>
+            </div>
             <QuestionList questions={section.items} />
           </section>
-        ))}
-    </HelpPage>
-  );
-};
+        ),
+      };
+    })}
+  />
+);
 
 export default FAQPage;

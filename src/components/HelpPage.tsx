@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import ColorBand from "@/components/ColorBand";
 import HelpTiles from "@/components/HelpTiles";
+import Deck, { type DeckPanel } from "@/components/layout/Deck";
 import Layout from "@/components/layout/Layout";
+import Pages from "@/components/layout/Pages";
 import { HELP_LINKS } from "@/components/layout/storeLinks";
 import RowLink from "@/components/RowLink";
 import SEOHead from "@/components/SEOHead";
@@ -17,9 +19,16 @@ interface HelpPageProps {
   intro?: ReactNode;
   photo?: string;
   photoClass?: string;
+  /** Someone in the opening, on the computer. */
+  person?: ReactNode;
   /** What the team reads first when the customer calls from this page. */
   message: string;
-  children: ReactNode;
+  /** Subjects side by side on the phone, one after the other on the computer. */
+  panels?: readonly Omit<DeckPanel, "place">[];
+  /** Place of the panels on the computer. */
+  computer?: string;
+  /** A long text: on the phone it turns in pages. */
+  children?: ReactNode;
 }
 
 const HINTS: Record<string, string> = {
@@ -32,18 +41,19 @@ const HINTS: Record<string, string> = {
 
 /**
  * Every page of help: the opening in one color of the pack, the answer at the left and, at the side, who to ask and where else to look.
- * One frame for all of them, so the text always starts under the first letter of the menu.
+ * One frame for all of them. On the phone the same content is one screen: subjects side by side, or a text that turns in pages.
  */
-const HelpPage = ({ path, tone, title, intro, photo, photoClass, message, children }: HelpPageProps) => (
-  <Layout>
+const HelpPage = ({ path, tone, title, intro, photo, photoClass, person, message, panels, computer = "lg:block lg:space-y-10", children }: HelpPageProps) => (
+  <Layout oneScreen>
     <SEOHead {...seoFor(path)} url={absoluteUrl(path)} />
-    <ColorBand tone={tone} title={title} photo={photo} photoClass={photoClass}>{intro}</ColorBand>
-    <div className="mx-auto max-w-[90rem] px-5 pb-12 pt-6 lg:grid lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:gap-[6vw] lg:px-[4.5vw] lg:pb-24 lg:pt-14">
-      <div className="min-w-0">{children}</div>
-      <aside aria-label="Mais ajuda" className="mt-10 lg:mt-0">
+    <ColorBand tone={tone} title={title} photo={photo} photoClass={photoClass} person={person}>{intro}</ColorBand>
+    <div className="mx-auto flex min-h-0 w-full max-w-[90rem] flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:gap-[6vw] lg:px-[4.5vw] lg:pb-24 lg:pt-14">
+      {panels
+        ? <Deck label={title} computer={computer} panels={panels.map((panel) => ({ ...panel, content: <div className="h-full px-4 pb-9 pt-4 lg:h-auto lg:p-0">{panel.content}</div> }))} />
+        : <Pages label={title} className="lg:min-w-0">{children}</Pages>}
+      <aside aria-label="Mais ajuda" className="hidden lg:block">
         <HelpTiles message={message} />
-        {/* WHY only on the computer: on the phone the foot of the page brings the same links. */}
-        <ul className="mt-5 hidden divide-y divide-cream-500 border-y border-cream-500 lg:block">
+        <ul className="mt-5 divide-y divide-cream-500 border-y border-cream-500">
           {HELP_LINKS.filter((link) => link.to !== path).map((link) => <li key={link.to}><RowLink to={link.to} title={link.label} text={HINTS[link.to] ?? ""} /></li>)}
         </ul>
       </aside>

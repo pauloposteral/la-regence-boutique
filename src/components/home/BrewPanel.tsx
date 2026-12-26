@@ -1,6 +1,6 @@
 import { useState } from "react";
 import QuickBuyLink from "@/components/quickbuy/QuickBuyLink";
-import PersonPhoto, { type PersonName } from "@/components/PersonPhoto";
+import MethodPerson from "@/components/MethodPerson";
 import PackPhoto from "@/components/product/PackPhoto";
 import StoreIcon, { STORE_ICONS, type StoreIconName } from "@/components/StoreIcon";
 import { useProdutos } from "@/hooks/useProdutos";
@@ -13,17 +13,13 @@ import { cn } from "@/lib/utils";
 
 const iconOf = (id: string): StoreIconName => STORE_ICONS.find((name) => name === id) ?? "xicara";
 
-/** Who is making it that way, and the part of the scene that matters. */
-const PERSON_OF: Record<string, PersonName> = { coador: "coado", italiana: "avo", espresso: "barista", prensa: "moedor", moedor: "caramelo" };
-const PLACE_OF: Record<string, string> = { italiana: "object-[24%_62%]", prensa: "object-[60%_50%]" };
-
 /** Touch how you make coffee and see the grind to ask for, with the coffees already set to it. */
 const BrewPanel = () => {
   const [chosen, setChosen] = useState(BREW_METHODS[0]);
   const { data: products = [] } = useProdutos();
   const coffees = sortForStorefront(products.filter((product) => isCoffee(product) && isAvailable(product))).slice(0, 2);
   return (
-    <div className="flex h-full flex-col bg-paper p-4 lg:grid lg:grid-cols-[1fr_auto] lg:gap-x-8 lg:p-7">
+    <div className="flex h-full flex-col bg-paper p-4 pb-9 lg:grid lg:grid-cols-[1fr_auto] lg:gap-x-8 lg:p-7">
       <div className="lg:col-start-1">
         <h2 id="preparo-titulo" className="type-section whitespace-nowrap text-plum lg:!text-[3.75rem]">Como você <em className="not-italic text-cherry">prepara?</em></h2>
         <div role="group" aria-labelledby="preparo-titulo" className="mt-2 grid grid-cols-5 lg:mt-4 lg:gap-2">
@@ -40,7 +36,7 @@ const BrewPanel = () => {
         </div>
       </div>
       <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-4 lg:contents">
-        <PersonPhoto key={chosen.id} name={PERSON_OF[chosen.id] ?? "coado"} sizes="(min-width: 1024px) 20rem, 48vw" className={cn("h-full min-h-0 w-full rounded-2xl motion-safe:animate-fade-in lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:h-[23.5rem] lg:w-[17.6rem]", PLACE_OF[chosen.id])} />
+        <MethodPerson method={chosen.id} sizes="(min-width: 1024px) 20rem, 48vw" className="h-full min-h-0 w-full rounded-2xl lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:h-[23.5rem] lg:w-[17.6rem]" />
         <div aria-live="polite" className="self-center lg:col-start-1 lg:py-5">
           <p className="type-sub text-plum lg:!text-4xl">{chosen.grind === "graos" ? "Peça em grãos" : `Moagem ${GRIND_LABELS[chosen.grind].toLowerCase()}`}</p>
           <p className="mt-1.5 font-body text-base leading-snug text-brown lg:text-xl">{chosen.tip}</p>

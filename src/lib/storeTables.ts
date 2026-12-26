@@ -49,10 +49,10 @@ export const CLUB_TABLE: StoreTable = {
   head: ["", "Uma vez", "Clube"],
   rows: [
     ["Frete", `Grátis desde ${reais(FREE_SHIPPING.saoPaulo)} em SP e ${reais(FREE_SHIPPING.brazil)} fora`, "Sempre incluído"],
-    ["Quantidade", "A partir de 1 pacote", `${CLUB_PLANS.map((plan) => plan.packs).join(", ").replace(/, (\d+)$/, " ou $1")} pacotes de 250 g`],
-    ["Pagamento", "Pix com 10% a menos, ou cartão", "Cartão, uma vez por mês"],
-    ["Conta na loja", "Não precisa", "Precisa, para acompanhar e cancelar"],
-    ["Fidelidade", "Não tem", "Não tem, e cancelar não tem multa"],
+    ["Pacotes", "Quantos quiser", `${CLUB_PLANS.map((plan) => plan.packs).join(", ").replace(/, (\d+)$/, " ou $1")} por mês`],
+    ["Pagar com", "Pix, 10% a menos, ou cartão", "Cartão, todo mês"],
+    ["Conta", "Não precisa", "Precisa"],
+    ["Cancelar", "Até o envio", "Quando quiser, sem multa"],
   ],
 };
 
