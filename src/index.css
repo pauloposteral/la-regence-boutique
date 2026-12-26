@@ -103,8 +103,10 @@
     :root { --header: 6rem; }
   }
 
+  /* WHY the paper is painted here and not on the body: Safari colors its own bars with the body while a page turns, and they flashed from plum to white. */
+  #root { min-height: 100vh; min-height: 100dvh; background-color: hsl(var(--background)); }
   body {
-    @apply bg-background text-foreground font-body antialiased;
+    @apply bg-plum text-foreground font-body antialiased;
     font-size: max(14px, 1em);
     overflow-x: clip;
     line-height: 1.6;
