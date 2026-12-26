@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import ActionBar from "@/components/album/ActionBar";
 import ActiveSubscription, { type Subscription } from "@/components/club/ActiveSubscription";
 import ClubAddressDialog from "@/components/club/ClubAddressDialog";
+import ClubBox from "@/components/club/ClubBox";
 import ClubPlanCards from "@/components/club/ClubPlanCards";
 import { ClubCoffee, ClubGrind } from "@/components/club/ClubPreferences";
 import LabelTable from "@/components/LabelTable";
@@ -26,6 +27,7 @@ import { formatBRL } from "@/lib/money";
 import { seoFor } from "@/lib/seoPages";
 import { CLUB_TABLE } from "@/lib/storeTables";
 import { packGrams } from "@/lib/tiaoGuide";
+import { cn } from "@/lib/utils";
 
 const STEPS: { pose: TiaoPoseName; title: string; text: string }[] = [
   { pose: "ouvir", title: "Você escolhe", text: "A quantidade, o café e a moagem do seu jeito de preparar." },
@@ -55,6 +57,7 @@ const AssinaturaPage = () => {
   const [coffeeSlug, setCoffeeSlug] = useState<string | null>(() => params.get("cafe"));
   const [addressOpen, setAddressOpen] = useState(false);
   /** What the customer already chose or at least saw. The button only signs after the three. */
+  const [panel, setPanel] = useState<string>("quanto");
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set(["quanto", ...CHOICES.filter((choice) => params.get(choice.param)).map((choice) => choice.id)]));
 
   const { data: subscription } = useQuery({
@@ -98,14 +101,14 @@ const AssinaturaPage = () => {
         id: "quanto", label: "Quanto",
         content: (
           <div className="flex h-full flex-col">
-            <div className="grid min-h-0 flex-1 grid-cols-[1fr_1fr] items-center gap-3 bg-cherry px-4 py-3 text-cream-100 mid:grid-cols-[minmax(0,1fr)_auto] low:grid-cols-1 low:py-1 lg:block lg:flex-none lg:bg-transparent lg:px-[4.5vw] lg:pb-0 lg:pt-8 lg:text-brown">
-              <div>
-                <h1 className="type-page text-white max-lg:!text-[min(9.6vw,2.9rem)] lg:!text-[4.25rem] lg:text-plum">Café bom <em className="not-italic text-marigold lg:text-cherry">todo mês</em></h1>
-                <p className="mt-1.5 font-body text-[15px] leading-snug lg:mt-3 lg:text-xl">Moído do seu jeito, com o frete no preço. Sem fidelidade.</p>
+            <div data-stage className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-cherry px-4 pb-1 pt-4 text-cream-100 mid:flex-row mid:items-center mid:gap-2 mid:py-2 low:flex-none low:py-1.5 lg:block lg:flex-none lg:overflow-visible lg:bg-transparent lg:px-[4.5vw] lg:pb-0 lg:pt-8 lg:text-brown">
+              <div className="relative z-10 mid:min-w-0 mid:flex-1">
+                <h1 className="type-page text-white max-lg:!text-[min(10.4vw,3.25rem)] lg:!text-[4.25rem] lg:text-plum">Café bom <em className="not-italic text-marigold lg:text-cherry">todo mês</em></h1>
+                <p className="mt-1.5 font-body text-[15px] leading-snug text-balance lg:mt-3 lg:text-xl">Moído do seu jeito, com o frete no preço. Sem fidelidade.</p>
               </div>
-              <PersonPhoto name="clube" eager sizes="46vw" className="h-full min-h-0 w-full rounded-2xl object-[50%_80%] mid:aspect-[3/4] mid:h-auto mid:w-[19svh] low:hidden lg:hidden" />
+              <ClubBox packs={plan.packs} slug={coffee?.slug ?? null} grind={method.grind} sizes="90vw" className="relative mt-1 min-h-0 flex-1 mid:mt-0 mid:h-full mid:flex-[1.15] low:hidden lg:hidden" />
             </div>
-            <div className="shrink-0 px-4 pb-4 pt-3 lg:px-[4.5vw] lg:pt-7"><ClubPlanCards selected={planKey} onSelect={setPlanKey} /></div>
+            <div className="shrink-0 px-4 pb-4 pt-3 low:pb-1.5 low:pt-2 lg:px-[4.5vw] lg:pt-7"><ClubPlanCards selected={planKey} onSelect={setPlanKey} /></div>
           </div>
         ),
       },
@@ -142,9 +145,13 @@ const AssinaturaPage = () => {
     <Layout actionBar={!subscription}>
       <SEOHead {...seoFor("/assinatura")} />
       <div id="planos" className="flex min-h-0 flex-1 flex-col lg:grid lg:h-[calc(100dvh-var(--header))] lg:min-h-[43rem] lg:flex-none lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
-        <div className="relative hidden min-h-0 overflow-hidden bg-photo lg:block"><PersonPhoto name="clube" eager sizes="52vw" className="absolute inset-0 h-full w-full object-[50%_72%]" /></div>
+        {/* While the customer chooses, the box answers. After that, the people who receive it. */}
+        <div data-stage className="relative hidden min-h-0 overflow-hidden bg-cherry lg:block">
+          {!subscription && <ClubBox packs={plan.packs} slug={coffee?.slug ?? null} grind={method.grind} sizes="46vw" className="absolute inset-x-[5%] bottom-[11%] top-[5%]" />}
+          <PersonPhoto name="clube" sizes="52vw" className={cn("absolute inset-0 h-full w-full object-[50%_72%] transition-opacity duration-500", !subscription && CHOICES.some(({ id }) => id === panel) && "pointer-events-none opacity-0")} />
+        </div>
         <div className="flex min-h-0 flex-1 flex-col">
-          <Deck label="Clube La Regence" tone="plum" everywhere panels={panels} onPanel={(id) => setSeen((current) => (current.has(id) ? current : new Set([...current, id])))} />
+          <Deck label="Clube La Regence" tone="plum" everywhere panels={panels} onPanel={(id) => { setPanel(id); setSeen((current) => (current.has(id) ? current : new Set([...current, id]))); }} />
           {!subscription && (
             <div className="hidden shrink-0 items-center gap-6 border-t border-cream-500 py-4 pl-[4.5vw] pr-28 lg:flex">
               <p className="min-w-0 flex-1 font-body text-base leading-snug text-brown" aria-live="polite"><strong className="type-name block font-normal text-plum">{formatBRL(plan.price)} por mês</strong> {summary}</p>

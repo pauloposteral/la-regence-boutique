@@ -10,6 +10,17 @@ export class Spring {
   rest() { this.value = this.target; this.speed = 0; }
 }
 
+/** It falls like a pack of coffee: gravity and one low bounce over `floor`. `landed` receives the speed of each touch, which is negative. */
+export function fall(height: Spring, floor: number, landed: (speed: number) => void, dt: number) {
+  height.speed -= 9.5 * dt;
+  height.value += height.speed * dt;
+  if (height.value > floor) return;
+  landed(height.speed);
+  height.value = floor;
+  height.speed = Math.abs(height.speed) > 1 ? -height.speed * 0.16 : 0;
+  if (height.speed === 0) height.rest(); else height.value = floor + 0.0021;
+}
+
 /** Frames looked at before deciding, after the first ones, which are always slower. */
 const SKIPPED = 4;
 const WATCHED = 30;

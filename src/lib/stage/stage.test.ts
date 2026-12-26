@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
 import { BoxGeometry, Box3, MeshStandardMaterial, type BufferGeometry } from "three";
 import { describe, expect, it, vi } from "vitest";
+import { BOARD_REPEAT, flapShape, paperGeometry } from "./board";
 import { Crowd } from "./crowd";
 import { bagGeometry, beanGeometry, grainGeometry, moundGeometry, pouchGeometry } from "./geometry";
-import { BEAN_PAINT, GRIND_PAINT, MAX_PACKS, MOUNDS, beanSpots, dice, groundSpots, moundHeight, packSpots, stagePack, stageRoom, type StagePack } from "./layout";
+import { BEAN_PAINT, BOX, BOX_ASIDE, BOX_FOOT, BOX_PAINT, BOX_ROOM, CLUB_KINDS, GRIND_PAINT, MAX_IN_BOX, SURPRISES, boxSpots, kindAt, MAX_PACKS, MOUNDS, beanSpots, dice, groundSpots, moundHeight, packFoot, packSpots, stagePack, stageRoom, type StagePack } from "./layout";
 import { Spring, frameTime, paceWatch } from "./spring";
 
 const mel = stagePack("lr-mel-500g") as StagePack;
@@ -79,10 +80,10 @@ describe("o café no pé do pacote", () => {
   });
 
   it("grãos e pó ficam no chão, na frente do pacote, e no mesmo lugar toda vez", () => {
-    for (const spots of [beanSpots(mel, 1, 0), groundSpots("fina", caramelo, 2, 0)]) {
+    for (const spots of [beanSpots(packFoot(mel, 1)), groundSpots("fina", packFoot(caramelo, 2))]) {
       expect(spots.every(({ y, z }) => y > 0 && z > 0)).toBe(true);
     }
-    expect(beanSpots(mel, 1, 0)).toEqual(beanSpots(mel, 1, 0));
+    expect(beanSpots(packFoot(mel, 1))).toEqual(beanSpots(packFoot(mel, 1)));
     expect(dice(3)()).toBe(dice(3)());
   });
 
@@ -131,5 +132,66 @@ describe("o movimento", () => {
     crowd.send([{ ...seat, x: 1, z: 2 }], () => [0, 1, 0]);
     for (let i = 0; i < 200; i++) crowd.step(0.02);
     expect(crowd.at(1)[3]).toBe(0);
+  });
+});
+
+describe("a caixa do Clube", () => {
+  const seat = { "lr-caramelo-250g": caramelo, "lr-mel-500g": mel } as const;
+
+  it("tudo o que ela mostra está pintado no site", () => {
+    for (const paint of Object.values(BOX_PAINT)) expect(existsSync(`public${paint}`)).toBe(true);
+  });
+
+  it.each([1, 2, 3])("no plano de %i, os pacotes cabem dentro dela sem encostar um no outro", (count) => {
+    const spots = boxSpots(count);
+    expect(spots).toHaveLength(count);
+    for (const kind of CLUB_KINDS) {
+      const { width, depth } = seat[kind];
+      for (const { x, z } of spots) {
+        expect(Math.abs(x) + width / 2).toBeLessThan(BOX.width / 2 - BOX.board);
+        expect(Math.abs(z) + depth / 2).toBeLessThan(BOX.depth / 2 - BOX.board);
+      }
+      for (const [i, a] of spots.entries()) for (const b of spots.slice(i + 1)) expect(Math.abs(a.x - b.x) >= width || Math.abs(a.z - b.z) >= depth).toBe(true);
+    }
+  });
+
+  it("não mostra mais pacotes do que o maior plano, nem uma caixa vazia", () => {
+    expect(boxSpots(9)).toHaveLength(MAX_IN_BOX);
+    expect(boxSpots(0)).toHaveLength(1);
+  });
+
+  it("o café escolhido fica em todos os pacotes; a surpresa mistura os cafés e termina como começou", () => {
+    for (const place of [0, 1, 2]) expect(kindAt("lr-mel-500g", place, 1)).toBe("lr-mel-500g");
+    expect(new Set([0, 1].map((place) => kindAt(null, place, 0)))).toEqual(new Set(CLUB_KINDS));
+    expect(kindAt(null, 0, 1)).not.toBe(kindAt(null, 0, 0));
+    expect([0, 1, 2].map((place) => kindAt(null, place, SURPRISES))).toEqual([0, 1, 2].map((place) => kindAt(null, place, 0)));
+  });
+
+  it("o café solto fica do lado de fora, e a câmera segura a caixa com ele", () => {
+    for (const { x } of [...beanSpots(BOX_FOOT), ...groundSpots("grossa", BOX_FOOT)]) {
+      expect(x).toBeGreaterThan(BOX.width / 2);
+      expect(x + BOX_ASIDE).toBeLessThan(BOX_ROOM.half + 0.1);
+    }
+    expect(BOX_ROOM.half).toBeGreaterThan(BOX.width / 2 - BOX_ASIDE);
+    expect(BOX_ROOM.top).toBeGreaterThan(BOX.wall + BOX.depth * Math.sin(BOX.open));
+  });
+
+  it("o papel de seda enche a caixa sem atravessar o papelão, e cabe embaixo da tampa fechada", () => {
+    const { min, max } = sizeOf(paperGeometry());
+    expect(max.x - min.x).toBeGreaterThan((BOX.width - BOX.board * 2) * 0.96);
+    expect(max.x).toBeLessThanOrEqual(BOX.width / 2 - BOX.board);
+    expect(max.z).toBeLessThanOrEqual(BOX.depth / 2 - BOX.board);
+    expect(min.y).toBeGreaterThan(BOX.board);
+    expect(max.y).toBeGreaterThan(BOX.wall);
+  });
+
+  it("a aba da tampa tem o tamanho pedido e o corte para o dedo", () => {
+    const points = flapShape(1.5, 0.27, 0.09, 0.07).getPoints(12);
+    expect(Math.max(...points.map(({ x }) => Math.abs(x)))).toBeCloseTo(0.75);
+    expect(Math.max(...points.map(({ y }) => y))).toBeCloseTo(0.27);
+    expect(points.some(({ x, y }) => Math.abs(x) < 0.02 && y > 0.15 && y < 0.22)).toBe(true);
+    // The wave of the board fits its thickness, or the edge would show half of it.
+    expect((1 / BOX.board) % 1).toBeCloseTo(0);
+    expect(BOARD_REPEAT * BOX.width).toBeLessThan(1);
   });
 });

@@ -125,6 +125,12 @@ Existing app-wide UX/lint debt is outside this feature's scope.
     - The beans and each grind are painted too, and their light is even: the light of the stage is the one that moves.
     - Three.js comes only after the page, in its own file, and only when the stage is on the screen. It stops drawing when nothing moves.
     - One stage at a time on a screen. The other places keep `LivePack`.
+  - `ClubBoxStage` (`src/lib/stage/box.ts`): on the page of the club the box lands closed, opens, and receives the packs of the plan. It shares the engine with `PackStage` (`stage.ts`, `coffee.ts`, `useStage.ts`) and the same rules. What is only of the box:
+    - Plan: a pack falls in or leaves. Coffee: the packs jump, turn and come back as the other one. Surprise: they change twice and rest. Grind: the coffee beside the box.
+    - The box is plain kraft, as in the photos. The real one was not photographed yet, and a print here would be a promise.
+    - The bag of LR Mel appears without its weight (`mel-clube.webp`): the photographed one says 500 g and the club sends 250 g. A photo of the real pack of the club replaces it.
+    - A coffee without art in 3D keeps the photo of the box; it never shows another coffee.
+    - On the computer the box is beside the three choices, and the couple with the box beside the other panels.
   - `BeanFall`: a handful of beans falls once over the film; touching the film drops more, and they bounce on the tiles (`data-ledge`).
   - `PageTurner`: the new page is pulled over the old one with the stamped edge of the label. The bars stay still.
     The page changes only when the next one is ready, also where nothing turns; Cafés, the club and the coffee come down ahead, never on data saving.

@@ -89,26 +89,36 @@ export const moundHeight = ({ radius, height }: Pick<Mound, "radius" | "height">
 
 export interface Seat { x: number; y: number; z: number; size: number; yaw: number; lean: number; roll: number }
 
-/** In front of the pack and a little to the right, so it does not hide the art. */
-export const moundPlace = (mound: Mound, pack: Pick<StagePack, "width" | "depth">, count: number, front: number) => ({ x: pack.width * (count > 1 ? 0.1 : 0.32), z: front + pack.depth / 2 + mound.radius * 0.7 });
+/** Where the coffee goes at the foot of something: the middle of the heap and of the beans, how far the beans go to each side, and where the floor is free. `wall`: something stands at the left of it, and what would fall there rolls back. */
+export interface Foot { heap: number; beans: { x: number; spread: number }; edge: number; wall?: number }
+
+const outside = (x: number, { wall }: Foot) => (wall !== undefined && x < wall ? 2 * wall - x : x);
+
+/** In front of the packs and, when there is only one, a little to the right, so it does not hide the art. */
+export function packFoot({ width, depth, apart }: Pick<StagePack, "width" | "depth" | "apart">, count: number): Foot {
+  const alone = count <= 1;
+  return { heap: width * (alone ? 0.32 : 0.1), beans: { x: alone ? width * 0.3 : 0, spread: width * 0.95 }, edge: packSpots(count, { width, apart })[0].z + depth / 2 };
+}
+
+export const moundPlace = (mound: Mound, foot: Foot) => ({ x: foot.heap, z: foot.edge + mound.radius * 0.7 });
 
 /** The loose grains over the heap and around it. */
-export function groundSpots(grind: Exclude<Grind, "graos">, pack: Pick<StagePack, "width" | "depth">, count: number, front: number): Seat[] {
+export function groundSpots(grind: Exclude<Grind, "graos">, foot: Foot): Seat[] {
   const mound = MOUNDS[grind];
   const roll = dice(97);
-  const { x: cx, z: cz } = moundPlace(mound, pack, count, front);
+  const { x: cx, z: cz } = moundPlace(mound, foot);
   return Array.from({ length: mound.grains }, (_, i) => {
     // One in ten falls outside of the heap, as on any counter.
     const loose = i % 10 === 0;
     const distance = loose ? mound.radius * (0.95 + roll() * roll() * 0.8) : mound.radius * Math.sqrt(roll());
     const angle = roll() * Math.PI * 2;
     const size = mound.grain * (0.75 + roll() * 0.6);
-    return { x: cx + Math.cos(angle) * distance * MOUND_WIDE, z: cz + Math.sin(angle) * distance * MOUND_DEEP, y: (loose ? 0 : moundHeight(mound, distance)) + size * 0.4, size, yaw: roll() * 6.28, lean: roll() * 6.28, roll: roll() * 6.28 };
+    return { x: outside(cx + Math.cos(angle) * distance * MOUND_WIDE, foot), z: cz + Math.sin(angle) * distance * MOUND_DEEP, y: (loose ? 0 : moundHeight(mound, distance)) + size * 0.4, size, yaw: roll() * 6.28, lean: roll() * 6.28, roll: roll() * 6.28 };
   });
 }
 
-/** Beans around the foot of the pack: most in front, some lying on others, each with a side up. */
-export function beanSpots(pack: Pick<StagePack, "width" | "depth">, count: number, front: number): Seat[] {
+/** Beans on the floor: most in front, some lying on others, each with a side up. */
+export function beanSpots(foot: Foot): Seat[] {
   const roll = dice(41);
   const size = 0.031;
   const seats: Seat[] = [];
@@ -116,8 +126,8 @@ export function beanSpots(pack: Pick<StagePack, "width" | "depth">, count: numbe
   for (let i = 0; seats.length < total && i < 900; i++) {
     const second = seats.length > 26;
     const near = second ? 0.5 : 1;
-    const x = (count > 1 ? 0 : pack.width * 0.3) + (roll() + roll() - 1) * pack.width * 0.95 * near;
-    const z = front + pack.depth / 2 + 0.05 + roll() * 0.2 * near;
+    const x = outside(foot.beans.x + (roll() + roll() - 1) * foot.beans.spread * near, foot);
+    const z = foot.edge + 0.05 + roll() * 0.2 * near;
     // On the floor two beans do not take the same place.
     if (!second && seats.some((seat) => Math.hypot(seat.x - x, (seat.z - z) * 1.1) < size * 1.55)) continue;
     const faceUp = roll() > 0.45;
@@ -125,3 +135,44 @@ export function beanSpots(pack: Pick<StagePack, "width" | "depth">, count: numbe
   }
   return seats;
 }
+
+/**
+ * The box of the club, open: the kraft mailer of the photos of the store, in heights of a pack of 250 g.
+ * WHY nothing is printed on it: nobody photographed the real one yet, and the customer would wait for a print that may not come.
+ */
+export const BOX = {
+  width: 1.54, depth: 0.94, wall: 0.34, board: 0.02,
+  /** How far the lid goes when it opens, in radians. */ open: 1.94,
+  /** Length of the flap in front of the lid and of the two at its sides. */ flap: 0.27, ear: 0.16,
+  /** Where the packs stand: on the paper, so their whole art is over the wall. */ floor: 0.2,
+} as const;
+export const MAX_IN_BOX = 3;
+
+/** One pack in the middle, two side by side, and the third in front of them. */
+export function boxSpots(count: number): Spot[] {
+  const shown = Math.max(1, Math.min(MAX_IN_BOX, Math.round(count)));
+  if (shown === 1) return [{ x: 0, z: 0, yaw: 0 }];
+  const back = shown === 3 ? -0.2 : -0.04;
+  const sides: Spot[] = [{ x: -0.35, z: back, yaw: 0.05 }, { x: 0.35, z: back, yaw: -0.05 }];
+  return shown === 2 ? sides : [...sides, { x: 0.01, z: 0.17, yaw: 0.02 }];
+}
+
+/** On the floor at the right of the box, near its front, where the cup is in the photo. */
+export const BOX_FOOT: Foot = { heap: 1.01, beans: { x: 1.03, spread: 0.26 }, edge: 0.2, wall: BOX.width / 2 + 0.02 };
+
+/** How far the box goes to the left, so that it is in the middle together with the coffee beside it. */
+export const BOX_ASIDE = -0.19;
+/** What the camera holds: the box, the lid behind it, and the coffee. */
+export const BOX_ROOM = { half: 1.08, top: 1.54, bottom: -0.32 } as const;
+
+/** The coffee of a pack in the box. The surprise of the month goes through the ones there are. */
+export type ClubCoffeeKind = "lr-caramelo-250g" | "lr-mel-500g";
+export const CLUB_KINDS: readonly ClubCoffeeKind[] = ["lr-caramelo-250g", "lr-mel-500g"];
+export const isClubKind = (slug: string): slug is ClubCoffeeKind => CLUB_KINDS.some((kind) => kind === slug);
+export const kindAt = (coffee: ClubCoffeeKind | null, place: number, round: number): ClubCoffeeKind => coffee ?? CLUB_KINDS[(place + round) % CLUB_KINDS.length];
+
+/** The surprise changes coffees this many times after each choice, and then it rests as it began. */
+export const SURPRISES = 2;
+
+/** The paint of the box. The bag of LR Mel comes here without its weight: the photographed one has 500 g, and the club sends 250 g. */
+export const BOX_PAINT = { board: "/images/palco/papelao.webp", paper: "/images/palco/papel-de-seda.webp", "lr-caramelo-250g": "/images/palco/caramelo-v2.webp", "lr-mel-500g": "/images/palco/mel-clube.webp" } as const;
