@@ -115,7 +115,7 @@ const CartDrawer = () => {
       {isOpen && (
         <SheetContent aria-describedby={undefined} className="flex w-full max-w-md flex-col gap-0 bg-background p-0 sm:max-w-md [&>button]:hidden">
           <div className="flex items-center justify-between border-b border-cream-500 py-3 pl-5 pr-3">
-            <SheetTitle className="type-section text-plum">Seu carrinho</SheetTitle>
+            <SheetTitle className="type-sub !text-[1.625rem] font-normal text-plum">Seu carrinho</SheetTitle>
             <button type="button" aria-label="Fechar carrinho" onClick={closeCart} className={iconButton}><X className="h-5 w-5" /></button>
           </div>
 

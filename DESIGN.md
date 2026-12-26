@@ -1,19 +1,16 @@
 ---
 version: alpha
 colors:
-  # Runtime values live in src/index.css: warm gold and brown, the store's own palette since March 2026.
-  gold: "hsl(38 45% 58%)"
-  gold-light: "hsl(39 52% 67%)"
-  gold-ink: "hsl(34 47% 29%)"
-  # Colours of the LR Caramelo pack, since December 2026.
+  # Runtime values live in src/index.css. Everything comes from the crest and from the LR Caramelo pack, since December 2026.
   plum: "#312038"
   marigold: "#ef9d12"
-  cherry: "#a81b1a"
+  cherry: "#921c24"
   leaf: "#1b473b"
   label: "#ead299"
+  paper: "#f7ecd3"
 typography:
   display:
-    fontFamily: "La Regence Display, serif"
+    fontFamily: "La Regence Cartaz, sans-serif"
   body:
     fontFamily: "Outfit, sans-serif"
 rounded:
@@ -30,19 +27,25 @@ a film on the opening, a moving strip, the coffees right below. Evolve it; do no
 store looks ships only after Paulo sees the before and after and says yes.
 
 ## Colors
-Light background, dark brown text. The main button is gold with `brown-deep` text. Dark surfaces (`brown-deep`) are the
-cinema: the opening. Video content owns the whole TV viewport; chrome is quiet.
+Light background, dark aubergine-brown text. **There is one gold**, the marigold of the crest and of the print: `gold` and `marigold` are the same
+colour, and the main button is that gold with `brown-deep` text. Never put a second, duller gold beside it. Plum is the body of the pack and the frame of
+the store: header, bottom bar, phone menu, action bar and foot. `brown-deep` is a plum-black and is the cinema: the opening. Video content owns
+the whole TV viewport; chrome is quiet.
 
-The colours that keep the store from being monotonous come from the LR Caramelo pack: the aubergine of the bag (`plum`), the orange of the
-print (`marigold`), the coffee cherry (`cherry`), its leaf (`leaf`) and the paper of the label (`label`). `src/lib/tones.ts` says which text goes on
+The colours come from the LR Caramelo pack: the aubergine of the bag (`plum`), the orange of the print (`marigold`), the coffee cherry
+(`cherry`, pulled towards wine so it sits beside the plum), its leaf (`leaf`), the paper of the label (`label`) and that paper lightened (`paper`), for a large
+quiet ground. `src/lib/tones.ts` says which text goes on
 each one. A subject keeps its colour in every page: coffees marigold, club cherry, guides and contact leaf, returns cherry, tracking and legal
 pages plum, the foot of the store plum. On marigold the text is `plum`, never white. Gold stays for the button that finishes something.
 
 ## Typography
-La Regence Display is the store's own letter: Playfair Display Black (OFL, renamed) with coffee beans for the acute accents.
-It carries names, titles and prices, with lining figures; Outfit does instructions and controls. The class `beans` turns every "o"
-into a whole bean, only in titles of 2.5rem or more. The second line of a title may go in gold, never in italics.
-The file is made by `scripts/fonts/la_regence_display.py`.
+La Regence Cartaz is the store's own letter: Anton (OFL, renamed), the poster letter Paulo approved on the digital menu of the café, with every
+corner softened like silk-screen ink and lower accents, so two lines of capitals can sit close. It carries titles, names and prices; Outfit does everything else.
+The file is made by `scripts/fonts/la_regence_cartaz.py`. The old `la-regence-display.woff2` stays on the server only for e-mails already sent.
+
+**Seven sizes and no others**, as classes in `src/index.css`: `type-hero`, `type-page` and `type-section` in capitals; `type-article`, `type-sub`,
+`type-name` and `type-price` in lower case. Capitals are for few words. A name with a unit ("250 g"), a question and a long title stay in lower case, and under a
+lower-case title the sections are `type-sub`. The poster letter is never bold, never italic, never tracked and never below 20px. The second line of a title may go in gold.
 Use actual localized Portuguese copy rather than decorative marketing filler.
 
 ## Layout
@@ -85,7 +88,12 @@ Existing app-wide UX/lint debt is outside this feature's scope.
 - **Logo** (`public/images/logo`): `la-regence.svg` is the crest without the ornaments, for the header and small sizes; `la-regence-brasao.svg` is the whole
   crest, for 160px or more; `la-regence-linha*.svg` are the one-line versions. All of them redraw the official art; nothing was invented.
 - **Price** (`Price`): the number in the display letter with a small raised "R$". Prices inside a sentence stay in the body letter.
-- **Menus**: on the computer, resting on "Cafés" brings the coffees and the club; on the phone the menu opens with them, then the four places.
+- **Header** (`Header`): plum, one line, with the crest in the middle hanging over the page. The place where you are has a gold line under it.
+- **Bottom bar** (`BottomNav`): Cafés, Clube, Tião, Carrinho, Conta. The crest leads home, so home has no button. The chosen one has a gold tab and its
+  detail in gold.
+- **Menus**: on the computer, resting on "Cafés" brings the coffees and the club; on the phone the menu (`StoreMenu`) is one plum screen: the four places in
+  poster letters, what is on sale, the help, and the two ways out (order at the café, WhatsApp).
+- **Navigation icons** (`NavIcon`): solid shapes in two tones, drawn for the plum ground. Nothing else uses them.
 - **Icons** (`StoreIcon`): one library, espresso brown and copper, shared with the order site; origin in `public/images/icones/biblioteca.json`.
   Only on light surfaces. Line icons stay for controls: menu, close, arrows, plus and minus.
 - **Film** (`HeroFilm`): the first frame is a photo; the film comes after it and never on data saving, 2G or reduced motion.
@@ -109,6 +117,8 @@ Existing app-wide UX/lint debt is outside this feature's scope.
 - **One thing to say** (empty cart, payment result, missing page): `Notice`, with a pose of the Tião, a title and the way on.
 - Touch targets have 44px or more, form text 16px, reading text 15px or more. Sentence case, no emoji, no slogans.
 - Photos live in `public/images/loja` in the same warm window light, 4:5, up to five widths; the facts of the store in `src/lib/storeInfo.ts`.
+- Voice: the way the counter talks. A title says something true ("Quem torra é quem serve"), the sentence under it says what happens to you ("a gente mói e manda").
+  Questions are the ones people ask. No slogan that would fit another coffee brand.
 - Text on gold is `brown-deep`; gold text on a light background is `gold-ink`. Fonts are served from `public/fonts`.
 - The Tião (`public/tiao`) is the mascot. On the phone he is the middle button of the menu or sits in the action bar; on the computer, in the
   page margin. He does not appear at the checkout, sign-in, admin or TV. No countdown, no invented scarcity, no reviews that nobody wrote.

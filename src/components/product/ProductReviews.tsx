@@ -108,7 +108,7 @@ const ProductReviews = ({ produtoId }: Props) => {
     <div className="border-t border-cream-500 pt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="type-section text-plum">Avaliações</h2>
+          <h2 className="type-sub text-plum">Avaliações</h2>
           {reviews.length > 0 && (
             <p className="mt-1.5 flex items-center gap-2 font-body text-base text-brown">
               <Stars value={Math.round(avgRating)} /> {avgRating.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} de 5, {reviews.length} {reviews.length === 1 ? "avaliação" : "avaliações"}

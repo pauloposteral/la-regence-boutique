@@ -39,7 +39,7 @@ const Block = ({ block, title }: { block: ArticleBlock; title: string }) => {
       return <p className="mt-3"><Runs text={block.text} /></p>;
     case "heading":
       return block.level === 2
-        ? <h2 className="type-section mt-9 text-plum first:mt-0 lg:mt-14">{block.text}</h2>
+        ? <h2 className="type-sub mt-9 text-plum first:mt-0 lg:mt-14">{block.text}</h2>
         : <h3 className="type-sub mt-7 text-plum">{block.text}</h3>;
   }
 };

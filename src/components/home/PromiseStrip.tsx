@@ -1,7 +1,7 @@
 import StoreIcon, { type StoreIconName } from "@/components/StoreIcon";
 
 const PROMISES: { icon: StoreIconName; title: string; text: string }[] = [
-  { icon: "entrega", title: "Frete grátis", text: "a partir de R$\u00a0100 em SP e R$\u00a0150 fora" },
+  { icon: "entrega", title: "Frete grátis", text: "desde R$\u00a0100 em SP e R$\u00a0150 fora" },
   { icon: "pix", title: "10% no Pix", text: "na compra avulsa" },
   { icon: "moido", title: "Moído do seu jeito", text: "ou em grãos" },
   { icon: "torrador", title: "Torra da casa", text: "em Andradina, SP" },

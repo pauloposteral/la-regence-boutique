@@ -22,7 +22,7 @@ const ColorBand = ({ tone, title, children, photo, photoClass }: ColorBandProps)
       <div className="mx-auto max-w-[90rem] px-5 lg:px-[4.5vw]">
         <div className="flex min-h-[11.75rem] max-w-[70%] flex-col justify-center pb-8 pt-7 sm:max-w-[60%] lg:min-h-[21rem] lg:max-w-[60%] lg:pb-14 lg:pt-14">
           <h1 className={cn("type-page", look.title)}>{title}</h1>
-          {children && <div className={cn("mt-1.5 max-w-[24ch] font-body text-[17px] leading-snug lg:mt-3 lg:max-w-[42ch] lg:text-[1.375rem]", look.text)}>{children}</div>}
+          {children && <div className={cn("mt-1.5 max-w-[22ch] font-body text-[17px] leading-snug lg:mt-3 lg:max-w-[42ch] lg:text-[1.375rem]", look.text)}>{children}</div>}
         </div>
       </div>
       {photo ? (
