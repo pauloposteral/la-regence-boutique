@@ -20,6 +20,7 @@ import { forgetCustomer, isRememberedHere, recallCustomer } from "@/lib/customer
 import type { Grind } from "@/lib/grind";
 import { maskCep } from "@/lib/masks";
 import { listNotes } from "@/lib/notes";
+import { forgetPix } from "@/lib/openPix";
 import { packArt } from "@/lib/packArt";
 import { CART_SLUG, type QuickBuyRequest } from "@/lib/quickBuy";
 import { TONES } from "@/lib/tones";
@@ -221,9 +222,10 @@ const Payment = ({ items, again, coupon, checkCoupon, onCoupon, open, quickBuy, 
   };
 
   if (step === PAY && opened) {
-    const paid = () => navigate(`/pagamento-sucesso?pedido=${opened.orderId}`, { replace: true });
+    const paid = () => { forgetPix(); navigate(`/pagamento-sucesso?pedido=${opened.orderId}`, { replace: true }); };
+    const over = () => { forgetPix(); leavePayment(); };
     return opened.payment.kind === "pix"
-      ? <PixPayment pix={opened.payment} orderId={opened.orderId} total={opened.total} onPaid={paid} onOver={leavePayment} />
+      ? <PixPayment pix={opened.payment} orderId={opened.orderId} total={opened.total} onPaid={paid} onOver={over} />
       : <CardPayment card={opened.payment} total={opened.total} onPaid={paid} onOutside={() => { leavePayment(); void purchase.pay("card", false); }} />;
   }
 

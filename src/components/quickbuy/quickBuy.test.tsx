@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { rememberCustomer } from "@/lib/customerMemory";
 import { EMPTY_FORM } from "@/components/checkout/types";
+import { forgetPix } from "@/lib/openPix";
 import QuickBuy from "./QuickBuy";
 import QuickBuyLink from "./QuickBuyLink";
 
@@ -71,7 +72,7 @@ async function goToPayment() {
 
 describe("quick purchase", () => {
   beforeEach(() => {
-    vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); window.location.hash = ""; mocks.cart = {};
+    vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); window.location.hash = ""; mocks.cart = {}; forgetPix();
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(VIACEP))));
     store();
   });
@@ -192,6 +193,33 @@ describe("quick purchase", () => {
     await waitFor(() => expect(where()).toBe("/pagamento-sucesso?pedido=order-1"));
     expect(mocks.invoke).toHaveBeenCalledWith("payment-status", { body: { pedidoId: "order-1" } });
     vi.useRealTimers();
+  });
+
+  it("should bring the same Pix back to who left it, and make another only for another purchase", async () => {
+    let orders = 0;
+    store({ pix: true });
+    const answer = mocks.invoke.getMockImplementation()!;
+    mocks.invoke.mockImplementation(async (name: string, options: unknown) => {
+      if (name === "payment-status") return { data: { state: "waiting" }, error: null };
+      const reply = await answer(name, options);
+      return name === "create-checkout-payment" ? { ...reply, data: { ...reply.data, pix: { ...reply.data.pix, code: `code-${++orders}` }, pedidoId: `order-${orders}` } } : reply;
+    });
+    const code = async () => ((await screen.findByLabelText("Código do Pix, copia e cola")) as HTMLInputElement).value;
+    await goToPayment();
+    tap(/^Pix/);
+    expect(await code()).toBe("code-1");
+    tap("Voltar um passo");
+    tap(/^Continuar/);
+    tap(/^Pix/);
+    expect(await code()).toBe("code-1");
+    expect(paid()).toHaveLength(1);
+
+    tap("Voltar um passo");
+    type({ nome: "Outra Pessoa" });
+    tap(/^Continuar/);
+    tap(/^Pix/);
+    await waitFor(async () => expect(await code()).toBe("code-2"));
+    expect(paid()).toHaveLength(2);
   });
 
   it("should pay what is in the cart, with its coupon, in the same window", async () => {

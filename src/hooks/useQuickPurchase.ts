@@ -14,6 +14,7 @@ import { saveAddress } from "@/lib/checkoutPrefill";
 import { forgetCustomer, rememberCustomer } from "@/lib/customerMemory";
 import { serverReason } from "@/lib/functionError";
 import { effectivePrice, formatBRL, roundMoney } from "@/lib/money";
+import { keepPix, pixOf } from "@/lib/openPix";
 import { keepQuickOrder, type QuickBuyRequest } from "@/lib/quickBuy";
 import { checkoutTotals } from "../../supabase/functions/_shared/checkoutAmounts";
 
@@ -69,8 +70,11 @@ export function useQuickPurchase({ items, coupon = null, onCoupon = nothing, aga
   const pay = async (method: PayMethod, inside = true) => {
     const { option, total } = offers[method];
     if (paying || !option || total === null) return;
-    setPaying(method);
     const order = { ...form, ...shippingSelection(option), metodoPagamento: method };
+    const purchase = JSON.stringify([items.map((item) => [item.produtoId, item.varianteId, item.quantidade]), order, coupon?.code ?? null, total]);
+    const made = method === "pix" && inside ? pixOf(purchase) : null;
+    if (made) { setOpen({ ...made, method, total }); return; }
+    setPaying(method);
     try {
       trackBeginCheckout(total, items.map((item) => ({ id: item.produtoId, name: item.nome, price: item.precoPromocional ?? item.preco, quantity: item.quantidade })));
       const answer = await requestPayment({ items, form: order, coupon: coupon?.code ?? null, total, inside });
@@ -89,6 +93,7 @@ export function useQuickPurchase({ items, coupon = null, onCoupon = nothing, aga
       rememberCep(order.cep.replace(/\D/g, ""));
       if (user) await saveAddress(user.id, order);
       if (answer.status === "inside") {
+        if (answer.payment.kind === "pix") keepPix(purchase, { payment: answer.payment, orderId: answer.orderId });
         setOpen({ payment: answer.payment, orderId: answer.orderId, method, total });
         setPaying(null);
         return;
