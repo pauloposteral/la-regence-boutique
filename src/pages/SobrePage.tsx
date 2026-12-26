@@ -44,7 +44,7 @@ const SobrePage = () => (
                 <div className="relative isolate flex min-h-[10rem] flex-1 flex-col low:min-h-[8rem] mid:bg-brown-deep justify-end overflow-hidden px-4 pb-3 pt-3 lg:block lg:p-0">
                   <AlbumPhoto src="/images/loja/torrefacao-800.webp" alt="" eager className="-z-20 object-[50%_38%] mid:left-auto mid:aspect-[4/5] mid:w-auto mid:[mask-image:linear-gradient(to_right,transparent,black_30%)] lg:hidden" />
                   <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-brown-deep via-brown-deep/75 to-transparent mid:hidden lg:hidden" />
-                  <h1 className="type-page text-white max-lg:!text-[min(9.4vw,5.4svh)] mid:!text-[min(8.4vw,5.2svh)] lg:!text-[5rem] lg:text-plum">Uma cafeteria que aprendeu a torrar</h1>
+                  <h1 className="type-page text-white max-lg:!text-[min(9.4vw,5.4svh)] mid:max-w-[70%] mid:!text-[min(8.4vw,5.2svh)] lg:!text-[5rem] lg:text-plum">Uma cafeteria que aprendeu a torrar</h1>
                   <p className="mt-1 max-w-[44ch] font-body text-base leading-snug text-cream-200 mid:max-w-[25ch] mid:text-[15px] low:hidden lg:mt-6 lg:text-xl lg:text-brown">A gente escolhe o grão, torra, serve em Andradina e manda para a sua casa.</p>
                 </div>
                 <ol className="shrink-0 divide-y divide-cream-500 px-4 pb-8 pt-1 lg:mt-10 lg:border-y lg:border-cream-500 lg:p-0">
