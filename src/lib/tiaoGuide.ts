@@ -44,3 +44,8 @@ export function productLink(slug: string, method: BrewMethod | undefined): strin
 export function hidesTiao(pathname: string): boolean {
   return /^\/(checkout|auth|admin|video|reset-password)(\/|$)/.test(pathname);
 }
+
+/** Where the customer is already choosing, he waits to be called: his message would stay over the prices or over the button. */
+export function keepsTiaoQuiet(pathname: string): boolean {
+  return /^\/(assinatura|cafe)(\/|$)/.test(pathname);
+}

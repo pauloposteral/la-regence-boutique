@@ -3,7 +3,7 @@ import type { Produto } from "@/hooks/useProdutos";
 import { CLUB_PLANS, cupsPerMonth, planForCups, planFromParam } from "./clubPlans";
 import { grindFromParam, weightLabel } from "./grind";
 import { isCoffee, sortForStorefront } from "./catalog";
-import { hidesTiao, packGrams, productLink, suggestCoffee, brewMethod } from "./tiaoGuide";
+import { hidesTiao, keepsTiaoQuiet, packGrams, productLink, suggestCoffee, brewMethod } from "./tiaoGuide";
 
 const product = (over: Partial<Produto>): Produto => ({
   id: over.slug ?? "x", nome: "Café", slug: "x", descricao: null, descricao_sensorial: null, notas_sensoriais: null, sca_score: null,
@@ -33,6 +33,7 @@ describe("guia do Tião", () => {
   it.each([["LR Mel 500 g", 500], ["Café 1kg", 1000], ["Caneca 380ml", null], ["Drip", null]])("reads the weight of %s", (name, grams) => expect(packGrams(name)).toBe(grams));
   it("opens the product with the grind chosen", () => expect(productLink("lr-mel-500g", brewMethod("prensa"))).toBe("/cafe/lr-mel-500g?moagem=grossa"));
   it.each([["/checkout", true], ["/admin/pedidos", true], ["/video", true], ["/", false], ["/cafe/checkout", false]])("hides on %s: %s", (path, hidden) => expect(hidesTiao(path)).toBe(hidden));
+  it.each([["/assinatura", true], ["/cafe/lr-mel-500g", true], ["/", false], ["/cafes", false], ["/blog", false]])("does not speak first over the buttons of %s: %s", (path, quiet) => expect(keepsTiaoQuiet(path)).toBe(quiet));
 });
 
 describe("vitrine", () => {
