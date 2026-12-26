@@ -27,7 +27,7 @@ const GrindPicker = ({ grinds, grind, onChange, className }: GrindPickerProps) =
       {grinds.map((item) => (
         <label key={item} className={choicePiece(item === grind)}>
           <input type="radio" name="moagem" value={item} aria-label={nameOf(item)} checked={item === grind} onChange={() => onChange(item)} className="sr-only" />
-          <StoreIcon name={GRIND_ICONS[item]} className="h-11 w-11 min-[360px]:h-12 min-[360px]:w-12 lg:h-16 lg:w-16" /> {GRIND_SHORT[item]}
+          <StoreIcon name={GRIND_ICONS[item]} className="h-11 w-11 min-[360px]:h-12 min-[360px]:w-12 low:!h-8 low:!w-8 lg:h-16 lg:w-16" /> {GRIND_SHORT[item]}
         </label>
       ))}
     </div>

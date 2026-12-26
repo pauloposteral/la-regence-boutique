@@ -28,28 +28,28 @@ const BrewPanel = () => {
             return (
               <button key={method.id} type="button" aria-pressed={selected} aria-label={method.label} onClick={() => setChosen(method)}
                 className={cn("flex min-w-0 flex-col items-center gap-0.5 rounded-xl border-b-2 py-1.5 font-body text-[0.875rem] leading-tight transition-colors lg:py-2 lg:text-lg", selected ? "border-marigold bg-white font-semibold text-plum" : "border-transparent text-brown hover:bg-white/50")}>
-                <StoreIcon name={iconOf(method.id)} className={cn("h-11 w-11 transition-transform duration-300 lg:h-16 lg:w-16", selected && "motion-safe:scale-110")} />
+                <StoreIcon name={iconOf(method.id)} className={cn("h-11 w-11 low:h-8 low:w-8 transition-transform duration-300 lg:h-16 lg:w-16", selected && "motion-safe:scale-110")} />
                 {method.short}
               </button>
             );
           })}
         </div>
       </div>
-      <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-4 lg:contents">
+      <div className="mt-3 grid min-h-0 flex-1 low:mt-2 grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-4 lg:contents">
         <MethodPerson method={chosen.id} sizes="(min-width: 1024px) 20rem, 48vw" className="h-full min-h-0 w-full rounded-2xl lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:h-[23.5rem] lg:w-[17.6rem]" />
         <div aria-live="polite" className="self-center lg:col-start-1 lg:py-5">
           <p className="type-sub text-plum lg:!text-4xl">{chosen.grind === "graos" ? "Peça em grãos" : `Moagem ${GRIND_LABELS[chosen.grind].toLowerCase()}`}</p>
-          <p className="mt-1.5 font-body text-base leading-snug text-brown lg:text-xl">{chosen.tip}</p>
+          <p className="mt-1.5 font-body text-base leading-snug text-brown low:mt-1 low:text-[15px] lg:text-xl">{chosen.tip}</p>
         </div>
       </div>
-      <ul className="mt-3 grid shrink-0 grid-cols-2 gap-2 lg:col-start-1 lg:mt-0 lg:gap-3">
+      <ul className="mt-3 grid shrink-0 grid-cols-2 gap-2 low:mt-2 lg:col-start-1 lg:mt-0 lg:gap-3">
         {coffees.map((coffee) => {
           const tone = TONES[packArt(coffee.slug)?.ground ?? "plum"];
           return (
             <li key={coffee.id}>
-              <QuickBuyLink slug={coffee.slug} grind={chosen.grind} className={cn("flex h-full min-h-[4.5rem] items-center gap-2 rounded-2xl px-2 py-1.5 font-body leading-tight transition-transform active:scale-[0.98]", tone.ground, tone.text)}>
+              <QuickBuyLink slug={coffee.slug} grind={chosen.grind} className={cn("flex h-full min-h-[4.5rem] low:min-h-[3.5rem] low:py-0 items-center gap-2 rounded-2xl px-2 py-1.5 max-[374px]:gap-1.5 max-[374px]:px-1.5 font-body leading-tight transition-transform active:scale-[0.98]", tone.ground, tone.text)}>
                 <span className="block h-14 w-10 shrink-0 lg:h-16 lg:w-12"><PackPhoto slug={coffee.slug} photo={coffee.imagens?.[0]?.url} sizes="3rem" /></span>
-                <span className="min-w-0"><strong className="type-tab block">{coffeeName(coffee.nome)}</strong><span className="mt-1 block text-[15px] font-semibold tabular-nums">{formatBRL(coffee.preco_promocional ?? coffee.preco)}</span></span>
+                <span className="min-w-0"><strong className="type-tab block whitespace-nowrap max-[374px]:!text-[1.05rem]">{coffeeName(coffee.nome)}</strong><span className="mt-1 block text-[15px] font-semibold tabular-nums">{formatBRL(coffee.preco_promocional ?? coffee.preco)}</span></span>
               </QuickBuyLink>
             </li>
           );

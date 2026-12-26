@@ -7,14 +7,14 @@ import { cn } from "@/lib/utils";
 /** The club with its three sizes already priced: touching one is the first step of the subscription. */
 const ClubPanel = () => (
   <div className="flex h-full flex-col bg-cherry p-4 pb-9 text-cream-100 lg:grid lg:grid-cols-[1fr_auto] lg:grid-rows-[1fr_auto] lg:gap-x-8 lg:p-7">
-    <div className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-4 lg:contents">
+    <div className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-4 mid:grid-cols-[minmax(0,1fr)_auto] mid:gap-3 lg:contents">
       <div className="self-center lg:self-end">
-        <h2 className="type-page text-white lg:!text-[4.25rem]"><span className="max-lg:block">Café</span> <span className="max-lg:block">bom</span> <em className="not-italic text-marigold lg:block"><span className="max-lg:block">todo</span> <span className="max-lg:block">mês</span></em></h2>
-        <p className="mt-3 hidden max-w-[28ch] font-body text-xl leading-snug lg:block">Você escolhe quanto, a gente mói e manda. O frete vai junto.</p>
+        <h2 className="type-page text-white mid:!text-[min(11vw,2.75rem)] lg:!text-[4.25rem]"><span className="max-lg:block mid:inline">Café</span> <span className="max-lg:block mid:inline">bom</span> <em className="not-italic text-marigold mid:block lg:block"><span className="max-lg:block mid:inline">todo</span> <span className="max-lg:block mid:inline">mês</span></em></h2>
+        <p className="mt-3 hidden max-w-[28ch] font-body text-xl leading-snug mid:mt-1.5 mid:block mid:text-[15px] lg:block">Você escolhe quanto, a gente mói e manda. O frete vai junto.</p>
       </div>
-      <PersonPhoto name="clube" eager sizes="(min-width: 1024px) 24rem, 60vw" className="h-full min-h-0 w-full rounded-2xl object-[50%_78%] lg:row-span-2 lg:h-[23.5rem] lg:w-[17.6rem]" />
+      <PersonPhoto name="clube" eager sizes="(min-width: 1024px) 24rem, 60vw" className="h-full min-h-0 w-full rounded-2xl object-[50%_78%] mid:aspect-[3/4] mid:h-auto mid:w-[min(46vw,27.5svh)] mid:self-center lg:row-span-2 lg:h-[23.5rem] lg:w-[17.6rem]" />
     </div>
-    <p className="mt-3 font-body text-[17px] leading-snug lg:hidden">Você escolhe quanto, a gente mói e manda. O frete vai junto.</p>
+    <p className="mt-3 font-body text-[17px] leading-snug mid:hidden lg:hidden">Você escolhe quanto, a gente mói e manda. O frete vai junto.</p>
     <ul className="mt-3 grid grid-cols-3 gap-2 lg:mt-6 lg:max-w-[25rem] lg:gap-2.5">
       {CLUB_PLANS.map((plan) => (
         <li key={plan.tipo}>

@@ -41,15 +41,15 @@ const SobrePage = () => (
             id: "historia", label: "História",
             content: (
               <div className="flex h-full flex-col lg:block">
-                <div className="relative isolate flex min-h-[10rem] flex-1 flex-col justify-end overflow-hidden px-4 pb-3 pt-3 lg:block lg:p-0">
-                  <AlbumPhoto src="/images/loja/torrefacao-800.webp" alt="" eager className="-z-20 object-[50%_38%] lg:hidden" />
-                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-brown-deep via-brown-deep/75 to-transparent lg:hidden" />
-                  <h1 className="type-page text-white max-lg:!text-[min(9.4vw,5.4svh)] lg:!text-[5rem] lg:text-plum">Uma cafeteria que aprendeu a torrar</h1>
-                  <p className="mt-1 max-w-[44ch] font-body text-base leading-snug text-cream-200 lg:mt-6 lg:text-xl lg:text-brown">A gente escolhe o grão, torra, serve em Andradina e manda para a sua casa.</p>
+                <div className="relative isolate flex min-h-[10rem] flex-1 flex-col low:min-h-[8rem] mid:bg-brown-deep justify-end overflow-hidden px-4 pb-3 pt-3 lg:block lg:p-0">
+                  <AlbumPhoto src="/images/loja/torrefacao-800.webp" alt="" eager className="-z-20 object-[50%_38%] mid:left-auto mid:aspect-[4/5] mid:w-auto mid:[mask-image:linear-gradient(to_right,transparent,black_30%)] lg:hidden" />
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-brown-deep via-brown-deep/75 to-transparent mid:hidden lg:hidden" />
+                  <h1 className="type-page text-white max-lg:!text-[min(9.4vw,5.4svh)] mid:!text-[min(8.4vw,5.2svh)] lg:!text-[5rem] lg:text-plum">Uma cafeteria que aprendeu a torrar</h1>
+                  <p className="mt-1 max-w-[44ch] font-body text-base leading-snug text-cream-200 mid:max-w-[25ch] mid:text-[15px] low:hidden lg:mt-6 lg:text-xl lg:text-brown">A gente escolhe o grão, torra, serve em Andradina e manda para a sua casa.</p>
                 </div>
                 <ol className="shrink-0 divide-y divide-cream-500 px-4 pb-8 pt-1 lg:mt-10 lg:border-y lg:border-cream-500 lg:p-0">
                   {MILESTONES.map((item) => (
-                    <li key={item.year} className="grid grid-cols-[4rem_1fr] items-baseline gap-3 py-2.5 lg:grid-cols-[7rem_1fr] lg:py-4">
+                    <li key={item.year} className="grid grid-cols-[4rem_1fr] items-baseline gap-3 py-2.5 low:py-1.5 lg:grid-cols-[7rem_1fr] lg:py-4">
                       <span className="type-sub tabular-nums text-cherry">{item.year}</span>
                       <span className="font-body text-[15px] leading-snug text-brown lg:text-lg">{item.text}</span>
                     </li>
@@ -63,10 +63,10 @@ const SobrePage = () => (
             content: (
               <section className={`flex h-full flex-col ${pad}`}>
                 <h2 className="type-section hidden text-plum lg:block">Do lote ao seu pacote</h2>
-                <ol className="grid flex-1 auto-rows-fr gap-2 lg:mt-6 lg:auto-rows-auto lg:grid-cols-2 lg:gap-8">
+                <ol className="grid flex-1 auto-rows-fr gap-2 mid:auto-rows-auto mid:content-between mid:gap-1 lg:mt-6 lg:auto-rows-auto lg:grid-cols-2 lg:gap-8">
                   {STEPS.map((step) => (
-                    <li key={step.title} className="flex items-center gap-3 font-body text-[15px] leading-snug text-brown lg:block lg:text-lg">
-                      <StoreIcon name={step.icon} className="h-[min(4.5rem,11svh)] w-[min(4.5rem,11svh)] lg:-ml-1 lg:h-24 lg:w-24" />
+                    <li key={step.title} className="flex items-center gap-3 font-body text-[15px] leading-snug text-brown low:text-sm lg:block lg:text-lg">
+                      <StoreIcon name={step.icon} className="h-[min(4.5rem,11svh)] w-[min(4.5rem,11svh)] mid:h-12 mid:w-12 lg:-ml-1 lg:h-24 lg:w-24" />
                       <span><strong className="type-name block font-normal text-plum lg:mt-1">{step.title}</strong>{step.text}</span>
                     </li>
                   ))}
@@ -82,14 +82,14 @@ const SobrePage = () => (
                   <h2 className="type-section hidden text-plum lg:block">De quem vive de café</h2>
                   <div className="grid gap-3 lg:mt-5">
                     {QUOTES.map((quote, index) => (
-                      <figure key={quote.name} className={cn("rounded-3xl px-4 py-3 lg:px-8 lg:py-7", index === 0 ? "bg-marigold text-plum" : "bg-cherry text-cream-100")}>
+                      <figure key={quote.name} className={cn("rounded-3xl px-4 py-3 mid:py-2 lg:px-8 lg:py-7", index === 0 ? "bg-marigold text-plum" : "bg-cherry text-cream-100")}>
                         <blockquote className={cn("type-sub !leading-[1.2]", index === 0 ? "text-plum" : "text-label")}>“{quote.text}”</blockquote>
                         <figcaption className="mt-2 font-body text-[15px]">{quote.name}, {quote.role}</figcaption>
                       </figure>
                     ))}
                   </div>
                 </div>
-                <OfferTiles className="h-[clamp(8.5rem,23.5svh,13rem)] shrink-0 lg:mt-12 lg:h-[17rem] lg:auto-cols-fr" />
+                <OfferTiles className="h-[clamp(8.5rem,23.5svh,13rem)] shrink-0 mid:h-[8rem] low:hidden lg:mt-12 lg:h-[17rem] lg:auto-cols-fr" />
               </div>
             ),
           },

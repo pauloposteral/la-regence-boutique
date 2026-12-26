@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 import animate from "tailwindcss-animate";
+import plugin from "tailwindcss/plugin";
 
 export default {
   darkMode: ["class"],
@@ -147,5 +148,14 @@ export default {
       },
     },
   },
-  plugins: [animate],
+  plugins: [
+    animate,
+    // Phones by the height that the browser leaves free. `low:` is the iPhone SE in Safari (375 by 548);
+    // `mid:` also takes the iPhone 12 to 16 (390 by 664) and the small Android, where a tall photo no longer fits beside the words.
+    // WHY `:root &`: Tailwind prints the screen variants after these, and here they have to win over `max-lg:`.
+    plugin(({ addVariant }) => {
+      addVariant("mid", "@media (max-width: 1023px) and (max-height: 720px) { :root & }");
+      addVariant("low", "@media (max-width: 1023px) and (max-height: 610px) { :root & }");
+    }),
+  ],
 } satisfies Config;

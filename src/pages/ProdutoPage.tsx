@@ -61,15 +61,15 @@ const ProdutoPage = () => {
   const rated = (ratings?.[product.id]?.total ?? 0) > 0;
   const also = related.length > 0 && (
     <section className="shrink-0">
-      <h2 className="type-tab text-plum lg:!text-2xl">Leve também</h2>
-      <ul className="mt-2 grid grid-cols-2 gap-2">
+      <h2 className="type-tab text-plum low:sr-only lg:!text-2xl">Leve também</h2>
+      <ul className="mt-2 grid grid-cols-2 gap-2 low:mt-0">
         {related.map((item) => {
           const tone = TONES[packArt(item.slug)?.ground ?? "plum"];
           return (
             <li key={item.id}>
-              <Link to={`/cafe/${item.slug}`} className={cn("flex min-h-[4.25rem] items-center gap-2.5 rounded-2xl px-2.5 py-1.5 font-body leading-tight", tone.ground, tone.text)}>
-                <span className="block h-14 w-10 shrink-0"><PackPhoto slug={item.slug} photo={item.imagens?.[0]?.url} sizes="3rem" /></span>
-                <span className="min-w-0"><strong className="type-tab block">{coffeeName(item.nome)}</strong><span className="mt-1 block text-[15px] font-semibold tabular-nums">{formatBRL(item.preco_promocional ?? item.preco)}</span></span>
+              <Link to={`/cafe/${item.slug}`} className={cn("flex min-h-[4.25rem] low:min-h-[3.5rem] low:py-1 items-center gap-2.5 rounded-2xl px-2.5 py-1.5 font-body leading-tight", tone.ground, tone.text)}>
+                <span className="block h-14 w-10 shrink-0 low:h-11 low:w-8"><PackPhoto slug={item.slug} photo={item.imagens?.[0]?.url} sizes="3rem" /></span>
+                <span className="min-w-0"><strong className="type-tab block whitespace-nowrap max-[374px]:!text-[1.05rem]">{coffeeName(item.nome)}</strong><span className="mt-1 block text-[15px] font-semibold tabular-nums">{formatBRL(item.preco_promocional ?? item.preco)}</span></span>
               </Link>
             </li>
           );
