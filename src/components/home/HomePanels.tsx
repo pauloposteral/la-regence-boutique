@@ -11,7 +11,7 @@ import TiaoPanel from "./TiaoPanel";
 const DynamicBanners = lazy(() => import("./DynamicBanners"));
 
 /** On the computer each panel fills its place in a grid of twelve columns, between the two margins of the store. */
-const card = "lg:h-auto lg:min-h-[27rem] lg:overflow-hidden lg:rounded-3xl";
+const card = "lg:isolate lg:h-auto lg:min-h-[27rem] lg:overflow-hidden lg:rounded-3xl";
 
 /**
  * The whole store in one screen of the phone, five subjects side by side; on the computer the film opens the page and the
