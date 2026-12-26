@@ -1,6 +1,6 @@
-"""The art of each pack, flattened from its photos, for the 3D pack (src/lib/stage/packGeometry.ts).
-usage: python3 scripts/stage/packs.py <folder with the cut PNGs> <public/images/loja> <public/images/palco>
-Only what the photos show is used. The back of the pack was never photographed, so the 3D pack does not turn far enough to show it.
+"""The art of each pack, flattened from its photos: what is sent to Higgsfield to be repainted, and the outline of the pouch.
+usage: python3 scripts/stage/packs.py <folder with the cut PNGs> <public/images/loja> <folder for what is sent>
+Then scripts/stage/paint.py lays the painting over this and writes the sheets of the 3D packs (src/lib/stage/geometry.ts).
 """
 import json
 import sys
@@ -35,19 +35,14 @@ def flatten(image, left, right, width, height):
     return cv2.remap(image, where[..., 0], where[..., 1], cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
 
 
-PLAIN = 24  # pixels of plain foil at the right of the art, for the back and the base
-
-
-def with_plain(image, columns):
-    """The color of the foil at each height, without the art: the median of columns where there is only foil."""
-    plain = np.median(np.concatenate([image[:, a:b] for a, b in columns], 1), axis=1).astype(np.float32)
-    plain = cv2.GaussianBlur(plain[:, None], (0, 0), 1, sigmaY=14)
-    return np.concatenate([image, np.repeat(plain, PLAIN, 1).clip(0, 255).astype(np.uint8)], 1)
-
-
-def save(image, name, quality=88):
-    Image.fromarray(cv2.cvtColor(image, cv2.COLOR_BGR2RGB)).save(OUT / f"{name}.webp", quality=quality, method=6)
-    print(name, image.shape[1], "x", image.shape[0], (OUT / f"{name}.webp").stat().st_size // 1024, "KB")
+def send(image, name, size, at, scale, keep=None):
+    """The art on a plain grey background, large, with room around it."""
+    big = cv2.resize(image, scale, interpolation=cv2.INTER_LANCZOS4)
+    page = np.full((size[1], size[0], 3), 176, np.uint8)
+    place = page[at[1]:at[1] + scale[1], at[0]:at[0] + scale[0]]
+    place[:] = big if keep is None else np.where(cv2.resize(keep, scale)[..., None] > 127, big, place)
+    Image.fromarray(cv2.cvtColor(page, cv2.COLOR_BGR2RGB)).save(OUT / f"{name}.png")
+    print(name, size)
 
 
 # LR Mel: a bag with four seams. The front and the right side come from one photo, the left side from the other.
@@ -67,7 +62,7 @@ left = flatten(bar, moved(side_left, 9), moved(fold_left, -1), SIDE, H)
 front = flatten(table, moved(front_left, 6), moved(front_right, -1), FRONT, H)
 right = flatten(table, moved(front_right, 1), moved(side_right, -6), SIDE, H)
 mel[:, :SIDE], mel[:, SIDE:SIDE + FRONT], mel[:, SIDE + FRONT:] = left, front, right
-save(with_plain(mel, [(SIDE + 40, SIDE + 90), (SIDE + FRONT - 130, SIDE + FRONT - 70)]), "mel")
+send(mel, "mel", (1080, 1920), (90, 60), (900, 1800))
 
 # LR Caramelo: a pouch photographed from the front. Its outline is the shape of the mesh.
 cut = Image.open(CUTS / "caramelo-250g-espresso-1120.png").convert("RGBA")
@@ -102,6 +97,6 @@ for name, (start, end) in {"top": (0, 1), "right": (1, 2), "bottom": (3, 2), "le
     points = points - away / np.linalg.norm(away, axis=1, keepdims=True) * inside
     shape[name] = [[round(float((x - x0) / (x1 - x0)), 4), round(float((y - y0) / (y1 - y0)), 4)] for x, y in points]
 source = photo("caramelo-250g-espresso-1120")[int(y0):int(y1) + 1, int(x0):int(x1) + 1]
-save(with_plain(source, [(60, 110), (source.shape[1] - 110, source.shape[1] - 60)]), "caramelo", 90)
+send(source, "caramelo", (1200, 1800), (51, 64), (1097, 1672), solid[int(y0):int(y1) + 1, int(x0):int(x1) + 1] * 255)
 Path("src/lib/stage/pouch.json").write_text(json.dumps({"aspect": round(float((x1 - x0) / (y1 - y0)), 4), **shape}) + "\n")
 print("aspect", (x1 - x0) / (y1 - y0))

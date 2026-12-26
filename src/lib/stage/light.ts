@@ -30,10 +30,14 @@ export function studio(renderer: WebGLRenderer) {
 export function folds(): DataTexture {
   const size = 128;
   const roll = dice(29);
-  const waves = Array.from({ length: 14 }, () => ({ x: Math.round((roll() - 0.5) * 6), y: Math.round((roll() - 0.5) * 5), at: roll() * TAU, by: 0.35 + roll() }));
-  const height = (px: number, py: number) => waves.reduce((sum, wave) => {
-    const value = Math.sin(((px * wave.x + py * wave.y) / size) * TAU + wave.at);
-    return sum + (1 - Math.abs(value)) ** 3 * wave.by / (1 + Math.hypot(wave.x, wave.y) * 0.4);
+  // Short creases, each with its own place and direction, that fade at both ends. Straight waves would cross the whole pack.
+  const creases = Array.from({ length: 46 }, () => { const angle = roll() * TAU; return { x: roll() * size, y: roll() * size, along: Math.cos(angle), across: Math.sin(angle), long: 9 + roll() * 20, wide: 1.6 + roll() * 3.4, by: (roll() - 0.32) * 1.5 }; });
+  const nearest = (distance: number) => distance - size * Math.round(distance / size);
+  const height = (px: number, py: number) => creases.reduce((sum, crease) => {
+    const [dx, dy] = [nearest(px - crease.x), nearest(py - crease.y)];
+    const length = (dx * crease.along + dy * crease.across) / crease.long;
+    const bow = (dy * crease.along - dx * crease.across + length * length * 3) / crease.wide;
+    return length * length > 6 || bow * bow > 9 ? sum : sum + crease.by * Math.exp(-length * length - bow * bow);
   }, 0);
   const heights = new Float32Array(size * size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) heights[y * size + x] = height(x, y);

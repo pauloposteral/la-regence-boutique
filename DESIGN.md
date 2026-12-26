@@ -118,9 +118,11 @@ Existing app-wide UX/lint debt is outside this feature's scope.
   shows where something went. The pieces:
   - `LivePack`: a pack stands up when its photo arrives, breathes, catches light on the foil and leans to the mouse.
   - `flight`: the pack that was touched flies to the purchase window, and from there to the line in the cart.
-  - `PackStage` (`src/components/stage`, `src/lib/stage`, Three.js): on the page of the coffee and in the purchase window the pack stands in three dimensions, made from its own photos. It turns under the finger, and what is chosen happens there: each pack falls on the stage, and the beans burst into the grind. Rules:
+  - `PackStage` (`src/components/stage`, `src/lib/stage`, Three.js): on the page of the coffee and in the purchase window the pack stands in three dimensions, painted at Higgsfield over its own photos (Paulo, 26/12/2026: everything in 3D is painted there). It turns all the way around under the finger, and what is chosen happens there: each pack falls on the stage, and the beans burst into the grind. Rules:
     - The photo stays under it. It loads first, and it is what remains with less motion, data saving, little memory, a slow drawing or an error.
-    - The back of the pack was never photographed: the pack does not turn far enough to show it. A new coffee needs its front and its sides (`scripts/stage/packs.py`).
+    - `scripts/stage/packs.py` flattens the photos, Higgsfield repaints them, and `scripts/stage/paint.py` lays each painting over the real pack: the logo and the lettering stay where they are on it, and what the painting invented goes out.
+    - The backs were never photographed: they are plain foil in the colors of the pack, with nothing written. The handwritten lines on the side of LR Mel are only a drawing of the real ones. Real photos replace both.
+    - The beans and each grind are painted too, and their light is even: the light of the stage is the one that moves.
     - Three.js comes only after the page, in its own file, and only when the stage is on the screen. It stops drawing when nothing moves.
     - One stage at a time on a screen. The other places keep `LivePack`.
   - `BeanFall`: a handful of beans falls once over the film; touching the film drops more, and they bounce on the tiles (`data-ledge`).
