@@ -34,7 +34,7 @@ const Header = () => {
           </div>
 
           <Link to="/" className="rounded-2xl" aria-label="La Regence, página inicial">
-            <img src="/images/logo/la-regence-original-240.webp" srcSet="/images/logo/la-regence-original-240.webp 240w, /images/logo/la-regence-original-480.webp 480w" sizes="(min-width: 1024px) 104px, 82px" alt="" width={1920} height={1661} className="h-[4.4rem] w-auto low:h-[3.25rem] lg:h-[5.6rem]" />
+            <img src="/images/logo/la-regence-original-240.webp" srcSet="/images/logo/la-regence-original-240.webp 240w, /images/logo/la-regence-original-480.webp 480w" sizes="(min-width: 1024px) 104px, 82px" alt="" fetchPriority="high" width={1920} height={1661} className="h-[4.4rem] w-auto low:h-[3.25rem] lg:h-[5.6rem]" />
           </Link>
 
           <div className="flex items-center justify-end lg:gap-1">

@@ -13,6 +13,7 @@
   .pack-breath { transform-origin: 50% 100%; animation: pack-breath 6.5s ease-in-out calc(var(--order, 0) * -1.7s) infinite; }
   @keyframes pack-breath { 0%, 100% { transform: rotate(-1.1deg) scale(1); } 50% { transform: rotate(1.1deg) scale(1.022); } }
 
+  .pack-waits { opacity: 0; }
   .pack-rise { animation: pack-rise 0.85s cubic-bezier(0.22, 1.25, 0.36, 1) calc(0.12s + var(--order, 0) * 0.11s) backwards; }
   @keyframes pack-rise { from { opacity: 0; transform: translateY(46%) scale(0.72) rotate(-9deg); } 55% { opacity: 1; } to { transform: none; } }
 

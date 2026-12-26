@@ -37,9 +37,9 @@ const LOCAL_WIDTHS: Record<string, readonly number[]> = {
   xicara: GUIDE_WIDTHS,
   // The packs cut from their photos, whole, to stand on a color (scripts/cutouts.py).
   "caramelo-pacote": [240, 480, 800],
-  "mel-pacote": [240, 480],
+  "mel-pacote-v2": [240, 480],
   "caramelo-composto": [240, 480, 800],
-  "mel-composto": [240, 480, 800],
+  "mel-composto-v2": [240, 480, 800],
   "clube-caixa": [240, 480, 800],
   // People, made with AI on 25/12/2026. They are scenes, never customers: no name, no quote, no review beside them.
   "gente-com-caramelo": PEOPLE_WIDTHS,

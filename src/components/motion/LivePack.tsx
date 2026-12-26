@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import PackPhoto from "@/components/product/PackPhoto";
 import { calm, hasPointer } from "@/lib/motion";
 import { packArt } from "@/lib/packArt";
@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 interface LivePackProps extends ComponentProps<typeof PackPhoto> {
   /** Place in the row: each pack stands up a moment after the one before. */
   order?: number;
-  /** Stands up when it arrives. */
+  /** Stands up when its photo arrives. */
   rise?: boolean;
 }
 
@@ -19,6 +19,8 @@ const TILT_DEGREES = 11;
  */
 const LivePack = ({ order = 0, rise = false, className, ...pack }: LivePackProps) => {
   const stage = useRef<HTMLSpanElement>(null);
+  // WHY: on the first visit the photo comes after the tile. Without waiting, the movement ran on an empty place and the pack just appeared.
+  const [here, setHere] = useState(false);
   const known = pack.art ?? (pack.slug ? packArt(pack.slug) : null);
   const foil = known?.[pack.piece ?? "pack"];
 
@@ -38,9 +40,9 @@ const LivePack = ({ order = 0, rise = false, className, ...pack }: LivePackProps
   }, []);
 
   return (
-    <span ref={stage} className={cn("pack-stage", rise && "pack-rise", className)} style={{ "--order": order } as React.CSSProperties}>
+    <span ref={stage} className={cn("pack-stage", rise && (here ? "pack-rise" : "pack-waits"), className)} style={{ "--order": order } as React.CSSProperties}>
       <span className="pack-breath">
-        <PackPhoto {...pack} />
+        <PackPhoto {...pack} onSettled={rise ? () => setHere(true) : undefined} />
         {foil && <span aria-hidden="true" className="pack-foil" style={{ WebkitMaskImage: `url(${foil})`, maskImage: `url(${foil})` }} />}
       </span>
     </span>

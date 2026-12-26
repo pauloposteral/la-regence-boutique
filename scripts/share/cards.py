@@ -11,7 +11,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PUBLIC = Path(__file__).resolve().parents[2] / "public"
+# A picture that changed needs a new number: WhatsApp and Google keep the old one by its address.
 VERSION = "v2"
+NEWER = {"inicio": "v3", "lr-mel-500g": "v3"}
 TONES = {
     "leaf": ("hsl(163.6 44.9% 19.2%)", "#fff", "#ef9d12", "#ead299"),
     "marigold": ("hsl(37.7 87.3% 50.4%)", "#312038", "#921c24", "#312038"),
@@ -32,9 +34,9 @@ def photo(name, position="50% 50%", width=504):
 # name: (tone, first line, second line in the accent, sentence, art)
 CARDS = {
     "inicio": ("plum", "Café especial", "de Andradina", "Em grãos, moído ou todo mês em casa",
-               pack("caramelo-pacote-800.webp", 520, 212, 44) + pack("mel-pacote-480.webp", 560, 32, 36)),
+               pack("caramelo-pacote-800.webp", 520, 212, 44) + pack("mel-pacote-v2-480.webp", 560, 32, 36)),
     "lr-caramelo-250g": ("leaf", "LR", "Caramelo", "250 g, microlote 100% arábica", pack("caramelo-composto-800.webp", 560, 110, 30)),
-    "lr-mel-500g": ("marigold", "LR", "Mel", "500 g, notas de mel e baunilha", pack("mel-composto-800.webp", 580, 150, 26)),
+    "lr-mel-500g": ("marigold", "LR", "Mel", "500 g, notas de mel e baunilha", pack("mel-composto-v2-800.webp", 580, 150, 26)),
     "clube": ("cherry", "Café bom", "todo mês", "Moído do seu jeito, com frete incluído", pack("clube-caixa-800.webp", 510, 20, 50)),
     "casa": ("plum", "Quem torra", "é quem serve", "Cafeteria e torrefação em Andradina, SP", photo("torrefacao-1200.webp", "60% 30%", 640)),
     "guia-gourmet": ("marigold", "Gourmet", "ou especial?", "Quem dá a nota de cada café", photo("xicara-1200.webp")),
@@ -64,7 +66,7 @@ p{{font:500 30px/1.3 Outfit;margin-top:22px;color:{soft}}}
 # name: (tone, art, height)
 SQUARES = {
     "lr-caramelo-250g": ("leaf", "caramelo-composto-800.webp", 900),
-    "lr-mel-500g": ("marigold", "mel-composto-800.webp", 960),
+    "lr-mel-500g": ("marigold", "mel-composto-v2-800.webp", 960),
     "clube": ("cherry", "clube-caixa-800.webp", 800),
 }
 
@@ -94,12 +96,12 @@ def main(names):
             size = 158 if longest <= 4 else 132 if longest <= 9 else 112 if longest <= 11 else 104
             page.set_content(PAGE.format(ground=ground, text=text, accent=accent, soft=soft, art=art, first=first, second=second, line=line, size=size, shade=".6" if tone == "marigold" else ".28"), wait_until="networkidle")
             page.evaluate("document.fonts.ready")
-            page.screenshot(path=str(PUBLIC / "og" / f"{name}-{VERSION}.jpg"), type="jpeg", quality=88)
+            page.screenshot(path=str(PUBLIC / "og" / f"{name}-{NEWER.get(name, VERSION)}.jpg"), type="jpeg", quality=88)
         page.set_viewport_size({"width": 1200, "height": 1200})
         for name in [name for name in names if name in SQUARES]:
             tone, art, height = SQUARES[name]
             page.set_content(SQUARE.format(ground=TONES[tone][0], art=art, height=height), wait_until="networkidle")
-            page.screenshot(path=str(PUBLIC / "og" / f"{name}-quadrado-{VERSION}.jpg"), type="jpeg", quality=86)
+            page.screenshot(path=str(PUBLIC / "og" / f"{name}-quadrado-{NEWER.get(name, VERSION)}.jpg"), type="jpeg", quality=86)
         browser.close()
     server.shutdown()
 

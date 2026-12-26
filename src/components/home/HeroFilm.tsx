@@ -30,8 +30,13 @@ const HeroFilm = () => {
   const [paused, setPaused] = useState(false);
   const beans = useRef<BeanFallHandle>(null);
 
-  // WHY after mount: the first frame paints from the photo; the film is an extra and must not delay it.
-  useEffect(() => setSrc(filmForThisScreen()), []);
+  // WHY after everything else: the first frame paints from the photo, and on a phone signal the film would take the place of the crest and the packs.
+  useEffect(() => {
+    const start = () => setSrc(filmForThisScreen());
+    if (document.readyState === "complete") { start(); return; }
+    window.addEventListener("load", start, { once: true });
+    return () => window.removeEventListener("load", start);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => beans.current?.drop(14), FIRST_BEANS_MS);

@@ -14,15 +14,17 @@ interface PackPhotoProps {
   sizes: string;
   eager?: boolean;
   className?: string;
+  /** The photo is here, or will not come. */
+  onSettled?: () => void;
 }
 
 /** The whole pack, never cropped: it fits inside the place it is given and stands on its foot. */
-const PackPhoto = ({ slug, art, photo, piece = "pack", alt = "", sizes, eager = false, className }: PackPhotoProps) => {
+const PackPhoto = ({ slug, art, photo, piece = "pack", alt = "", sizes, eager = false, className, onSettled }: PackPhotoProps) => {
   const known = art ?? (slug ? packArt(slug) : null);
   const src = known ? known[piece] : photo;
   if (!src) return null;
   return (
-    <img data-pack src={src} srcSet={localSrcSet(src)} sizes={sizes} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" draggable={false}
+    <img data-pack src={src} srcSet={localSrcSet(src)} sizes={sizes} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" draggable={false} onLoad={onSettled} onError={onSettled}
       className={cn("h-full w-full object-contain object-bottom", !known && "rounded-lg", className)} />
   );
 };
