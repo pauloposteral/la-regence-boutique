@@ -4,7 +4,7 @@ import {
 import type { StageFrame, StageRoom } from "./layout";
 import { studio } from "./light";
 import { Spring, frameTime, paceWatch } from "./spring";
-import { LENS, floorUnder, viewOf } from "./view";
+import { LENS, floorUnder, sharpness, viewOf } from "./view";
 
 const TAU = Math.PI * 2;
 /** How long the subject sways after the last touch, in milliseconds. */
@@ -127,7 +127,7 @@ export abstract class Stage<Choice> {
   /** The place on the page changed: another screen, another size. */
   resize(frame: StageFrame, density: number) {
     this.frameBox = frame;
-    this.renderer.setPixelRatio(Math.min(2, density));
+    this.renderer.setPixelRatio(sharpness(frame.width, frame.height, density));
     this.renderer.setSize(frame.width, frame.height, false);
     this.wake();
   }

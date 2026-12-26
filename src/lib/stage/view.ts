@@ -28,3 +28,8 @@ export function floorUnder(view: View, frame: StageFrame, x: number, y: number):
   const far = -view.y / fall;
   return { x: far * u, z: view.z + far * (-away - down * v) };
 }
+
+/** The most points that a frame draws. */
+const POINTS = 1_700_000;
+/** How many points of the drawing go in one of the page. WHY by area: the stage of a phone is small and can be as sharp as its screen; the one of a computer is large and cannot. */
+export const sharpness = (width: number, height: number, density: number) => Math.max(1, Math.min(3, density, Math.sqrt(POINTS / Math.max(1, width * height))));
