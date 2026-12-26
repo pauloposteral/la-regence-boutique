@@ -17,7 +17,7 @@ const SUBJECTS: { icon: StoreIconName; label: string; chosen: string }[] = [
 const FAQPage = () => {
   const [current, setCurrent] = useState(0);
   return (
-    <HelpPage path="/faq" tone="marigold" title="Dúvidas" intro={<p>A resposta curta, por assunto.</p>} photo="/images/loja/xicara-800.webp" photoClass="object-[50%_52%]" message="Olá! Tenho uma dúvida sobre a loja.">
+    <HelpPage path="/faq" tone="marigold" title="Dúvidas" intro={<p>Escolha o assunto.</p>} photo="/images/loja/xicara-800.webp" photoClass="object-[50%_52%]" message="Olá! Tenho uma dúvida sobre a loja.">
         <div role="group" aria-label="Escolha o assunto" className="grid grid-cols-5 gap-1 lg:gap-3">
           {FAQ_SECTIONS.map((section, index) => (
             <button key={section.title} type="button" aria-pressed={index === current} onClick={() => setCurrent(index)}

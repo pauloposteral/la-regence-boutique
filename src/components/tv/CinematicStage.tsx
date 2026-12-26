@@ -315,7 +315,7 @@ export default forwardRef<PlaybackHandle, StageProps>(function CinematicStage(pr
     style={{ '--tv-dissolve-duration': `${presentation?.durationMs ?? STEADY_MS}ms`, ...(presentation ? { '--tv-light-rgb': PALETTE_RGB[presentation.palette] } : {}) } as CSSProperties}>
     {front === null && <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5 p-8 text-center" aria-live="polite">
       <img src="/favicon.jpeg" alt="" className="h-24 w-24 rounded-full border border-gold/50 object-cover" />
-      <p className="font-display text-4xl lg:text-6xl">La Régence</p>
+      <p className="font-display text-4xl lg:text-6xl">La Regence</p>
       <p className="text-lg text-gold-light">Preparando a programação…</p>
     </div>}
     {decks.map(video => {

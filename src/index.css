@@ -1,5 +1,5 @@
 /* The store's own faces, served from this domain: no third-party request before the first paint. */
-/* La Regence Display is the house's letter: one heavy weight, coffee beans for accents. The range keeps browsers from thickening it again. */
+/* La Regence Cartaz is the letter of titles, names and prices: Anton with silk-screen corners (scripts/fonts/la_regence_cartaz.py). It has one weight, never thickened by the browser. */
 @font-face { font-family: "La Regence Cartaz"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/la-regence-cartaz.woff2") format("woff2"); }
 @font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2"); }
 
@@ -9,7 +9,7 @@
 
 @layer base {
   :root {
-    /* Warm gold and brown, the colors the store has had since March 2026. Gold is the button; espresso is the cinema. */
+    /* The colors of the crest and of the LR Caramelo pack, with one gold. Gold is the button; the plum-black is the cinema. */
     --background: 40 45% 97%;
     --foreground: 345 18% 15%;
 
