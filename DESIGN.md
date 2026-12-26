@@ -119,6 +119,7 @@ Existing app-wide UX/lint debt is outside this feature's scope.
   - `flight`: the pack that was touched flies to the purchase window, and from there to the line in the cart.
   - `BeanFall`: a handful of beans falls once over the film; touching the film drops more, and they bounce on the tiles (`data-ledge`).
   - `PageTurner`: the new page is pulled over the old one with the stamped edge of the label. The bars stay still.
+    The page changes only when the next one is ready, also where nothing turns; Cafés, the club and the coffee come down ahead, never on data saving.
   Small ones: prices roll (`RollingText`), the gold line of the deck follows the thumb, a panel enters once (`printed`, `drifts`, `stamped`, `settles`).
   Only `transform`, `opacity` and `clip-path` move. With reduced motion everything is simply there, and nothing waits for an animation to be usable.
 - **Colour band** (`ColorBand`): opening of the pages without an album photo. One tone, the title, one sentence and an object photographed on
