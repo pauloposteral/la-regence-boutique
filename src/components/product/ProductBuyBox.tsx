@@ -12,6 +12,7 @@ import PackPhoto from "@/components/product/PackPhoto";
 import PackPicker from "@/components/product/PackPicker";
 import PackStage from "@/components/stage/PackStage";
 import QuantityStepper from "@/components/product/QuantityStepper";
+import TableButton from "@/components/product/TableButton";
 import Price from "@/components/Price";
 import { MonthlyOffer, PurchaseMode, type Mode } from "@/components/product/PurchaseMode";
 import { Button } from "@/components/ui/button";
@@ -87,7 +88,7 @@ const ProductBuyBox = ({ product, gallery }: ProductBuyBoxProps) => {
             <span className="mt-1 block text-[15px] lg:mt-0 lg:text-base lg:text-gold-ink">{formatBRL(pix)} no Pix</span>
           </p>
         </div>
-        <div className="absolute bottom-3 right-3 text-plum lg:hidden [&_button]:border-0 [&_button]:bg-background/90"><FavoriteButton produtoId={product.id} /></div>
+        <div className="absolute bottom-3 right-3 flex items-center gap-2 text-plum mid:left-0 mid:justify-end lg:hidden pointer-events-none [&_button]:pointer-events-auto [&_button]:border-0 [&_button]:bg-background/90"><TableButton slug={product.slug} name={product.nome} /><FavoriteButton produtoId={product.id} /></div>
       </div>
 
       <div className="shrink-0 space-y-2.5 px-4 pb-4 pt-3 low:space-y-2 low:pb-3 low:pt-2.5 lg:space-y-5 lg:p-0 lg:pt-5">

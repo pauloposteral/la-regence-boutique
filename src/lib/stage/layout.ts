@@ -23,6 +23,13 @@ const STAGE: Record<string, StagePack> = {
 };
 export const stagePack = (slug: string): StagePack | null => STAGE[slug] ?? null;
 
+/**
+ * Height in meters of the packs that the customer can see on the table, by the camera of the phone.
+ * WHY only estimated: nobody measured the real ones yet. These are the sizes where the coffee of each pack fits its shape. Paulo's ruler replaces them,
+ * and then `scripts/stage/ar/export.py` writes the models again.
+ */
+export const TABLE_PACKS: Readonly<Record<string, number>> = { "lr-caramelo-250g": 0.22, "lr-mel-500g": 0.3 };
+
 export interface Spot { x: number; z: number; yaw: number }
 
 /** More packs than this would hide each other: the number beside the buttons says the rest. */
