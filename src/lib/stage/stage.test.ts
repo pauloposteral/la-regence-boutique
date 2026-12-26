@@ -6,7 +6,7 @@ import { Crowd } from "./crowd";
 import { bagGeometry, beanGeometry, grainGeometry, pouchGeometry } from "./geometry";
 import { BEAN_PAINT, BOX, BOX_ASIDE, BOX_FOOT, BOX_PAINT, BOX_ROOM, BOX_SURFACE, CLUB_KINDS, FAR_BEANS, HEAPS, HEAP_PAINT, MAX_IN_BOX, SURPRISES, boxSpots, farSeats, kindAt, MAX_PACKS, MOUNDS, beanSpots, dice, groundSpots, moundHeight, packFoot, packSpots, stagePack, stageRoom, trailSpots, type StageFrame, type StagePack } from "./layout";
 import { Spring, frameTime, paceWatch } from "./spring";
-import { floorUnder, viewOf } from "./view";
+import { floorUnder, sharpness, viewOf } from "./view";
 
 const mel = stagePack("lr-mel-500g") as StagePack;
 const caramelo = stagePack("lr-caramelo-250g") as StagePack;
@@ -160,6 +160,17 @@ describe("o café que sai do quadro", () => {
     const sight = { frame: { ...phone, color: undefined }, room: stageRoom(1, mel), rise };
     expect(farSeats(sight, packFoot(mel, 1))).toEqual([]);
     expect(trailSpots("fina", sight, packFoot(mel, 1))).toEqual([]);
+  });
+});
+
+describe("a nitidez", () => {
+  it("o palco pequeno do celular fica tão nítido quanto a tela, e o grande do computador não passa do limite", () => {
+    expect(sharpness(360, 280, 3)).toBe(3);
+    expect(sharpness(440, 350, 4)).toBe(3);
+    expect(sharpness(390, 355, 1)).toBe(1);
+    const big = sharpness(1200, 900, 2);
+    expect(big ** 2 * 1200 * 900).toBeLessThanOrEqual(1_700_001);
+    expect(sharpness(4000, 3000, 2)).toBe(1);
   });
 });
 
