@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import QuickBuyLink from "@/components/quickbuy/QuickBuyLink";
 import MethodPerson from "@/components/MethodPerson";
 import PackPhoto from "@/components/product/PackPhoto";
@@ -21,13 +21,13 @@ const BrewPanel = () => {
   return (
     <div className="flex h-full flex-col bg-paper p-4 pb-9 lg:grid lg:grid-cols-[1fr_auto] lg:gap-x-8 lg:p-7">
       <div className="lg:col-start-1">
-        <h2 id="preparo-titulo" className="type-section whitespace-nowrap text-plum lg:!text-[3.75rem]">Como você <em className="not-italic text-cherry">prepara?</em></h2>
+        <h2 id="preparo-titulo" className="printed type-section whitespace-nowrap text-plum lg:!text-[3.75rem]">Como você <em className="not-italic text-cherry">prepara?</em></h2>
         <div role="group" aria-labelledby="preparo-titulo" className="mt-2 grid grid-cols-5 lg:mt-4 lg:gap-2">
-          {BREW_METHODS.map((method) => {
+          {BREW_METHODS.map((method, order) => {
             const selected = method.id === chosen.id;
             return (
-              <button key={method.id} type="button" aria-pressed={selected} aria-label={method.label} onClick={() => setChosen(method)}
-                className={cn("flex min-w-0 flex-col items-center gap-0.5 rounded-xl border-b-2 py-1.5 font-body text-[0.875rem] leading-tight transition-colors lg:py-2 lg:text-lg", selected ? "border-marigold bg-white font-semibold text-plum" : "border-transparent text-brown hover:bg-white/50")}>
+              <button key={method.id} type="button" aria-pressed={selected} aria-label={method.label} onClick={() => setChosen(method)} style={{ "--order": order * 0.6 } as CSSProperties}
+                className={cn("stamped flex min-w-0 flex-col items-center gap-0.5 rounded-xl border-b-2 py-1.5 font-body text-[0.875rem] leading-tight transition-colors lg:py-2 lg:text-lg", selected ? "border-marigold bg-white font-semibold text-plum" : "border-transparent text-brown hover:bg-white/50")}>
                 <StoreIcon name={iconOf(method.id)} className={cn("h-11 w-11 low:h-8 low:w-8 transition-transform duration-300 lg:h-16 lg:w-16", selected && "motion-safe:scale-110")} />
                 {method.short}
               </button>

@@ -22,7 +22,7 @@ export const GUIDES: readonly Guide[] = [
     seo: {
       title: "Café gourmet e especial: qual a diferença",
       description: "Tradicional, extraforte, superior, gourmet e especial: quem dá a nota de cada café, em tabela, e o que olhar no pacote antes de comprar.",
-      image: "/og/guia-gourmet-v1.jpg", imageAlt: "Xícara branca de café preto sobre fundo laranja",
+      image: "/og/guia-gourmet-v2.jpg", imageAlt: "Xícara branca de café preto sobre fundo laranja",
     },
     conteudo: `
 ## São duas réguas, não uma
@@ -57,7 +57,7 @@ Os dois são especiais: só entram na torrefação lotes com mais de 80 pontos n
     seo: {
       title: "Cafeteira italiana: como usar sem amargar",
       description: "Passo a passo da cafeteira italiana: quanto de água e de café, qual moagem, o ponto de tirar do fogo e uma tabela para corrigir o sabor.",
-      image: "/og/guia-italiana-v1.jpg", imageAlt: "Cafeteira italiana de alumínio com vapor sobre fundo laranja",
+      image: "/og/guia-italiana-v2.jpg", imageAlt: "Cafeteira italiana de alumínio com vapor sobre fundo laranja",
     },
     conteudo: `
 ## Passo a passo
@@ -89,7 +89,7 @@ A moagem é a fina, um pouco menos que a de espresso. Lave com água e seque tud
     seo: {
       title: "Prensa francesa: como usar e a proporção",
       description: "Como fazer café na prensa francesa: moagem grossa, 4 minutos de infusão e uma tabela com a quantidade de café para cada volume de água.",
-      image: "/og/guia-prensa-v1.jpg", imageAlt: "Prensa francesa cheia de café ao lado de uma xícara, sobre fundo verde",
+      image: "/og/guia-prensa-v2.jpg", imageAlt: "Prensa francesa cheia de café ao lado de uma xícara, sobre fundo verde",
     },
     conteudo: `
 ## Quanto café para quanta água
@@ -123,7 +123,7 @@ O pó continua dentro da prensa, em contato com a água. Se o café fica ali, se
     seo: {
       title: "Cold brew: como fazer em casa",
       description: "Receita de cold brew sem máquina: quanto de café por litro de água fria, quantas horas de geladeira e como servir puro, com leite ou com fruta.",
-      image: "/og/guia-cold-brew-v1.jpg", imageAlt: "Copo de cold brew com gelo sobre fundo roxo escuro",
+      image: "/og/guia-cold-brew-v2.jpg", imageAlt: "Copo de cold brew com gelo sobre fundo roxo escuro",
     },
     conteudo: `
 ## A receita
@@ -156,7 +156,7 @@ A água fria tira menos amargor e menos acidez do grão que a água quente. O re
     seo: {
       title: "Café arábica e robusta: qual a diferença",
       description: "Arábica ou robusta (conilon)? Compare em tabela o sabor, a cafeína, onde cresce e para que serve cada um, e veja o que quer dizer 100% arábica.",
-      image: "/og/guia-arabica-v1.jpg", imageAlt: "Ramo de café com frutos vermelhos e folhas verdes sobre fundo laranja",
+      image: "/og/guia-arabica-v2.jpg", imageAlt: "Ramo de café com frutos vermelhos e folhas verdes sobre fundo laranja",
     },
     conteudo: `
 ## Lado a lado
@@ -187,7 +187,7 @@ Na La Regence, o LR Mel e o LR Caramelo são 100% arábica.
     seo: {
       title: "Tipos de torra de café: clara, média, escura",
       description: "O que muda no sabor do café com a torra clara, média ou escura, em tabela, e por que a La Regence escolhe a torra média para os cafés da casa.",
-      image: "/og/guia-torra-v1.jpg", imageAlt: "Café verde e café torrado lado a lado sobre fundo vermelho",
+      image: "/og/guia-torra-v2.jpg", imageAlt: "Café verde e café torrado lado a lado sobre fundo vermelho",
     },
     conteudo: `
 ## Do verde ao torrado

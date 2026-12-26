@@ -22,7 +22,7 @@ const PackPhoto = ({ slug, art, photo, piece = "pack", alt = "", sizes, eager = 
   const src = known ? known[piece] : photo;
   if (!src) return null;
   return (
-    <img src={src} srcSet={localSrcSet(src)} sizes={sizes} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" draggable={false}
+    <img data-pack src={src} srcSet={localSrcSet(src)} sizes={sizes} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" draggable={false}
       className={cn("h-full w-full object-contain object-bottom", !known && "rounded-lg", className)} />
   );
 };

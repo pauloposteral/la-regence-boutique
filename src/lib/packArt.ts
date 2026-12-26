@@ -12,16 +12,20 @@ export interface PackArt {
   person?: ProductPhoto;
   /** The color where this pack stands out. */
   ground: Tone;
+  /** For Google: the pack in a square and in the wide picture of the shared link (`scripts/share/cards.py`). */
+  shared?: readonly string[];
 }
 
 /** Paulo, 25/12/2026: "as fotos não podem estar cortadas". A coffee always shows its whole pack, standing on its color. */
 const PACK_ART: Record<string, PackArt> = {
   "lr-caramelo-250g": {
     pack: local("caramelo-pacote", 480), scene: local("caramelo-composto", 800), ground: "leaf",
+    shared: ["/og/lr-caramelo-250g-quadrado-v2.jpg", "/og/lr-caramelo-250g-v2.jpg"],
     person: { url: local("gente-com-caramelo", 800), alt_text: "Homem sorrindo com o pacote do LR Caramelo nas mãos", principal: false },
   },
   "lr-mel-500g": {
     pack: local("mel-pacote", 480), scene: local("mel-composto", 800), ground: "marigold",
+    shared: ["/og/lr-mel-500g-quadrado-v2.jpg", "/og/lr-mel-500g-v2.jpg"],
     person: { url: local("gente-com-mel", 800), alt_text: "Mulher põe mel no pão ao lado do pacote do LR Mel", principal: false },
   },
 };

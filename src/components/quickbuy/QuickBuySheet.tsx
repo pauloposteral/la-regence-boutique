@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { EMPTY_FORM, type CheckoutForm, type UpdateForm } from "@/components/checkout/types";
+import LivePack from "@/components/motion/LivePack";
 import PackPhoto from "@/components/product/PackPhoto";
 import { Button } from "@/components/ui/button";
 import { useCart, type CartItem } from "@/contexts/CartContext";
@@ -15,6 +16,7 @@ import { useQuickPurchase, type AppliedCoupon } from "@/hooks/useQuickPurchase";
 import type { CouponPreview } from "@/hooks/useShippingQuote";
 import { coffeeName } from "@/lib/catalog";
 import { recallCep } from "@/lib/cepMemory";
+import { land, takeOff } from "@/lib/flight";
 import { loadSavedCustomer } from "@/lib/checkoutPrefill";
 import { forgetCustomer, isRememberedHere, recallCustomer } from "@/lib/customerMemory";
 import type { Grind } from "@/lib/grind";
@@ -68,6 +70,10 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
   const choosing = step === CHOOSE && !fromCart;
   const art = product ? packArt(product.slug) : null;
   const tone = TONES[fromCart ? "plum" : art?.ground ?? "plum"];
+  const place = useRef<HTMLDivElement>(null);
+  const ready = open && choosing && Boolean(product);
+  // The pack that was touched flies into the window.
+  useLayoutEffect(() => { if (ready) land(place.current, place.current?.closest('[role="dialog"]') ?? null); }, [ready, request.slug]);
   const size = product ? product.nome.slice(coffeeName(product.nome).length).trim() : "";
 
   return (
@@ -88,7 +94,7 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
               </div>
             ) : product && (
               <>
-                <div className="h-full min-h-0 lg:h-0 lg:flex-1"><PackPhoto slug={product.slug} photo={product.imagens?.[0]?.url} piece="scene" alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="(min-width: 1024px) 20rem, 42vw" className="lg:object-center" /></div>
+                <div ref={place} data-tilt data-purchase-pack className="h-full min-h-0 lg:h-0 lg:flex-1"><LivePack slug={product.slug} photo={product.imagens?.[0]?.url} piece="scene" alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="(min-width: 1024px) 20rem, 42vw" className="lg:object-center" /></div>
                 <div className="min-w-0 pr-9 lg:pr-0">
                   <p className={cn("type-section !text-[1.9rem] lg:!text-[2.75rem]", tone.title)}>{coffeeName(product.nome)}</p>
                   <p className="mt-0.5 font-body text-base leading-snug lg:mt-2 lg:text-lg">{size}{product.notas_sensoriais?.length ? `, notas de ${listNotes(product.notas_sensoriais)}` : ""}</p>
@@ -148,7 +154,7 @@ const CoffeePurchase = ({ product, request, ...buyer }: BuyerProps & Pick<QuickB
   const choice = useProductChoice(product, { grind: request.grind, packs: request.packs });
   if (!choice.available) return <Missing soldOut onClose={quickBuy.close} />;
 
-  const addToCart = () => { addItem(choice.item); quickBuy.close(); };
+  const addToCart = () => { takeOff(document.querySelector("[data-purchase-pack]"), product.slug); addItem(choice.item); quickBuy.close(); };
   if (quickBuy.step === CHOOSE) {
     return (
       <div className="flex min-h-0 flex-1 flex-col motion-safe:animate-fade-in">

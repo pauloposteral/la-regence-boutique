@@ -1,8 +1,12 @@
 // Permite ao cliente cancelar o próprio pedido enquanto ainda não foi enviado.
-// Se houver payment_intent Stripe, tenta reembolsar; sempre marca o pedido como "cancelado".
+// Devolve o que foi pago. Se o dinheiro não voltar, o pedido sai da fila mesmo assim, o cliente fica
+// sabendo e a equipe recebe um e-mail.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "npm:stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { ADMIN_EMAILS, notify } from "../_shared/notify.ts";
+import { releasePayment } from "../_shared/orderRefund.ts";
+import { brl } from "../_shared/subscriptions.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -47,7 +51,7 @@ serve(async (req) => {
 
     const { data: pedido, error: pErr } = await admin
       .from("pedidos")
-      .select("id, user_id, status, stripe_payment_intent, total")
+      .select("id, order_number, user_id, status, stripe_payment_intent, total")
       .eq("id", pedido_id)
       .maybeSingle();
     if (pErr || !pedido) {
@@ -67,25 +71,13 @@ serve(async (req) => {
       );
     }
 
-    let refunded = false;
-    if (pedido.stripe_payment_intent) {
-      try {
-        const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2025-08-27.basil" });
-        if (pedido.status === "pendente") {
-          // A Pix shown in the store and not paid yet: its code stops working together with the order.
-          await stripe.paymentIntents.cancel(pedido.stripe_payment_intent);
-        } else {
-          await stripe.refunds.create({
-            payment_intent: pedido.stripe_payment_intent,
-            reason: "requested_by_customer",
-            metadata: { pedido_id, motivo: motivo || "" },
-          });
-          refunded = true;
-        }
-      } catch (e) {
-        console.error("[cancel-order] refund error", (e as Error).message);
-      }
-    }
+    const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2025-08-27.basil" });
+    const release = await releasePayment({
+      cancel: (id) => stripe.paymentIntents.cancel(id),
+      statusOf: async (id) => (await stripe.paymentIntents.retrieve(id)).status,
+      refund: (id) => stripe.refunds.create({ payment_intent: id, reason: "requested_by_customer", metadata: { pedido_id, motivo: motivo || "" } }),
+    }, { status: pedido.status, paymentIntent: pedido.stripe_payment_intent });
+    const refunded = release === "devolvido";
 
     const novoStatus = refunded ? "reembolsado" : "cancelado";
     const { error: uErr } = await admin
@@ -94,7 +86,16 @@ serve(async (req) => {
       .eq("id", pedido_id);
     if (uErr) throw uErr;
 
-    return new Response(JSON.stringify({ ok: true, refunded, status: novoStatus }), {
+    let avisado = false;
+    if (release === "nao_devolvido") {
+      const sent = await Promise.all(ADMIN_EMAILS.map((to) => notify({
+        type: "admin_refund_failed", to, pedidoId: pedido_id, maxAttempts: 2,
+        data: { numero: pedido.order_number, valor: brl(pedido.total) },
+      })));
+      avisado = sent.some(Boolean);
+    }
+
+    return new Response(JSON.stringify({ ok: true, refunded, status: novoStatus, devolucaoPendente: release === "nao_devolvido", avisado }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

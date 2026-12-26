@@ -122,6 +122,7 @@ describe("app icon", () => {
     expect(manifest.icons.some((icon) => icon.purpose === "maskable")).toBe(true);
     const linked = [...template.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)].map((match) => match[1]);
     expect(linked.length).toBeGreaterThan(2);
-    for (const src of [...linked, ...manifest.icons.map((icon) => icon.src)]) expect(existsSync(resolve(process.cwd(), `public${src}`)), src).toBe(true);
+    // The query is only the version: it makes the browser drop the icon it had kept.
+    for (const src of [...linked, ...manifest.icons.map((icon) => icon.src)]) expect(existsSync(resolve(process.cwd(), `public${src.split("?")[0]}`)), src).toBe(true);
   });
 });

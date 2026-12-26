@@ -24,7 +24,7 @@ const BottomNav = () => {
   if (/^\/(admin|checkout)(\/|$)/.test(pathname) || cartOpen) return null;
 
   return (
-    <nav aria-label="Atalhos" className="on-dark fixed inset-x-0 bottom-0 z-40 pb-safe lg:hidden">
+    <nav data-bar aria-label="Atalhos" className="on-dark fixed inset-x-0 bottom-0 z-40 pb-safe lg:hidden">
       <span aria-hidden="true" className="absolute inset-0 -z-10 rounded-t-[1.75rem] bg-plum shadow-[0_-10px_30px_-12px_hsl(var(--scrim)/0.7)] ring-1 ring-white/10" />
       <ul className="grid grid-cols-5 px-1">
         <li><PlaceLink icon="cafes" label="Cafés" to="/cafes" active={/^\/cafes?(\/|$)/.test(pathname)} /></li>
@@ -32,7 +32,7 @@ const BottomNav = () => {
         <li>
           {hidesTiao(pathname) ? null : (
             <button type="button" onClick={openTiao} aria-label="Perguntar ao Tião" className={cn(itemClass, resting)}>
-              <span className="absolute -top-6 block h-[3.75rem] w-[3.75rem] overflow-hidden rounded-full bg-marigold ring-[3px] ring-marigold"><TiaoPose pose="rosto" size={60} className="h-full w-full object-cover" /></span>
+              <span className="absolute -top-6 block h-[3.75rem] w-[3.75rem] overflow-hidden rounded-full bg-marigold ring-[3px] ring-marigold"><TiaoPose pose="rosto" size={60} className="peeks h-full w-full object-cover" /></span>
               <span className="mt-[2.05rem]">Tião</span>
             </button>
           )}

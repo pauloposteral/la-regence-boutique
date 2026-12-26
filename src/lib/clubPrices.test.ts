@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLUB_CHECKOUT, CLUB_PRICES, clubPlanOf } from "../../supabase/functions/_shared/clubPrices";
+import { CLUB_CHECKOUT, CLUB_PRICES, clubPlanOf, clubPriceProblem } from "../../supabase/functions/_shared/clubPrices";
 import { PLANS } from "../../supabase/functions/_shared/tiaoChat";
 import { CLUB_PLANS } from "./clubPlans";
 
@@ -34,4 +34,19 @@ describe("clubPlanOf", () => {
     expect(clubPlanOf(subscription("price_1Ts5aNK7VFRW1YcZiDHE58aM"))).toBe("trimestral");
     expect(clubPlanOf(subscription("price_1Ts5aOK7VFRW1YcZarRopK2n"))).toBe("semestral");
   });
+});
+
+describe("clubPriceProblem", () => {
+  const price = { active: true, unit_amount: 9990, product: { active: true } };
+
+  it("should stay quiet when Stripe sells the plan for the price of the store", () => {
+    expect(clubPriceProblem(price, 99.9)).toBeNull();
+    expect(clubPriceProblem({ ...price, product: "prod_1" }, 99.9)).toBeNull();
+  });
+
+  it.each([
+    ["the price is switched off", { active: false }, /preço está desativado/],
+    ["the product is switched off", { product: { active: false } }, /produto está desativado/],
+    ["the amounts differ", { unit_amount: 10900 }, /mostra R\$ 99,90 e o Stripe cobra R\$ 109,00/],
+  ])("should warn when %s", (_case, patch, message) => expect(clubPriceProblem({ ...price, ...patch }, 99.9)).toMatch(message));
 });

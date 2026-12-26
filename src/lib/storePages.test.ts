@@ -16,7 +16,9 @@ describe("productJsonLd", () => {
   it("should publish the real price, an absolute photo and the stock", () => {
     const data = productJsonLd(product, undefined, new Date("2026-12-25T12:00:00Z"));
     expect(data.offers).toMatchObject({ price: "79.90", priceCurrency: "BRL", priceValidUntil: "2027-01-24", availability: "https://schema.org/InStock" });
-    expect(data.image).toEqual([`${STORE.siteUrl}/images/loja/mel.webp`]);
+    // Google shows the first ones: the whole pack in a square and in the wide picture, made for it.
+    expect(data.image).toEqual(["/og/lr-mel-500g-quadrado-v2.jpg", "/og/lr-mel-500g-v2.jpg", "/images/loja/mel.webp"].map((path) => STORE.siteUrl + path));
+    expect(productJsonLd({ ...product, slug: "outro" }, undefined).image).toEqual([`${STORE.siteUrl}/images/loja/mel.webp`]);
     expect(productJsonLd({ ...product, estoque: 0 }, undefined).offers.availability).toBe("https://schema.org/OutOfStock");
   });
 

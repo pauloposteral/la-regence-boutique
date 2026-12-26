@@ -32,7 +32,7 @@ function matches(product: Produto, term: string): boolean {
 /** Whole packs side by side; from the third on, the row moves to the side on the phone. */
 const Shelf = ({ title, products, eager = false }: { title: string; products: Produto[]; eager?: boolean }) => (
   <ul aria-label={title} className="grid h-full snap-x snap-mandatory auto-cols-[calc(50%-0.375rem)] grid-flow-col grid-rows-[minmax(0,1fr)] gap-3 overflow-x-auto [scrollbar-width:none] lg:h-auto lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-2 lg:gap-6 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
-    {products.map((product, i) => <li key={product.id} className="min-h-0 snap-start"><CoffeeCard product={product} eager={eager && i < 2} /></li>)}
+    {products.map((product, i) => <li key={product.id} className="min-h-0 snap-start"><CoffeeCard product={product} order={i} eager={eager && i < 2} /></li>)}
   </ul>
 );
 

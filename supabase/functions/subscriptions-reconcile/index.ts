@@ -4,7 +4,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { adminClient, notify, notifyAdmins } from "../_shared/notify.ts";
 import { planLabel, brl, createAddressLink, getCustomer, formatEndereco, formatDateBR, MOAGEM_LABELS, ensureCicloAndNotify } from "../_shared/subscriptions.ts";
-import { clubPlanOf } from "../_shared/clubPrices.ts";
+import { CLUB_CHECKOUT, clubPlanOf, clubPriceProblem } from "../_shared/clubPrices.ts";
 import { unpaidInvoice } from "../_shared/clubBilling.ts";
 import { saoPauloDateString, formatShipBy } from "../_shared/businessDays.ts";
 
@@ -114,6 +114,23 @@ async function cobrancasEmAberto(assinaturas: any[]): Promise<string[]> {
   return linhas;
 }
 
+/** Planos que a loja mostra e o Stripe não vende, ou vende por outro valor. Só lê o Stripe. */
+async function planosParados(): Promise<string[]> {
+  const key = Deno.env.get("STRIPE_SECRET_KEY");
+  if (!key) return [];
+  const stripe = new Stripe(key, { apiVersion: "2025-08-27.basil" });
+  const linhas = await Promise.all(Object.entries(CLUB_CHECKOUT).map(async ([tipo, { priceId, valor }]) => {
+    try {
+      const problema = clubPriceProblem(await stripe.prices.retrieve(priceId, { expand: ["product"] }), valor);
+      return problema && `Clube, plano ${planLabel(tipo)}: ${problema}.`;
+    } catch (error) {
+      console.error(`Preço do plano ${tipo} não conferido`, error);
+      return `Clube, plano ${planLabel(tipo)}: não consegui conferir o preço no Stripe.`;
+    }
+  }));
+  return linhas.filter((linha): linha is string => Boolean(linha));
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -140,7 +157,8 @@ serve(async (req) => {
     const semEndereco = lista.filter((a) => !a.endereco_entrega);
     const emAberto = await cobrancasEmAberto(lista);
     // No topo do resumo, que corta depois de 20 linhas.
-    detalhes.unshift(...emAberto);
+    const parados = await planosParados();
+    detalhes.unshift(...parados, ...emAberto);
 
     for (const a of semEndereco) {
       const customer = await getCustomer(a.user_id);
@@ -279,6 +297,7 @@ serve(async (req) => {
       aDespachar: aDespachar || 0,
       vencidas: vencidas || 0,
       emAberto: emAberto.length,
+      planosParados: parados.length,
       acoes,
       detalhes: detalhes.slice(0, 20).join("<br>"),
     });

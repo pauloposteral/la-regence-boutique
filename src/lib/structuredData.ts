@@ -39,7 +39,7 @@ export function storeJsonLd() {
         description: `Cafeteria aberta em ${STORE.foundedYear} em ${STORE.city}, ${STORE.state}, com torrefação própria de cafés especiais e clube de assinatura.`,
         url: STORE.siteUrl,
         logo: absoluteUrl("/images/logo-laregence.png"),
-        image: absoluteUrl("/og/inicio-v1.jpg"),
+        image: absoluteUrl("/og/inicio-v2.jpg"),
         telephone: STORE.phoneE164,
         email: STORE.email,
         foundingDate: String(STORE.foundedYear),

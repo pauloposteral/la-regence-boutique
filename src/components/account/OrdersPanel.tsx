@@ -47,7 +47,11 @@ const OrdersPanel = ({ userId }: { userId: string }) => {
     try {
       const { data, error } = await supabase.functions.invoke("cancel-order", { body: { pedido_id: id } });
       if (error) throw error;
-      toast.success(data?.refunded ? "Pedido cancelado. O reembolso foi pedido ao banco." : "Pedido cancelado.");
+      if (data?.devolucaoPendente) {
+        toast.warning(data.avisado ? "Pedido cancelado, mas o valor ainda não voltou. A equipe já foi avisada e vai devolver." : "Pedido cancelado, mas o valor ainda não voltou. Fale com a gente no WhatsApp.", { duration: 12_000 });
+      } else {
+        toast.success(data?.refunded ? "Pedido cancelado. O reembolso foi pedido ao banco." : "Pedido cancelado.");
+      }
       await queryClient.invalidateQueries({ queryKey: ["pedidos", userId] });
     } catch (cause: unknown) {
       console.error("[conta] cancelar pedido", cause);
