@@ -7,3 +7,9 @@ export const calm = () => matches("(prefers-reduced-motion: reduce)");
 
 /** A mouse, and not a finger. */
 export const hasPointer = () => matches("(hover: hover) and (pointer: fine)");
+
+/** Data saving or a 2G signal: nothing that was not asked for comes down. */
+export function savesData(): boolean {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
+  return Boolean(connection?.saveData) || /2g/.test(connection?.effectiveType ?? "");
+}

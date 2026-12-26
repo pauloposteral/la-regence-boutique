@@ -3,7 +3,7 @@ import { Pause, Play } from "lucide-react";
 import OfferTiles from "@/components/home/OfferTiles";
 import BeanFall, { type BeanFallHandle } from "@/components/motion/BeanFall";
 import { HERO_FILM } from "@/lib/heroFilm";
-import { calm } from "@/lib/motion";
+import { calm, savesData } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const ON_COMPUTER = "(min-width: 1024px)";
@@ -13,9 +13,7 @@ const FIRST_BEANS_MS = 1100;
 
 /** The film only comes when it helps: never on data saving, on a 2G signal or for who asked for less motion. */
 function filmForThisScreen(): string | null {
-  if (typeof window.matchMedia !== "function" || calm()) return null;
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return null;
+  if (typeof window.matchMedia !== "function" || calm() || savesData()) return null;
   return HERO_FILM[window.matchMedia(ON_COMPUTER).matches ? "computer" : "phone"].film;
 }
 

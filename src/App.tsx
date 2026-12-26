@@ -69,6 +69,9 @@ const TURNING = {
   "/sobre": SobrePage.load, "/conta": ContaPage.load, "/auth": AuthPage.load, "/faq": FAQPage.load, "/favoritos": FavoritosPage.load, "/rastreio": RastreioPage.load, "/contato": LazyContato.load,
 };
 
+/** Where the thumb goes from the opening. */
+const AHEAD = [CafesPage.load, AssinaturaPage.load, ProdutoPage.load];
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -114,7 +117,7 @@ const App = () => (
           <BrowserRouter>
             <ErrorBoundary>
               <Suspense fallback={<Loading />}>
-                <PageTurner pages={TURNING}>
+                <PageTurner pages={TURNING} ahead={AHEAD}>
                   <Route path="/" element={<Index />} />
                   <Route path="/pagina-inicial" element={<LegacyEntrance to="/" />} />
                   <Route path="/cesta" element={<BasketsShortcut />} />

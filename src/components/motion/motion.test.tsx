@@ -134,6 +134,30 @@ describe("PageTurner", () => {
     expect(await screen.findByText("cafés")).toBeInTheDocument();
   });
 
+  it("should stay on the page until the next one is ready, even where the browser cannot turn it", async () => {
+    lessMotion(false);
+    let ready: () => void = () => undefined;
+    load.mockImplementationOnce(() => new Promise<undefined>((done) => { ready = () => done(undefined); }));
+    store();
+    fireEvent.click(screen.getByText("ir"));
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.getByText("ir")).toBeInTheDocument();
+    ready();
+    expect(await screen.findByText("cafés")).toBeInTheDocument();
+  });
+
+  it("should bring the pages the customer opens most while nothing is happening", async () => {
+    lessMotion(false);
+    vi.useFakeTimers();
+    try {
+      const soon = vi.fn(async () => undefined);
+      render(<MemoryRouter><PageTurner pages={pages} ahead={[soon]}><Route path="/" element={<p>casa</p>} /></PageTurner></MemoryRouter>);
+      expect(soon).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(soon).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
+  });
+
   it("should bring the page first and then turn it", async () => {
     lessMotion(false);
     const start = support();
