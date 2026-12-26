@@ -62,7 +62,9 @@ async function goToPayment() {
   tap(/^Comprar/);
   type({ cep: "16901100" });
   await screen.findByText(/Avenida Guanabara/);
-  type({ numero: "2919", ...CUSTOMER });
+  type({ numero: "2919" });
+  tap(/^Continuar/);
+  type(CUSTOMER);
   tap(/^Continuar/);
   await waitFor(() => expect(screen.getByRole("button", { name: /^Pix/ })).toBeEnabled());
 }
@@ -107,7 +109,9 @@ describe("quick purchase", () => {
     tap(/^Comprar/);
     type({ cep: "16901100" });
     await screen.findByText(/Avenida Guanabara/);
-    type({ numero: "10", ...CUSTOMER });
+    type({ numero: "10" });
+    tap(/^Continuar/);
+    type(CUSTOMER);
     tap(/^Continuar/);
     await waitFor(() => expect(screen.getByRole("button", { name: /^Cartão/ })).toHaveTextContent(/frete grátis.*R\$\s?179,60/));
     expect(screen.getByRole("button", { name: /^Pix/ })).toHaveTextContent(/10% a menos, com frete de R\$\s?18,20R\$\s?179,84/);
@@ -127,6 +131,12 @@ describe("quick purchase", () => {
     tap(/^Comprar/);
     tap(/^Continuar/);
     expect(screen.getByText("CEP com 8 números")).toBeInTheDocument();
+    type({ cep: "16901100" });
+    await screen.findByText(/Avenida Guanabara/);
+    type({ numero: "2919" });
+    tap(/^Continuar/);
+    tap(/^Continuar/);
+    expect(screen.getByRole("dialog", { name: "Quem recebe?" })).toBeInTheDocument();
     expect(screen.getByText("CPF inválido, confira os números")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Pix/ })).not.toBeInTheDocument();
   });
@@ -155,6 +165,7 @@ describe("quick purchase", () => {
     tap(/Mudar os dados/);
     expect(field("numero")).toHaveValue("2919");
     type({ numero: "3000" });
+    tap(/^Continuar/);
     tap(/^Continuar/);
     tap(/^Pix/);
     await waitFor(() => expect(paid()[0].form).toMatchObject({ numero: "3000" }));

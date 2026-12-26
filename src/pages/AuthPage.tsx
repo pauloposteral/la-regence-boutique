@@ -178,7 +178,7 @@ const AuthPage = () => {
       <SEOHead title="Minha conta" noIndex />
       <div className="flex min-h-0 flex-1 flex-col lg:grid lg:h-[calc(100dvh-var(--header))] lg:min-h-[43rem] lg:flex-none lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
         {/* On the phone the photo takes what the form leaves, and leaves the page to a new account, which has more to fill. */}
-        <PersonPhoto name={forClub ? "clube" : "janela"} silent eager sizes="(min-width: 1024px) 52vw, 100vw" className={cn("h-0 min-h-0 w-full flex-1 lg:h-full", forClub ? "object-[50%_78%]" : "object-[50%_32%]", mode === "signup" && "max-lg:hidden")} />
+        <PersonPhoto name={forClub ? "clube" : "janela"} silent eager sizes="(min-width: 1024px) 52vw, 100vw" className={cn("h-0 min-h-0 w-full flex-1 max-lg:[@media(max-height:730px)]:hidden lg:h-full", forClub ? "object-[50%_78%]" : "object-[50%_32%]", mode === "signup" && "max-lg:hidden")} />
         <div className="mx-auto w-full max-w-md shrink-0 px-5 pb-8 pt-4 lg:mx-0 lg:flex lg:max-w-[36rem] lg:flex-col lg:justify-center lg:px-[4.5vw]">
           <h1 className="type-page text-plum max-lg:!text-[2.1rem] lg:!text-[4.25rem]">
             {mode === "login" && "Entre na sua conta"}

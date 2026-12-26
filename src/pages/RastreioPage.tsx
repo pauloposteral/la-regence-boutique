@@ -51,7 +51,7 @@ const RastreioPage = () => {
       person={<PersonPhoto name="entrega" silent eager sizes="36rem" className="h-full w-full object-[50%_32%]" />}
     >
       <div className="flex h-full max-w-xl flex-col gap-3 lg:block lg:space-y-7">
-        {!tracking && <PersonPhoto name="entrega" silent eager sizes="92vw" className="h-0 min-h-[6rem] w-full flex-1 rounded-2xl object-[50%_28%] lg:hidden" />}
+        {!tracking && <PersonPhoto name="entrega" silent eager sizes="92vw" className="h-0 min-h-[6rem] w-full flex-1 rounded-2xl max-lg:[@media(max-height:700px)]:hidden object-[50%_28%] lg:hidden" />}
         {tracking ? (
           <section aria-live="polite">
             <div className="rounded-3xl bg-leaf px-4 py-3.5 text-cream-100 lg:px-7 lg:py-6">

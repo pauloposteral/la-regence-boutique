@@ -89,7 +89,7 @@ const SobrePage = () => (
                     ))}
                   </div>
                 </div>
-                <OfferTiles className="h-[clamp(9rem,25svh,13rem)] shrink-0 lg:mt-12 lg:h-[17rem] lg:auto-cols-fr" />
+                <OfferTiles className="h-[clamp(8.5rem,23.5svh,13rem)] shrink-0 lg:mt-12 lg:h-[17rem] lg:auto-cols-fr" />
               </div>
             ),
           },

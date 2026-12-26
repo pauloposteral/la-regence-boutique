@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+const arrow = "flex h-12 touch-manipulation items-center text-plum transition-opacity disabled:opacity-25";
+
 interface PagesProps {
   /** What is being read, for who listens to the page. */
   label: string;
@@ -48,10 +50,13 @@ const Pages = ({ label, children, className }: PagesProps) => {
         {Array.from({ length: total }, (_, index) => <span key={index} aria-hidden="true" className="pointer-events-none absolute top-0 h-px w-full snap-start lg:hidden" style={{ left: `${index * 100}%` }} />)}
       </div>
       {total > 1 && (
-        <div className="flex shrink-0 items-center justify-between border-t border-cream-500 px-2 font-body lg:hidden">
-          <button type="button" onClick={() => turn(page - 1)} disabled={page === 0} aria-label="Página anterior" className="flex h-12 w-12 items-center justify-center text-plum transition-opacity disabled:opacity-25"><ChevronLeft className="h-6 w-6" /></button>
-          <p aria-live="polite" className="text-[15px] tabular-nums text-brown">{page + 1} de {total}</p>
-          <button type="button" onClick={() => turn(page + 1)} disabled={page >= total - 1} aria-label="Próxima página" className="flex h-12 w-12 items-center justify-center text-plum transition-opacity disabled:opacity-25"><ChevronRight className="h-6 w-6" /></button>
+        // WHY the count at the left: in the middle it would stay behind the Tião of the bar.
+        <div className="flex shrink-0 items-center justify-between border-t border-cream-500 bg-background px-2 font-body lg:hidden">
+          <p className="flex items-center text-[15px] tabular-nums text-brown">
+            <button type="button" onClick={() => turn(page - 1)} disabled={page === 0} aria-label="Página anterior" className={cn(arrow, "w-11 justify-center")}><ChevronLeft className="h-6 w-6" aria-hidden="true" /></button>
+            <span aria-live="polite">{page + 1} de {total}</span>
+          </p>
+          <button type="button" onClick={() => turn(page + 1)} disabled={page >= total - 1} className={cn(arrow, "pl-4 pr-1 text-base font-semibold")}>Próxima <ChevronRight className="h-6 w-6" aria-hidden="true" /></button>
         </div>
       )}
     </div>

@@ -9,7 +9,7 @@ import Notice from "@/components/Notice";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { articlePhoto } from "@/lib/articlePhoto";
+import { articlePhoto, articlePhotoPlace } from "@/lib/articlePhoto";
 import { guideBySlug } from "@/lib/articles";
 import { CLUB_PHOTO } from "@/lib/productPhotos";
 import { seoPage } from "@/lib/seoPages";
@@ -54,7 +54,7 @@ const BlogPostPage = () => {
       <div className="flex min-h-0 flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]">
         <div className="relative hidden overflow-hidden bg-photo lg:sticky lg:top-[var(--header)] lg:block lg:h-[calc(100dvh-var(--header))]"><AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager /></div>
         <Pages label={article.titulo} className="lg:min-w-0 lg:px-[4.5vw] lg:pb-24 lg:pt-14">
-          <figure className="relative -mx-5 -mt-5 mb-4 h-[24svh] overflow-hidden bg-photo lg:hidden"><AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager className="object-[50%_72%]" /></figure>
+          <figure className="relative -mx-5 -mt-5 mb-4 h-[24svh] overflow-hidden bg-photo lg:hidden"><AlbumPhoto src={photo ?? CLUB_PHOTO.url} alt="" eager className={articlePhotoPlace(photo)} /></figure>
           <Link to="/blog" className="hidden min-h-11 items-center font-body text-base font-semibold text-gold-ink underline-offset-4 hover:underline lg:inline-flex">Guias de café</Link>
           <h1 className="type-article text-plum max-lg:!text-[2.1rem] lg:mt-1">{article.titulo}</h1>
           {article.resumo && <p className="mt-2 font-body text-[1.0625rem] leading-snug text-brown lg:mt-5 lg:text-xl">{article.resumo}</p>}

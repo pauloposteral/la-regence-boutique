@@ -131,7 +131,7 @@ const AssinaturaPage = () => {
         </div>
       ),
     },
-    { id: "compare", label: "Compare", content: <div className={pad}><LabelTable {...CLUB_TABLE} strong={2} /></div> },
+    { id: "compare", label: "Compare", content: <div className={pad}><LabelTable {...CLUB_TABLE} captionHidden="phone" strong={2} /></div> },
     { id: "duvidas", label: "Dúvidas", content: <div className={pad}><h2 className="type-sub mb-2 text-plum">Dúvidas sobre o Clube</h2><QuestionList questions={CLUB_QUESTIONS} /></div> },
   ];
 

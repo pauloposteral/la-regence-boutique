@@ -13,8 +13,11 @@ const articleClass = "font-body text-[1.0625rem] leading-relaxed text-brown [&>*
 const panelText = "font-body text-base leading-snug text-brown lg:text-lg lg:leading-relaxed";
 const panelTitle = "type-sub text-plum";
 
-/** @example shortDeadline("7 dias corridos depois de receber") // "7 dias" */
-const shortDeadline = (when: string) => when.match(/\d+ dias( úteis)?/)?.[0] ?? when;
+/** @example deadlineParts("7 dias corridos depois de receber") // ["7 dias", "corridos depois de receber"] */
+function deadlineParts(when: string): [string, string] {
+  const days = when.match(/^(?:Até )?(\d+ dias)/);
+  return days ? [days[0], when.slice(days[0].length).trim()] : [when, ""];
+}
 
 interface InstitucionalPageProps {
   path: string;
@@ -91,7 +94,10 @@ export const TrocasPage = () => (
   <HelpPage
     path="/trocas" tone="cherry" title="Trocas e devoluções" intro={<p>Mudou de ideia? Chegou com problema? A gente resolve.</p>} message="Olá! Tenho uma dúvida sobre trocas e devoluções."
     panels={[
-      { id: "prazos", label: "Prazos", content: <LabelTable caption={RETURNS_TABLE.caption} captionHidden="phone" head={["Prazo", "O que houve e o que fazer"]} rows={RETURNS_TABLE.rows.map(([what, when, how]) => [<span key="prazo" className="type-name font-normal text-cherry">{shortDeadline(when)}</span>, <><strong className="block font-semibold">{what}</strong>{when}. {how}.</>])} /> },
+      { id: "prazos", label: "Prazos", content: <LabelTable caption={RETURNS_TABLE.caption} captionHidden="phone" head={["Prazo", "O que houve e o que fazer"]} rows={RETURNS_TABLE.rows.map(([what, when, how]) => {
+        const [days, rest] = deadlineParts(when);
+        return [<><span className="type-name block font-normal text-cherry">{days}</span><span className="font-normal">{rest}</span></>, <><strong className="block font-semibold">{what}</strong>{how}.</>];
+      })} /> },
       {
         id: "como-pedir", label: "Como pedir",
         content: (

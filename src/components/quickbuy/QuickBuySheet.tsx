@@ -29,10 +29,13 @@ import CardPayment from "./CardPayment";
 import ChooseStep from "./ChooseStep";
 import PayStep from "./PayStep";
 import PixPayment from "./PixPayment";
-import WhereStep from "./WhereStep";
+import WhereStep, { WhoStep } from "./WhereStep";
 
-const TITLES = ["Seu café", "Para onde vai?", "Como quer pagar?"] as const;
-const [CHOOSE, WHERE, PAY] = [0, 1, 2] as const;
+const TITLES = ["Seu café", "Para onde vai?", "Quem recebe?", "Como quer pagar?"] as const;
+const [CHOOSE, WHERE, WHO, PAY] = [0, 1, 2, 3] as const;
+/** What the customer counts: the coffee, the delivery, the payment. The delivery has two short screens instead of a long one. */
+const PARTS = ["Café", "Entrega", "Pagamento"] as const;
+const PART_OF = [0, 1, 1, 2] as const;
 const round = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors";
 
 interface QuickBuySheetProps {
@@ -43,7 +46,7 @@ interface QuickBuySheetProps {
 
 const firstForm = (): CheckoutForm => ({ ...EMPTY_FORM, cep: maskCep(recallCep()), ...recallCustomer() });
 
-/** The purchase in three touches, over any page: the coffee, the address, the payment. */
+/** The purchase in three parts, over any page: the coffee, the delivery, the payment. */
 const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
   const { user } = useAuth();
   const { data: product, isLoading } = useProdutoBySlug(request.slug === CART_SLUG ? "" : request.slug);
@@ -100,7 +103,7 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
               <button type="button" onClick={quickBuy.close} aria-label="Fechar a compra" className={cn(round, "text-brown-dark hover:bg-cream-300", choosing && "bg-background/90 lg:bg-transparent")}><X className="h-5 w-5" /></button>
             </div>
             <ol aria-label="Passos da compra" className="grid shrink-0 grid-cols-3 gap-1.5 px-5 pb-2.5 pt-2.5 lg:px-10 lg:pb-5">
-              {TITLES.map((title, index) => <li key={title} aria-current={index === step ? "step" : undefined} className={cn("h-1 rounded-full transition-colors duration-300", index <= step ? "bg-marigold" : "bg-cream-500")}><span className="sr-only">{title}</span></li>)}
+              {PARTS.map((part, index) => <li key={part} aria-current={index === PART_OF[step] ? "step" : undefined} className={cn("h-1 rounded-full transition-colors duration-300", index <= PART_OF[step] ? "bg-marigold" : "bg-cream-500")}><span className="sr-only">{part}</span></li>)}
             </ol>
             {fromCart
               ? <CartPurchase open={open} quickBuy={quickBuy} form={form} setForm={setForm} signedIn={Boolean(user)} />
@@ -192,8 +195,8 @@ const Payment = ({ items, again, coupon, checkCoupon, onCoupon, open, quickBuy, 
   const navigate = useNavigate();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [remember, setRemember] = useState(isRememberedHere);
-  /** "Mudar", in the payment, opens the fields; the back button only shows what was filled. */
-  const [editing, setEditing] = useState(false);
+  /** Decided once: the summary must not appear in the middle of the typing. "Mudar" opens the fields again. */
+  const [known, setKnown] = useState(() => contactSchema.safeParse(form).success && addressSchema.safeParse(form).success);
   const body = useRef<HTMLDivElement>(null);
 
   const update: UpdateForm = (patch) => {
@@ -201,9 +204,9 @@ const Payment = ({ items, again, coupon, checkCoupon, onCoupon, open, quickBuy, 
     setErrors((current) => Object.fromEntries(Object.entries(current).filter(([field]) => !(field in patch))));
   };
 
-  const complete = isComplete(form);
   // A step kept in the history of a page that was reloaded without the data goes back to where the data is asked.
-  const step: QuickBuyStep = quickBuy.step === PAY && !complete ? WHERE : quickBuy.step;
+  const wanted = quickBuy.step;
+  const step: QuickBuyStep = wanted === PAY && !isComplete(form) ? WHERE : wanted === WHO && Object.keys(addressErrors(form)).length > 0 ? WHERE : wanted;
   const purchase = useQuickPurchase({ items, coupon, onCoupon: checkCoupon, again, form, update, quoting: open, remember });
   const { open: opened, leavePayment } = purchase;
 
@@ -211,8 +214,10 @@ const Payment = ({ items, again, coupon, checkCoupon, onCoupon, open, quickBuy, 
   // Back to the address: the payment that was open no longer matches what will be paid.
   useEffect(() => { if (step !== PAY && opened) leavePayment(); }, [step, opened, leavePayment]);
 
-  const confirmAddress = () => {
-    if (complete) { setErrors({}); setEditing(false); quickBuy.goTo(PAY); } else setErrors(missingFields(form));
+  const next = () => {
+    const found = step === WHO ? customerErrors(form) : known ? missingFields(form) : addressErrors(form);
+    setErrors(found);
+    if (Object.keys(found).length === 0) quickBuy.goTo(step === WHERE && !known ? WHO : PAY);
   };
 
   if (step === PAY && opened) {
@@ -225,22 +230,28 @@ const Payment = ({ items, again, coupon, checkCoupon, onCoupon, open, quickBuy, 
   return (
     <div ref={body} key={step} className="flex min-h-0 flex-1 flex-col motion-safe:animate-fade-in">
       {step === WHERE && (
-        <WhereStep editing={editing} form={form} errors={errors} update={update} signedIn={signedIn} remember={remember} onRemember={setRemember} onNext={confirmAddress}
+        <WhereStep known={known} onChangeKnown={() => setKnown(false)} form={form} errors={errors} update={update} signedIn={signedIn} remember={remember} onRemember={setRemember} onNext={next}
           onForget={() => { forgetCustomer(); setRemember(false); setForm(EMPTY_FORM); }} />
       )}
-      {step === PAY && <PayStep items={items} form={form} update={update} offers={purchase.offers} paying={purchase.paying} onShipping={purchase.chooseShipping} onEdit={() => { setEditing(true); quickBuy.goTo(WHERE); }} onPay={(method) => void purchase.pay(method)} onCoupon={onCoupon} />}
+      {step === WHO && <WhoStep form={form} errors={errors} update={update} onNext={next} />}
+      {step === PAY && <PayStep items={items} form={form} update={update} offers={purchase.offers} paying={purchase.paying} onShipping={purchase.chooseShipping} onEdit={() => { setKnown(false); quickBuy.goTo(WHERE); }} onPay={(method) => void purchase.pay(method)} onCoupon={onCoupon} />}
     </div>
   );
 };
 
 const isComplete = (form: CheckoutForm) => Object.keys(missingFields(form)).length === 0;
 
-/** Everything still missing to deliver, with the reason under each field. */
-function missingFields(form: CheckoutForm): Record<string, string> {
-  const customer = customerSchema.safeParse(form);
+const contactSchema = customerSchema.omit({ cpf: true });
+/** What is missing, with the reason under each field. */
+function addressErrors(form: CheckoutForm): Record<string, string> {
   const address = addressSchema.safeParse(form);
-  return { ...(address.success === false ? fieldErrors(address.error) : {}), ...(customer.success === false ? fieldErrors(customer.error) : {}) };
+  return address.success === false ? fieldErrors(address.error) : {};
 }
+function customerErrors(form: CheckoutForm): Record<string, string> {
+  const customer = customerSchema.safeParse(form);
+  return customer.success === false ? fieldErrors(customer.error) : {};
+}
+const missingFields = (form: CheckoutForm) => ({ ...addressErrors(form), ...customerErrors(form) });
 
 const Waiting = () => (
   <div className="space-y-3 px-5 pb-8 lg:px-10" role="status" aria-label="Carregando o café">
