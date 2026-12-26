@@ -31,6 +31,17 @@ describe("renderEmail", () => {
     expect(html("newsletter_confirm", { token: "abc-123", confirmUrl: "https://golpe.example" })).toContain("https://cafelaregence.com.br/newsletter/confirmar?token=abc-123");
   });
 
+  it("should put a plan that nobody can subscribe to in the subject of the daily summary", () => {
+    expect(renderEmail("admin_reconciliation", { data: "26/12/2026", planosParados: 1 })!.subject).toBe("Clube com problema no preço, resumo de 26/12/2026");
+    expect(renderEmail("admin_reconciliation", { data: "26/12/2026", planosParados: 0 })!.subject).toBe("Assinaturas, resumo de 26/12/2026");
+  });
+
+  it("should tell the team which refund did not leave", () => {
+    const email = renderEmail("admin_refund_failed", { numero: 1012, valor: "51,17" })!;
+    expect(email.subject).toBe("Devolver R$ 51,17 do pedido 1012");
+    expect(email.html).toContain("R$ 51,17");
+  });
+
   it("should leave out the lines without a value", () => {
     expect(html("order_shipped", { ...ORDER, trackingCode: "AN1BR" })).not.toContain("Transportadora");
   });

@@ -31,3 +31,22 @@ export function clubPlanOf(subscription: SubscriptionLike | null | undefined) {
   const priceId = subscription?.items?.data?.[0]?.price?.id;
   return priceId && Object.prototype.hasOwnProperty.call(CLUB_PRICES, priceId) ? CLUB_PRICES[priceId] : null;
 }
+
+interface StripePriceLike {
+  active?: boolean | null;
+  unit_amount?: number | null;
+  product?: unknown;
+}
+
+const reais = (value: number) => `R$ ${value.toFixed(2).replace(".", ",")}`;
+
+/**
+ * Why nobody can subscribe at this price, or null when it is fine.
+ * WHY: in December 2026 the three prices were found switched off at Stripe, and the store kept showing them.
+ */
+export function clubPriceProblem(price: StripePriceLike, valor: number): string | null {
+  if (price.active === false) return "o preço está desativado no Stripe e ninguém consegue assinar";
+  if ((price.product as { active?: unknown } | null | undefined)?.active === false) return "o produto está desativado no Stripe e ninguém consegue assinar";
+  if (price.unit_amount !== Math.round(valor * 100)) return `a loja mostra ${reais(valor)} e o Stripe cobra ${reais((price.unit_amount ?? 0) / 100)}`;
+  return null;
+}

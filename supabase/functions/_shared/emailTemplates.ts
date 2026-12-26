@@ -141,6 +141,12 @@ const TEMPLATES = {
       + button(`${SITE}/admin/assinaturas`, "Abrir no painel"),
   }),
 
+  admin_refund_failed: (d) => ({
+    subject: `Devolver R$ ${plain(d.valor)} do pedido ${plain(d.numero)}`, preview: "O cliente cancelou e o valor não voltou sozinho.", look: TEAM, heading: "Uma devolução não saiu",
+    body: p(`O cliente cancelou o pedido ${strong(text(d.numero))}, que já estava pago. O Stripe não fez a devolução de ${strong(`R$ ${text(d.valor)}`)}, e o dinheiro continua com a loja.`)
+      + p("O pedido já saiu da fila de envio. Falta devolver o valor pelo painel do Stripe. No Pix, isso pode acontecer quando a conta ainda não tem saldo liberado."),
+  }),
+
   admin_notification_failed: (d) => ({
     subject: "Um e-mail da loja não saiu", preview: "Reenvie pelo painel.", look: TEAM, heading: "Um e-mail não saiu",
     body: p("Reenvie pelo painel de assinaturas.")
@@ -148,8 +154,8 @@ const TEMPLATES = {
   }),
 
   admin_reconciliation: (d) => ({
-    subject: `Assinaturas, resumo de ${plain(d.data)}`, preview: `${text(d.vencidas ?? 0)} com prazo vencido.`, look: TEAM, heading: "As assinaturas hoje",
-    body: facts([["Ativas", text(d.ativas ?? 0)], ["Sem endereço", text(d.semEndereco ?? 0)], ["Para despachar", text(d.aDespachar ?? 0)], ["Prazo vencido", text(d.vencidas ?? 0)], ["Mensalidades sem pagamento", text(d.emAberto ?? 0)], ["E-mails reenviados", text(d.acoes ?? 0)]])
+    subject: Number(d.planosParados) > 0 ? `Clube com problema no preço, resumo de ${plain(d.data)}` : `Assinaturas, resumo de ${plain(d.data)}`, preview: `${text(d.vencidas ?? 0)} com prazo vencido.`, look: TEAM, heading: "As assinaturas hoje",
+    body: facts([["Ativas", text(d.ativas ?? 0)], ["Sem endereço", text(d.semEndereco ?? 0)], ["Para despachar", text(d.aDespachar ?? 0)], ["Prazo vencido", text(d.vencidas ?? 0)], ["Mensalidades sem pagamento", text(d.emAberto ?? 0)], ["Planos com problema no preço", text(d.planosParados ?? 0)], ["E-mails reenviados", text(d.acoes ?? 0)]])
       + (d.detalhes ? p(lines(d.detalhes)) : "") + button(`${SITE}/admin/assinaturas`, "Abrir no painel"),
   }),
 
