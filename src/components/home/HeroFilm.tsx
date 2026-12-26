@@ -7,7 +7,8 @@ import { calm, savesData } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const ON_COMPUTER = "(min-width: 1024px)";
-const PLACE = "absolute inset-0 -z-20 h-full w-full object-cover object-[50%_38%] lg:object-center";
+/** WHY from the top: the plate of the roaster is there, and it is never cut. What does not fit goes behind the tiles. */
+const PLACE = "absolute inset-0 -z-20 h-full w-full object-cover object-top";
 /** After the packs stood up. */
 const FIRST_BEANS_MS = 1100;
 
