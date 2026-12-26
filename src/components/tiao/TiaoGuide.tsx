@@ -9,7 +9,7 @@ import { cupsPerMonth, planForCups } from "@/lib/clubPlans";
 import { BREW_METHODS } from "@/lib/grind";
 import { formatBRL } from "@/lib/money";
 import { whatsappUrl } from "@/lib/storeInfo";
-import { brewMethod, hidesTiao, productLink, suggestCoffee, type Amount } from "@/lib/tiaoGuide";
+import { brewMethod, hidesTiao, keepsTiaoQuiet, productLink, suggestCoffee, type Amount } from "@/lib/tiaoGuide";
 import { cn } from "@/lib/utils";
 import { openTiao, setTiaoOpen, useTiaoOpen } from "./tiaoDoor";
 import TiaoAsk from "./TiaoAsk";
@@ -66,6 +66,7 @@ const TiaoGuide = () => {
   const chat = useTiaoChat();
   const [screen, setScreen] = useState<Screen>({ name: "inicio" });
   const hidden = hidesTiao(pathname);
+  const quiet = keepsTiaoQuiet(pathname);
   const [params, setParams] = useSearchParams();
   const called = params.get("tiao") === "cafe";
   const wanted = useRef<Screen | null>(null);
@@ -91,10 +92,10 @@ const TiaoGuide = () => {
   }, [open]);
 
   useEffect(() => {
-    if (hidden || open || alreadyGreeted()) return;
+    if (hidden || quiet || open || alreadyGreeted()) return;
     const timer = window.setTimeout(() => { setGreeting(true); rememberGreeting(); }, GREETING_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [hidden, open]);
+  }, [hidden, quiet, open]);
 
   const suggestion = useMemo(
     () => (screen.name === "cafe" ? suggestCoffee(products, screen.amount) : undefined),
@@ -122,11 +123,11 @@ const TiaoGuide = () => {
 
   return (
     <>
-      {/* On the phone he lives in the menu at the bottom or in the bar of the product; on the computer he fits in the page margin. He never covers a button. */}
+      {/* On the phone he lives in the menu at the bottom or in the bar of the product; on the computer he fits in the page margin, with what he says over his head. */}
       {!cartOpen && !open && (
-        <div className="fixed bottom-4 right-2 z-40 hidden items-end gap-2 lg:flex xl:right-3">
-          {greeting && (
-            <div className="mb-2 flex max-w-[15rem] items-start gap-1 rounded-2xl rounded-br-sm border border-cream-600 bg-background py-2 pl-4 pr-1 motion-safe:animate-fade-in">
+        <div className="fixed bottom-4 right-2 z-40 hidden flex-col items-end lg:flex xl:right-3">
+          {greeting && !quiet && (
+            <div className="mb-4 flex max-w-[15rem] items-start gap-1 rounded-2xl rounded-br-sm border border-cream-600 bg-background py-2 pl-4 pr-1 motion-safe:animate-fade-in">
               <button type="button" onClick={openTiao} className="py-1 text-left font-body text-sm leading-snug text-brown-dark">
                 Quer ajuda para escolher seu café?
               </button>
