@@ -20,8 +20,8 @@ export const GRAMS_PER_CUP = 10;
 
 export const CLUB_PLANS: readonly ClubPlan[] = [
   { tipo: "mensal", label: "Explorador", price: 59, packs: 1, summary: "Para quem toma uma xícara por dia" },
-  { tipo: "trimestral", label: "Connoisseur", price: 109, packs: 2, summary: "Para quem toma duas por dia ou divide o café em casa", highlight: "Nossa sugestão" },
-  { tipo: "semestral", label: "Sommelier", price: 189, packs: 3, summary: "Para a casa cheia ou o escritório" },
+  { tipo: "trimestral", label: "Connoisseur", price: 99.9, packs: 2, summary: "Para quem toma duas por dia ou divide o café em casa", highlight: "Nossa sugestão" },
+  { tipo: "semestral", label: "Sommelier", price: 129.9, packs: 3, summary: "Para a casa cheia ou o escritório" },
 ];
 
 export const CLUB_FROM_PRICE = Math.min(...CLUB_PLANS.map((plan) => plan.price));

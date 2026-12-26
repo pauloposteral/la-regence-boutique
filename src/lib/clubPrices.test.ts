@@ -1,7 +1,6 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CLUB_PRICES, clubPlanOf } from "../../supabase/functions/_shared/clubPrices";
+import { CLUB_CHECKOUT, CLUB_PRICES, clubPlanOf } from "../../supabase/functions/_shared/clubPrices";
+import { PLANS } from "../../supabase/functions/_shared/tiaoChat";
 import { CLUB_PLANS } from "./clubPlans";
 
 const subscription = (id?: string) => ({ items: { data: [{ price: id ? { id } : null }] } });
@@ -19,11 +18,20 @@ describe("clubPlanOf", () => {
   });
 
   it("should charge the plans shown in the store with the same prices", () => {
-    const checkout = readFileSync(resolve(process.cwd(), "supabase/functions/create-subscription-checkout/index.ts"), "utf8");
     for (const plan of CLUB_PLANS) {
-      const [, priceId, value] = checkout.match(new RegExp(`${plan.tipo}:\\s*\\{ priceId: "(\\w+)", valor: (\\d+) \\}`)) ?? [];
+      const { priceId, valor } = CLUB_CHECKOUT[plan.tipo];
       expect(CLUB_PRICES[priceId]).toBe(plan.tipo);
-      expect(Number(value)).toBe(plan.price);
+      expect(valor).toBe(plan.price);
+      expect(PLANS.find((item) => item.id === plan.tipo)).toMatchObject({ preco: plan.price, pacotes: plan.packs });
     }
+  });
+
+  it("should only open with prices that exist at Stripe", () => {
+    for (const { priceId } of Object.values(CLUB_CHECKOUT)) expect(priceId).toMatch(/^price_1[A-Za-z0-9]{23}$/);
+  });
+
+  it("should still recognise who subscribed with the prices of before", () => {
+    expect(clubPlanOf(subscription("price_1Ts5aNK7VFRW1YcZiDHE58aM"))).toBe("trimestral");
+    expect(clubPlanOf(subscription("price_1Ts5aOK7VFRW1YcZarRopK2n"))).toBe("semestral");
   });
 });

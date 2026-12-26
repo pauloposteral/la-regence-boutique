@@ -16,8 +16,8 @@ export const MAX_CHARS = 600;
 export const GRINDS = ["graos", "grossa", "media", "fina", "extra_fina"] as const;
 export const PLANS = [
   { id: "mensal", nome: "Explorador", preco: 59, pacotes: 1 },
-  { id: "trimestral", nome: "Connoisseur", preco: 109, pacotes: 2 },
-  { id: "semestral", nome: "Sommelier", preco: 189, pacotes: 3 },
+  { id: "trimestral", nome: "Connoisseur", preco: 99.9, pacotes: 2 },
+  { id: "semestral", nome: "Sommelier", preco: 129.9, pacotes: 3 },
 ] as const;
 const PIX_DISCOUNT = 0.1;
 const MAX_UNITS = 12;
