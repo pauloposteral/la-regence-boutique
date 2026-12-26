@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { EMPTY_FORM, type CheckoutForm, type UpdateForm } from "@/components/checkout/types";
 import LivePack from "@/components/motion/LivePack";
 import PackPhoto from "@/components/product/PackPhoto";
+import PackStage from "@/components/stage/PackStage";
 import { Button } from "@/components/ui/button";
 import { useCart, type CartItem } from "@/contexts/CartContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -71,6 +73,8 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
   const art = product ? packArt(product.slug) : null;
   const tone = TONES[fromCart ? "plum" : art?.ground ?? "plum"];
   const place = useRef<HTMLDivElement>(null);
+  // The same place again, for the pack in three dimensions that the choice below puts there.
+  const [stage, setStage] = useState<HTMLElement | null>(null);
   const ready = open && choosing && Boolean(product);
   // The pack that was touched flies into the window.
   useLayoutEffect(() => { if (ready) land(place.current, place.current?.closest('[role="dialog"]') ?? null); }, [ready, request.slug]);
@@ -86,7 +90,7 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
           className="fixed inset-x-0 bottom-0 z-50 flex max-h-[96dvh] flex-col overflow-hidden rounded-t-[1.75rem] bg-background shadow-2xl outline-none duration-300 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom motion-reduce:animate-none lg:inset-0 lg:m-auto lg:grid lg:h-[min(46rem,92dvh)] lg:w-[62rem] lg:max-w-[94vw] lg:grid-cols-[24rem_1fr] lg:rounded-[1.75rem] lg:data-[state=closed]:slide-out-to-bottom-8 lg:data-[state=open]:slide-in-from-bottom-8 lg:data-[state=closed]:fade-out-0 lg:data-[state=open]:fade-in-0"
         >
           {/* The coffee, whole, on its color. After the first step the phone keeps the room for the fields. */}
-          <div className={cn("grid h-[clamp(8.5rem,28dvh,16rem)] shrink-0 grid-cols-[42%_1fr] items-center gap-3 px-4 py-3 lg:flex lg:h-full lg:flex-col lg:items-stretch lg:p-8", tone.ground, tone.text, !choosing && "max-lg:hidden")}>
+          <div data-stage className={cn("relative grid h-[clamp(8.5rem,28dvh,16rem)] shrink-0 grid-cols-[42%_1fr] items-center gap-3 px-4 py-3 lg:flex lg:h-full lg:flex-col lg:items-stretch lg:p-8", tone.ground, tone.text, !choosing && "max-lg:hidden")}>
             {fromCart ? (
               <div className="flex h-full flex-col justify-center gap-4">
                 <p className={cn("type-section", tone.title)}>Seu pedido</p>
@@ -94,8 +98,8 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
               </div>
             ) : product && (
               <>
-                <div ref={place} data-tilt data-purchase-pack className="h-full min-h-0 lg:h-0 lg:flex-1"><LivePack slug={product.slug} photo={product.imagens?.[0]?.url} piece="scene" alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="(min-width: 1024px) 20rem, 42vw" className="lg:object-center" /></div>
-                <div className="min-w-0 pr-9 lg:pr-0">
+                <div ref={place} data-tilt data-purchase-pack className="relative h-full min-h-0 lg:h-0 lg:flex-1"><div ref={setStage} className="absolute inset-0"><LivePack slug={product.slug} photo={product.imagens?.[0]?.url} piece="scene" alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="(min-width: 1024px) 20rem, 42vw" className="lg:object-center" /></div></div>
+                <div className="relative min-w-0 pr-9 lg:pr-0">
                   <p className={cn("type-section !text-[1.9rem] lg:!text-[2.75rem]", tone.title)}>{coffeeName(product.nome)}</p>
                   <p className="mt-0.5 font-body text-base leading-snug lg:mt-2 lg:text-lg">{size}{product.notas_sensoriais?.length ? `, notas de ${listNotes(product.notas_sensoriais)}` : ""}</p>
                 </div>
@@ -115,7 +119,7 @@ const QuickBuySheet = ({ request, open, quickBuy }: QuickBuySheetProps) => {
             {fromCart
               ? <CartPurchase open={open} quickBuy={quickBuy} form={form} setForm={setForm} signedIn={Boolean(user)} />
               : product
-                ? <CoffeePurchase key={`${request.slug}-${request.grind}-${request.packs}`} product={product} request={request} open={open} quickBuy={quickBuy} form={form} setForm={setForm} signedIn={Boolean(user)} />
+                ? <CoffeePurchase key={`${request.slug}-${request.grind}-${request.packs}`} product={product} stage={stage} request={request} open={open} quickBuy={quickBuy} form={form} setForm={setForm} signedIn={Boolean(user)} />
                 : isLoading ? <Waiting /> : <Missing onClose={quickBuy.close} />}
           </div>
         </Dialog.Content>
@@ -148,21 +152,23 @@ interface BuyerProps {
 }
 
 /** One coffee: chosen here, paid in the next two steps. */
-const CoffeePurchase = ({ product, request, ...buyer }: BuyerProps & Pick<QuickBuySheetProps, "request"> & { product: ProductWithVariants }) => {
+const CoffeePurchase = ({ product, stage, request, ...buyer }: BuyerProps & Pick<QuickBuySheetProps, "request"> & { product: ProductWithVariants; stage: HTMLElement | null }) => {
   const { quickBuy, form } = buyer;
   const { addItem } = useCart();
   const choice = useProductChoice(product, { grind: request.grind, packs: request.packs });
   if (!choice.available) return <Missing soldOut onClose={quickBuy.close} />;
 
   const addToCart = () => { takeOff(document.querySelector("[data-purchase-pack]"), product.slug); addItem(choice.item); quickBuy.close(); };
+  const pack = stage && createPortal(<PackStage slug={product.slug} packs={choice.quantity} grind={choice.grind} />, stage);
   if (quickBuy.step === CHOOSE) {
     return (
       <div className="flex min-h-0 flex-1 flex-col motion-safe:animate-fade-in">
+        {pack}
         <ChooseStep choice={choice} slug={product.slug} onNext={() => quickBuy.goTo(isComplete(form) ? PAY : WHERE)} onAddToCart={addToCart} />
       </div>
     );
   }
-  return <Payment {...buyer} items={[choice.item]} again={{ slug: product.slug, grind: choice.grind, packs: choice.quantity }} onCoupon={addToCart} />;
+  return <>{pack}<Payment {...buyer} items={[choice.item]} again={{ slug: product.slug, grind: choice.grind, packs: choice.quantity }} onCoupon={addToCart} /></>;
 };
 
 /** What is in the cart, with its coupon. */

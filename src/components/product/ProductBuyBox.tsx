@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
@@ -9,6 +10,7 @@ import GrindPicker from "@/components/product/GrindPicker";
 import LivePack from "@/components/motion/LivePack";
 import PackPhoto from "@/components/product/PackPhoto";
 import PackPicker from "@/components/product/PackPicker";
+import PackStage from "@/components/stage/PackStage";
 import QuantityStepper from "@/components/product/QuantityStepper";
 import Price from "@/components/Price";
 import { MonthlyOffer, PurchaseMode, type Mode } from "@/components/product/PurchaseMode";
@@ -29,10 +31,12 @@ import { cn } from "@/lib/utils";
 
 interface ProductBuyBoxProps {
   product: ProductWithVariants;
+  /** Place of the first photo of the album, on the computer: the pack in three dimensions stands there and follows what is chosen here. */
+  gallery?: HTMLElement | null;
 }
 
 /** Everything needed to decide and buy, in one screen: the pack, the price, the grind, the quantity and the club as an alternative. */
-const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
+const ProductBuyBox = ({ product, gallery }: ProductBuyBoxProps) => {
   const [params] = useSearchParams();
   const { addItem, openCart } = useCart();
   const quickBuy = useQuickBuy();
@@ -64,12 +68,15 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
   const art = packArt(product.slug);
   const tone = art ? TONES[art.ground] : { ground: "bg-label", title: "text-plum", text: "text-plum" };
 
+  const stage = <PackStage slug={product.slug} packs={monthly ? 1 : quantity} grind={grind} />;
+
   return (
     <div className="flex h-full flex-col lg:block lg:px-[4.5vw] lg:pb-6 lg:pt-6">
       {/* On the phone the coffee stands on its color beside the name and the price; on the computer the photo fills the other half of the page. */}
-      <div className={cn("relative grid min-h-[9rem] mid:min-h-[auto] low:py-2 flex-1 grid-cols-[minmax(0,42fr)_minmax(0,58fr)] items-center gap-3 px-4 py-3 lg:block lg:min-h-0 lg:bg-transparent lg:p-0", tone.ground)}>
-        <div className="h-full min-h-0 lg:hidden"><div className="relative h-full"><div ref={scene} className="absolute inset-0"><LivePack rise slug={product.slug} photo={product.imagens?.[0]?.url} alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="45vw" /></div></div></div>
-        <div className={cn("min-w-0 lg:text-brown", tone.text)}>
+      <div data-stage className={cn("relative grid min-h-[9rem] mid:min-h-[auto] low:py-2 flex-1 grid-cols-[minmax(0,42fr)_minmax(0,58fr)] items-center gap-3 px-4 py-3 lg:block lg:min-h-0 lg:bg-transparent lg:p-0", tone.ground)}>
+        <div className="h-full min-h-0 lg:hidden"><div className="relative h-full"><div ref={scene} className="absolute inset-0"><LivePack rise slug={product.slug} photo={product.imagens?.[0]?.url} alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="45vw" />{stage}</div></div></div>
+        {gallery && createPortal(stage, gallery)}
+        <div className={cn("relative min-w-0 lg:text-brown", tone.text)}>
           <h1 translate="no" className={cn("type-page normal-case !leading-[1.08] max-lg:!text-[2rem] mid:!text-[min(6.3vw,1.5rem)] lg:!text-[4rem] lg:text-plum", tone.title)}>{coffeeName(product.nome)} <span className="whitespace-nowrap font-body text-[0.5em] font-semibold">{product.nome.slice(coffeeName(product.nome).length).trim()}</span></h1>
           {product.notas_sensoriais && product.notas_sensoriais.length > 0 && (
             <p className="mt-1 font-body text-[15px] leading-snug lg:mt-3 lg:text-xl">Notas de {listNotes(product.notas_sensoriais)}</p>
@@ -109,7 +116,7 @@ const ProductBuyBox = ({ product }: ProductBuyBoxProps) => {
             {offers.length > 1 && <PackPicker offers={offers} quantity={quantity} onChange={setQuantity} />}
             <div className={cn("flex items-center gap-3", offers.length > 1 && "max-lg:hidden")}>
               <QuantityStepper quantity={quantity} stock={stock} onChange={setQuantity} />
-              <Button size="lg" onClick={buyNow} className="hidden flex-1 lg:inline-flex">Comprar agora</Button>
+              <Button size="lg" onClick={buyNow} className="hidden flex-1 whitespace-nowrap px-4 lg:inline-flex">Comprar agora</Button>
               <Button size="lg" variant="outline" onClick={add} className="flex-1 px-4 lg:flex-none lg:px-6"><ShoppingBag /> No carrinho</Button>
               <span className="hidden lg:block"><FavoriteButton produtoId={product.id} /></span>
             </div>

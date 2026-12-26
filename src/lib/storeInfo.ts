@@ -17,6 +17,9 @@ export const STORE = {
   postalCode: "16901-100",
 } as const;
 
+/** The store on the map of the phone. */
+export const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Café La Regence, ${STORE.addressLine}, ${STORE.city} - ${STORE.state}`)}`;
+
 /** Same values as the active rows of `regras_frete_gratis`, which is what the checkout really applies. */
 export const FREE_SHIPPING = { brazil: 150, saoPaulo: 100 } as const;
 

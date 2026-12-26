@@ -113,10 +113,16 @@ Existing app-wide UX/lint debt is outside this feature's scope.
   It always has a pause button. It shows the roaster of the house, with its own plate, always whole: the film hangs from the top. Nothing is written over it (Paulo, 26/12/2026): no title and no
   sentence, only the three tiles; the title of the page is there for screen readers and search. On the computer the tiles keep to the left, so
   the machine and the beans are never covered.
+- **Short answers** (`PanelPhoto`): a panel never ends in an empty half. A photo of the subject takes the room that is left, only when it fits, and makes way when an answer opens.
 - **Motion** (`src/styles/motion.css`, `src/components/motion`, `src/lib/flight.ts`): it comes from the coffee, not from a library, and it answers a touch or
-  shows where something went. Four pieces:
+  shows where something went. The pieces:
   - `LivePack`: a pack stands up when its photo arrives, breathes, catches light on the foil and leans to the mouse.
   - `flight`: the pack that was touched flies to the purchase window, and from there to the line in the cart.
+  - `PackStage` (`src/components/stage`, `src/lib/stage`, Three.js): on the page of the coffee and in the purchase window the pack stands in three dimensions, made from its own photos. It turns under the finger, and what is chosen happens there: each pack falls on the stage, and the beans burst into the grind. Rules:
+    - The photo stays under it. It loads first, and it is what remains with less motion, data saving, little memory, a slow drawing or an error.
+    - The back of the pack was never photographed: the pack does not turn far enough to show it. A new coffee needs its front and its sides (`scripts/stage/packs.py`).
+    - Three.js comes only after the page, in its own file, and only when the stage is on the screen. It stops drawing when nothing moves.
+    - One stage at a time on a screen. The other places keep `LivePack`.
   - `BeanFall`: a handful of beans falls once over the film; touching the film drops more, and they bounce on the tiles (`data-ledge`).
   - `PageTurner`: the new page is pulled over the old one with the stamped edge of the label. The bars stay still.
     The page changes only when the next one is ready, also where nothing turns; Cafés, the club and the coffee come down ahead, never on data saving.

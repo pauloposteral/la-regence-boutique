@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { BrewList } from "@/components/home/BrewMethods";
 import LabelTable from "@/components/LabelTable";
+import PanelPhoto from "@/components/PanelPhoto";
 import type { Produto } from "@/hooks/useProdutos";
 import { isCoffee } from "@/lib/catalog";
 import { GRAMS_PER_CUP } from "@/lib/clubPlans";
@@ -85,9 +86,10 @@ export const AboutPanel = ({ product }: { product: Produto }) => {
 
 /** The sheet of the coffee, on the label of the pack, and what goes with it. */
 export const SheetPanel = ({ product, children }: { product: Produto; children?: ReactNode }) => (
-  <div className={`flex h-full flex-col justify-between gap-4 mid:gap-3 low:gap-2 low:!pb-2.5 low:!pt-2.5 ${pad}`}>
+  <div className={`flex h-full flex-col low:!pb-2.5 low:!pt-2.5 ${pad}`}>
     <LabelTable caption="Ficha do café" rows={factsOf(product)} />
-    {children}
+    <PanelPhoto src="/images/loja/verde-e-torrado-800.webp" />
+    {children && <div className="mt-4 shrink-0 mid:mt-3 low:mt-2">{children}</div>}
   </div>
 );
 
@@ -99,8 +101,9 @@ export const BrewPanel = () => (
 );
 
 export const DeliveryPanel = ({ calculator }: { calculator: (rules: ReactNode) => ReactNode }) => (
-  <div className={`flex h-full flex-col gap-3 lg:gap-6 ${pad}`}>
+  <div className={`flex h-full flex-col ${pad}`}>
     {calculator(<LabelTable {...SHIPPING_TABLE} className="mt-3 low:mt-2 lg:mt-6" />)}
-    <p className="font-body text-base leading-snug text-brown">O código de rastreio chega no seu e-mail quando o pacote sai. Mudou de ideia? Você tem 7 dias depois de receber. <Link to="/trocas" className={link}>Como devolver</Link></p>
+    <p className="mt-3 font-body text-base leading-snug text-brown lg:mt-6">O código de rastreio chega no seu e-mail quando o pacote sai. Mudou de ideia? Você tem 7 dias depois de receber. <Link to="/trocas" className={link}>Como devolver</Link></p>
+    <PanelPhoto name="entrega" className="object-[50%_33%]" />
   </div>
 );
