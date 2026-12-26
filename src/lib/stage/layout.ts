@@ -124,7 +124,7 @@ const outside = (x: number, { wall }: Foot) => (wall !== undefined && x < wall ?
 /** In front of the packs and, when there is only one, a little to the right, so it does not hide the art. */
 export function packFoot({ width, depth, apart }: Pick<StagePack, "width" | "depth" | "apart">, count: number): Foot {
   const alone = count <= 1;
-  return { heap: width * (alone ? 0.44 : 0.14), beans: { x: alone ? width * 0.3 : 0, spread: width * 0.95 }, edge: packSpots(count, { width, apart })[0].z + depth / 2 };
+  return { heap: width * (alone ? 0.3 : 0.14), beans: { x: alone ? width * 0.3 : 0, spread: width * 0.95 }, edge: packSpots(count, { width, apart })[0].z + depth / 2 };
 }
 
 export const moundPlace = (mound: Mound, foot: Foot) => ({ x: foot.heap, z: foot.edge + mound.radius * 0.7 });
