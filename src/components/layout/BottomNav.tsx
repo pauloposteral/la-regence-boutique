@@ -32,7 +32,7 @@ const BottomNav = () => {
         <li>
           {hidesTiao(pathname) ? null : (
             <button type="button" onClick={openTiao} aria-label="Perguntar ao Tião" className={cn(itemClass, resting)}>
-              <span className="absolute -top-6 block h-[3.75rem] w-[3.75rem] overflow-hidden rounded-full bg-marigold ring-[3px] ring-marigold"><TiaoPose pose="rosto" size={60} className="peeks h-full w-full object-cover" /></span>
+              <span className="absolute -top-6 isolate block h-[3.75rem] w-[3.75rem] overflow-hidden rounded-full bg-marigold ring-[3px] ring-marigold"><TiaoPose pose="rosto" size={60} className="peeks h-full w-full rounded-full object-cover" /></span>
               <span className="mt-[2.05rem]">Tião</span>
             </button>
           )}
