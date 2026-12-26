@@ -16,9 +16,11 @@ interface LayoutProps {
   children: ReactNode;
   /** The page brings its own bar for the phone (see ActionBar), in place of the store menu. */
   actionBar?: boolean;
+  /** On the phone the page is one screen: nothing scrolls down (see `Deck` and `Pages`). */
+  oneScreen?: boolean;
 }
 
-const Layout = ({ children, actionBar = false }: LayoutProps) => {
+const Layout = ({ children, actionBar = false, oneScreen = false }: LayoutProps) => {
   usePrefetchRoutes();
   const location = useLocation();
 
@@ -33,7 +35,7 @@ const Layout = ({ children, actionBar = false }: LayoutProps) => {
   }, [location.pathname]);
   
   return (
-    <div className={cn("flex min-h-screen flex-col", actionBar && "with-action-bar")}>
+    <div className={cn("flex min-h-screen flex-col", oneScreen && "one-screen", actionBar && "with-action-bar")}>
       {/* Skip to content (accessibility) */}
       <a href="#main-content" className="skip-to-content">Ir para o conteúdo</a>
       <Header />
@@ -42,7 +44,7 @@ const Layout = ({ children, actionBar = false }: LayoutProps) => {
       </main>
       <Footer />
       {/* The ground of the foot goes on under the bar of the phone. */}
-      <div aria-hidden="true" className="h-[var(--bottom-nav)] bg-plum lg:hidden" />
+      <div aria-hidden="true" className="foot-ground h-[var(--bottom-nav)] bg-plum lg:hidden" />
       <TiaoGuide />
       <CartDrawer />
       {!actionBar && <BottomNav />}

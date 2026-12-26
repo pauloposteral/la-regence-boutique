@@ -5,8 +5,8 @@ import { HERO_FILM } from "@/lib/heroFilm";
 import { cn } from "@/lib/utils";
 
 const ON_COMPUTER = "(min-width: 1024px)";
-/** WHY higher and larger on the phone: the beans fall above the title, and the plate of the machine stays behind the crest of the header. */
-const PLACE = "absolute inset-x-0 -top-[13%] -z-20 h-[113%] w-full object-cover lg:inset-0 lg:h-full";
+/** WHY from the top on the phone: the machine and the beans that fall stay above the title. */
+const PLACE = "absolute inset-0 -z-20 h-full w-full object-cover object-[50%_30%] lg:object-center";
 
 /** The film only comes when it helps: never on data saving, on a 2G signal or for who asked for less motion. */
 function filmForThisScreen(): string | null {
@@ -34,7 +34,7 @@ const HeroFilm = () => {
   };
 
   return (
-    <section className="relative isolate flex h-[calc(100svh-var(--header)-var(--bottom-nav)-3.25rem)] min-h-[30rem] items-end overflow-hidden bg-brown-deep lg:h-[calc(100svh-var(--header)-4rem)] lg:min-h-[36rem] lg:items-end">
+    <section className="relative isolate flex min-h-0 flex-1 items-end overflow-hidden bg-brown-deep lg:h-[calc(100svh-var(--header)-4rem)] lg:flex-none lg:min-h-[36rem] lg:items-end">
       <picture>
         <source media={ON_COMPUTER} srcSet={HERO_FILM.computer.photo} />
         <img src={HERO_FILM.phone.photo} alt="" fetchPriority="high" decoding="async" className={PLACE} />
@@ -53,7 +53,7 @@ const HeroFilm = () => {
           <h1 className="type-hero text-white">Respeita <em className="block not-italic text-marigold">o grão</em></h1>
           <p className="mt-1.5 max-w-[32ch] font-body text-[17px] leading-snug text-cream-200 lg:mt-2 lg:max-w-[36ch] lg:text-2xl">Café especial torrado em Andradina e moído do jeito que você prepara.</p>
         </div>
-        <OfferTiles className="mt-4 h-[clamp(9.5rem,23svh,12rem)] px-5 lg:mt-6 lg:h-[clamp(11.5rem,28svh,17rem)] lg:w-max lg:px-0" />
+        <OfferTiles className="mt-1 h-[clamp(10.5rem,27svh,14rem)] px-5 lg:mt-3 lg:h-[clamp(13.5rem,33svh,20rem)] lg:w-max lg:px-0" />
       </div>
 
       {src && visible && (

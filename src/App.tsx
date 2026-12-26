@@ -73,7 +73,7 @@ const queryClient = new QueryClient({
 
 const Loading = () => (
   <div className="flex min-h-screen items-center justify-center bg-background" role="status" aria-label="Carregando">
-    <img src="/images/logo/la-regence.svg" alt="" width={96} height={75} className="w-24 animate-pulse opacity-60" />
+    <img src="/images/logo/la-regence-original-240.webp" alt="" width={96} height={83} className="w-24 animate-pulse opacity-60" />
   </div>
 );
 

@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
+import PackPhoto from "@/components/product/PackPhoto";
 import QuickBuyLink from "@/components/quickbuy/QuickBuyLink";
 import { useProdutos } from "@/hooks/useProdutos";
 import { coffeeName, isAvailable, isCoffee, sortForStorefront } from "@/lib/catalog";
 import { CLUB_FROM_PRICE } from "@/lib/clubPlans";
 import { formatBRL } from "@/lib/money";
-import { CLUB_PHOTO, localSrcSet } from "@/lib/productPhotos";
+import { CLUB_ART, packArt, type PackArt } from "@/lib/packArt";
+import { TONES } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 
 /** Coffees beside the club; the others are in the shop. */
@@ -14,26 +16,24 @@ interface TileProps {
   to: string;
   /** A coffee opens the quick purchase; the club has its own page. */
   slug?: string;
+  art?: PackArt;
   photo?: string;
   name: string;
   detail: string;
   price: string;
-  photoClass?: string;
 }
 
-/** The photo is the button: it carries the name and the price, and all of it opens the purchase. */
-const Tile = ({ slug, to, photo, name, detail, price, photoClass }: TileProps) => {
-  const look = "group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-2xl bg-brown-deep p-3 font-body text-white transition-transform duration-200 active:scale-[0.97] motion-reduce:transition-none lg:p-5";
+/** The pack is the button: whole, a little taller than its own tile, on the color where it stands out. All of it opens the purchase. */
+const Tile = ({ slug, art, to, photo, name, detail, price }: TileProps) => {
+  const known = art ?? (slug ? packArt(slug) : null);
+  const tone = TONES[known?.ground ?? "plum"];
+  const look = cn("group relative flex h-full min-w-0 flex-col justify-end rounded-2xl px-2 pb-2.5 font-body transition-transform duration-200 active:scale-[0.97] motion-reduce:transition-none lg:px-4 lg:pb-4", tone.ground, tone.text);
   const face = (
     <>
-    {photo && (
-      <img src={photo} srcSet={localSrcSet(photo)} sizes="(min-width: 1024px) 16rem, 33vw" alt="" loading="eager" decoding="async"
-        className={cn("absolute inset-x-0 top-0 -z-20 h-[88%] w-full object-cover transition-transform [mask-image:linear-gradient(to_bottom,black_62%,transparent)] duration-700 motion-safe:group-hover:scale-105", photoClass)} />
-    )}
-    <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-[55%] bg-gradient-to-t from-brown-deep via-brown-deep/60 to-transparent" />
-    <strong className="type-name">{name}</strong>
-    <span className="mt-0.5 text-[0.9375rem] leading-tight text-cream-300 lg:text-lg">{detail}</span>
-    <span className="text-[0.9375rem] font-semibold tabular-nums leading-tight text-marigold lg:text-xl">{price}</span>
+      <span className="-mt-5 mb-1.5 block min-h-0 flex-1 px-1 lg:-mt-8 lg:mb-3"><PackPhoto slug={slug} art={art} photo={photo} eager sizes="(min-width: 1024px) 12rem, 30vw" className="transition-transform duration-500 motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:scale-[1.03]" /></span>
+      <strong className="type-tile whitespace-nowrap">{name}</strong>
+      <span className="mt-1 text-[0.875rem] leading-tight lg:text-lg">{detail}</span>
+      <span className="text-[0.9375rem] font-semibold tabular-nums leading-tight lg:text-xl">{price}</span>
     </>
   );
   return slug ? <QuickBuyLink slug={slug} className={look}>{face}</QuickBuyLink> : <Link to={to} className={look}>{face}</Link>;
@@ -45,19 +45,18 @@ const OfferTiles = ({ className }: { className?: string }) => {
   const coffees = sortForStorefront(products.filter((product) => isCoffee(product) && isAvailable(product))).slice(0, MAX_COFFEES);
   return (
     // WHY the key: when the coffees arrive, the browser would keep the row stopped at the club, the only tile that was already there.
-    <ul key={isLoading ? "loading" : "ready"} aria-label="Cafés e clube" aria-busy={isLoading} className={cn("grid snap-x scroll-px-5 auto-cols-[minmax(6.5rem,1fr)] grid-flow-col gap-2 overflow-x-auto [scrollbar-width:none] lg:auto-cols-[clamp(11rem,14.4vw,13rem)] lg:gap-3.5 [&::-webkit-scrollbar]:hidden", className)}>
+    <ul key={isLoading ? "loading" : "ready"} aria-label="Cafés e clube" aria-busy={isLoading} className={cn("grid snap-x scroll-px-5 auto-cols-[minmax(6.25rem,1fr)] grid-flow-col gap-2 overflow-x-auto pt-5 [scrollbar-width:none] lg:auto-cols-[clamp(11rem,14.4vw,13rem)] lg:gap-3.5 lg:pt-8 [&::-webkit-scrollbar]:hidden", className)}>
       {isLoading
         ? [0, 1].map((i) => <li key={i} aria-hidden="true" className="rounded-2xl bg-white/10" />)
         : coffees.map((coffee) => {
           const size = coffee.nome.slice(coffeeName(coffee.nome).length).trim();
-          const photo = coffee.imagens?.[1] ?? coffee.imagens?.[0];
           return (
             <li key={coffee.id} className="snap-start">
-              <Tile slug={coffee.slug} to={`/cafe/${coffee.slug}`} photo={photo?.url} name={coffeeName(coffee.nome)} detail={size} price={formatBRL(coffee.preco_promocional ?? coffee.preco)} photoClass="object-[50%_100%] lg:object-[50%_78%]" />
+              <Tile slug={coffee.slug} to={`/cafe/${coffee.slug}`} photo={coffee.imagens?.[0]?.url} name={coffeeName(coffee.nome)} detail={size} price={formatBRL(coffee.preco_promocional ?? coffee.preco)} />
             </li>
           );
         })}
-      <li className="snap-start"><Tile to="/assinatura" photo={CLUB_PHOTO.url} name="Clube" detail="todo mês" price={`desde ${formatBRL(CLUB_FROM_PRICE).replace(",00", "")}`} photoClass="object-[50%_96%]" /></li>
+      <li className="snap-start"><Tile to="/assinatura" art={CLUB_ART} name="Clube" detail="todo mês" price={`desde ${formatBRL(CLUB_FROM_PRICE).replace(",00", "")}`} /></li>
     </ul>
   );
 };
