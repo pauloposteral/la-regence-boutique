@@ -99,7 +99,7 @@ async function cobrancasEmAberto(assinaturas: any[]): Promise<string[]> {
   for (const a of assinaturas.filter(doClube)) {
     try {
       const { data } = await stripe.invoices.list({ subscription: a.stripe_subscription_id, limit: 6 });
-      const abertas = data.map((invoice: any) => unpaidInvoice(invoice, agora)).filter((x) => x !== null);
+      const abertas = data.map((invoice: any) => unpaidInvoice(invoice, agora)).filter((x: ReturnType<typeof unpaidInvoice>) => x !== null);
       if (abertas.length === 0) continue;
       const { email } = await getCustomer(a.user_id);
       for (const aberta of abertas) {
