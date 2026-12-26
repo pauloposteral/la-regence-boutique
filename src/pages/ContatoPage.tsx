@@ -55,9 +55,9 @@ const ContatoPage = () => {
       photo="/images/loja/prensa-francesa-800.webp" photoClass="object-[50%_76%] lg:hidden" person={<PersonPhoto name="celular" silent eager sizes="36rem" className="h-full w-full object-[50%_30%]" />}
       panels={[
         {
-          id: "conversar", label: "Conversar",
+          id: "conversar", label: "Conversar", phoneOnly: true,
           content: (
-            <div className="flex h-full flex-col gap-3 lg:hidden">
+            <div className="flex h-full flex-col gap-3">
               <PersonPhoto name="celular" silent eager sizes="92vw" className="h-0 min-h-[8rem] w-full flex-1 rounded-2xl object-[50%_34%]" />
               <HelpTiles message={MESSAGE} />
             </div>

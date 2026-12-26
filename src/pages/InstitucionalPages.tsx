@@ -92,11 +92,11 @@ export const FretePage = () => (
 
 export const TrocasPage = () => (
   <HelpPage
-    path="/trocas" tone="cherry" title="Trocas e devoluções" intro={<p>Mudou de ideia? Chegou com problema? A gente resolve.</p>} message="Olá! Tenho uma dúvida sobre trocas e devoluções."
+    path="/trocas" tone="cherry" title="Trocas e devoluções" longTitle intro={<p>Mudou de ideia? Chegou com problema? A gente resolve.</p>} message="Olá! Tenho uma dúvida sobre trocas e devoluções."
     panels={[
       { id: "prazos", label: "Prazos", content: <LabelTable caption={RETURNS_TABLE.caption} captionHidden="phone" head={["Prazo", "O que houve e o que fazer"]} rows={RETURNS_TABLE.rows.map(([what, when, how]) => {
         const [days, rest] = deadlineParts(when);
-        return [<><span className="type-name block font-normal text-cherry">{days}</span><span className="font-normal">{rest}</span></>, <><strong className="block font-semibold">{what}</strong>{how}.</>];
+        return [<span className="type-name whitespace-nowrap font-normal text-cherry">{days}</span>, <><strong className="block font-semibold">{what}</strong>{rest && `${rest[0].toUpperCase()}${rest.slice(1)}. `}{how}.</>];
       })} /> },
       {
         id: "como-pedir", label: "Como pedir",

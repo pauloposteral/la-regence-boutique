@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 interface ColorBandProps {
   tone: Tone;
   title: string;
+  longTitle?: boolean;
   children?: ReactNode;
   /** A color photo whose ground is the color of the band, so the object stands on the page. The branch of the pack comes when there is none. */
   photo?: string;
@@ -20,13 +21,13 @@ interface ColorBandProps {
  * Opening of a page: what it is, on one of the colors of the pack, with the stamped edge of the label at the foot.
  * On the phone it is short, because the page is one screen; on the computer it opens the page.
  */
-const ColorBand = ({ tone, title, children, photo, photoClass, person }: ColorBandProps) => {
+const ColorBand = ({ tone, title, longTitle = false, children, photo, photoClass, person }: ColorBandProps) => {
   const look = TONES[tone];
   return (
     <header className={cn("stamp-foot relative isolate shrink-0 overflow-hidden", look.ground)}>
       <div className="mx-auto max-w-[90rem] px-5 lg:px-[4.5vw]">
         <div className="flex max-w-[74%] flex-col justify-center pb-5 pt-3.5 sm:max-w-[60%] lg:min-h-[21rem] lg:max-w-[60%] lg:pb-14 lg:pt-14">
-          <h1 className={cn("type-page max-lg:!text-[2.25rem]", look.title)}>{title}</h1>
+          <h1 className={cn("type-page", longTitle ? "max-lg:!text-[min(1.9rem,7.6vw)]" : "max-lg:!text-[2.25rem]", look.title)}>{title}</h1>
           {children && <div className={cn("max-w-[38ch] font-body max-lg:[@media(max-height:700px)]:hidden text-base leading-snug lg:mt-3 lg:max-w-[42ch] lg:text-[1.375rem]", look.text)}>{children}</div>}
         </div>
       </div>

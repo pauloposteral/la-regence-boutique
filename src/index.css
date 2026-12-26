@@ -274,7 +274,7 @@
     .one-screen { height: 100svh; height: 100dvh; min-height: 0; overflow: hidden; }
     /* Lists that grow with the customer, like the orders, move inside the page: the header and the bar stay. */
     .one-screen > main { display: flex; flex-direction: column; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; padding-bottom: var(--bottom-nav); }
-    .one-screen > footer, .one-screen > .foot-ground { display: none; }
+    .one-screen > footer { display: none; }
     /* On the smallest phones there is no room for one subject: the panel keeps its size and moves inside itself. */
     @media (max-height: 610px) { .one-screen [data-deck] > li > * { min-height: 27.5rem; } }
     /* A text that turns like a book: the browser breaks it into columns of one screen each. */
@@ -344,7 +344,7 @@
   /* The name of a coffee in a third of the phone, always in one line. */
   .type-tile { font-size: clamp(1rem, 4.85vw, 1.375rem); line-height: 1.1; }
   @media (min-width: 1024px) {
-    .type-hero { font-size: clamp(6rem, min(10.2vw, 19.5svh), 11rem); }
+    .type-hero { font-size: clamp(4.5rem, min(9.6vw, 14svh), 10rem); }
     .type-page { font-size: clamp(4.5rem, 6.4vw, 6.75rem); }
     .type-article { font-size: clamp(3.25rem, 4.2vw, 4.5rem); }
     .type-section { font-size: 3.25rem; }

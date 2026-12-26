@@ -41,8 +41,6 @@ const Layout = ({ children, actionBar = false }: LayoutProps) => {
         {children}
       </main>
       <Footer />
-      {/* The ground of the foot goes on under the bar of the phone. */}
-      <div aria-hidden="true" className="foot-ground h-[var(--bottom-nav)] bg-plum lg:hidden" />
       <TiaoGuide />
       <CartDrawer />
       {!actionBar && <BottomNav />}

@@ -51,9 +51,9 @@ const HeroFilm = () => {
       <div className="mx-auto w-full max-w-[90rem] pb-4 text-cream-100 lg:px-[4.5vw] lg:pb-[clamp(1.75rem,5svh,3.5rem)]">
         <div className="min-w-0 px-5 lg:px-0">
           <h1 className="type-hero text-white">Respeita <em className="block not-italic text-marigold">o grão</em></h1>
-          <p className="mt-1.5 max-w-[32ch] font-body text-[17px] leading-snug text-cream-200 max-lg:[@media(max-height:600px)]:hidden lg:mt-2 lg:max-w-[36ch] lg:text-2xl">Café especial torrado em Andradina e moído do jeito que você prepara.</p>
+          <p className="mt-1.5 max-w-[32ch] font-body text-[17px] leading-snug text-cream-200 max-lg:[@media(max-height:600px)]:hidden lg:mt-2 lg:max-w-[40ch] lg:text-xl">Café especial torrado em Andradina e moído do jeito que você prepara.</p>
         </div>
-        <OfferTiles className="mt-1 h-[clamp(8rem,24.5svh,14rem)] px-5 lg:mt-3 lg:h-[clamp(13.5rem,33svh,20rem)] lg:w-max lg:px-0" />
+        <OfferTiles className="mt-1 h-[clamp(8rem,24.5svh,14rem)] px-5 lg:mt-3 lg:h-[clamp(12.75rem,30svh,20rem)] lg:w-max lg:px-0" />
       </div>
 
       {src && visible && (
