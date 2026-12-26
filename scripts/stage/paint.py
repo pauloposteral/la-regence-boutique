@@ -1,4 +1,4 @@
-"""The painted sheets of the 3D packs, beans and grounds (src/lib/stage), from the pictures repainted at Higgsfield.
+"""The painted sheets of the 3D packs and of the Club box (src/lib/stage), from the pictures repainted at Higgsfield. The coffee and the café around them: cafe.py.
 usage: python3 scripts/stage/paint.py <folder with what was sent> <folder with the paintings> <public/images/palco>
 The painting never decides where anything is: each one is laid over the picture that was sent (which came from the real photos,
 see packs.py), so the logo and the lettering stay where they are on the real pack.
@@ -233,37 +233,6 @@ def gold_of(image, reference):
     return cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
 
 
-def bean_sides(picture, size=256):
-    """The two sides of a bean next to each other, each one filling its disc, with its long side along the width."""
-    sides = []
-    for x0, y0, x1, y1 in ((80, 48, 590, 708), (718, 62, 1238, 702)):
-        cut = picture[y0:y1, x0:x1]
-        shape = np.linspace(-1, 1, size)
-        x, y = np.meshgrid(shape, shape)
-        bean = cv2.resize(cut, (size, size), interpolation=cv2.INTER_AREA)
-        white = cv2.cvtColor(bean, cv2.COLOR_BGR2HSV)
-        inside = ((white[..., 1] > 90) | (white[..., 2] < 90)).astype(np.uint8)
-        inside = cv2.morphologyEx(inside, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8)) & ((np.hypot(x, y) < 0.98) & (cv2.blur(white, (5, 5))[..., 1] > 60)).astype(np.uint8)
-        inside = cv2.erode(inside, np.ones((7, 7), np.uint8))
-        _, nearest = cv2.distanceTransformWithLabels(1 - inside, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
-        colors = np.zeros((nearest.max() + 1, 3), np.uint8)
-        colors[nearest[inside > 0]] = bean[inside > 0]
-        sides.append(np.where(inside[..., None] > 0, bean, colors[nearest]).transpose(1, 0, 2))
-    return np.concatenate(sides, 1)
-
-
-def powder(picture, part):
-    """A square piece of the layer of coffee, with the same light all over it."""
-    side = min(picture.shape[:2])
-    cut = int(side * part)
-    piece = cv2.resize(picture[(side - cut) // 2:(side + cut) // 2, (side - cut) // 2:(side + cut) // 2], (512, 512), interpolation=cv2.INTER_AREA).astype(np.float32)
-    # The pale skins would repeat all over the heap: they go out.
-    pale = cv2.cvtColor(piece.astype(np.uint8), cv2.COLOR_BGR2LAB)[..., 0] > 118
-    piece = cv2.inpaint(piece.astype(np.uint8), cv2.dilate(pale.astype(np.uint8), np.ones((5, 5), np.uint8)), 4, cv2.INPAINT_TELEA).astype(np.float32)
-    piece *= piece.mean((0, 1), keepdims=True) / cv2.GaussianBlur(piece, (0, 0), 90)
-    return np.clip(piece, 0, 255).astype(np.uint8)
-
-
 def without_weight(front):
     """The front of LR Mel with the gold where its weight is written: the club sends another size in the same bag."""
     top, bottom, left, right = 1664, 1784, 236, 424
@@ -304,8 +273,3 @@ if __name__ == "__main__":
 
     save(surface(read(PAINTED / "papelao.png"), 1024, 0.05, 0.6), "papelao", 66)
     save(surface(read(PAINTED / "seda.png"), 768, 0.3), "papel-de-seda", 74)
-
-    save(bean_sides(read(PAINTED / "grao.png")), "grao", 88)
-    # The same layer of coffee, from close and from far: a finer grind is this picture made smaller on the heap (weave, in layout.ts).
-    save(powder(read(PAINTED / "po-perto.png"), 1), "po-perto", 76)
-    save(powder(read(PAINTED / "po.png"), 0.8), "po", 76)

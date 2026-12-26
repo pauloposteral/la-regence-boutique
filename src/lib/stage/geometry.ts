@@ -156,15 +156,3 @@ export function grainGeometry(): BufferGeometry {
   geometry.computeVertexNormals();
   return geometry;
 }
-
-/** The heap under the loose grains, with radius and height 1: from far away the finest coffee is only this. */
-export function moundGeometry(profile: (distance: number) => number): BufferGeometry {
-  const sheets = new Sheets();
-  sheets.add(56, 22, (u, v) => {
-    const angle = -u * Math.PI * 2;
-    const bump = 0.035 * Math.sin(angle * 5 + v * 9) + 0.025 * Math.sin(angle * 11 - v * 21) + 0.02 * Math.sin(angle * 23 + v * 47);
-    const distance = v * (1 + bump * 0.8);
-    return [Math.cos(angle) * distance, Math.max(0, profile(v) + bump * (1 - v) * v * 2.2), Math.sin(angle) * distance, Math.cos(angle) * distance, Math.sin(angle) * distance];
-  });
-  return weld(sheets.build());
-}

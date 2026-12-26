@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
-import { BoxGeometry, Box3, MeshStandardMaterial, type BufferGeometry } from "three";
+import { BoxGeometry, Box3, MeshStandardMaterial, PerspectiveCamera, Vector3, type BufferGeometry } from "three";
 import { describe, expect, it, vi } from "vitest";
 import { BOARD_REPEAT, flapShape, paperGeometry } from "./board";
 import { Crowd } from "./crowd";
-import { bagGeometry, beanGeometry, grainGeometry, moundGeometry, pouchGeometry } from "./geometry";
-import { BEAN_PAINT, BOX, BOX_ASIDE, BOX_FOOT, BOX_PAINT, BOX_ROOM, CLUB_KINDS, GRIND_PAINT, MAX_IN_BOX, SURPRISES, boxSpots, kindAt, MAX_PACKS, MOUNDS, beanSpots, dice, groundSpots, moundHeight, packFoot, packSpots, stagePack, stageRoom, type StagePack } from "./layout";
+import { bagGeometry, beanGeometry, grainGeometry, pouchGeometry } from "./geometry";
+import { BEAN_PAINT, BOX, BOX_ASIDE, BOX_FOOT, BOX_PAINT, BOX_ROOM, BOX_SURFACE, CLUB_KINDS, FAR_BEANS, HEAPS, HEAP_PAINT, MAX_IN_BOX, SURPRISES, boxSpots, farSeats, kindAt, MAX_PACKS, MOUNDS, beanSpots, dice, groundSpots, moundHeight, packFoot, packSpots, stagePack, stageRoom, trailSpots, type StageFrame, type StagePack } from "./layout";
 import { Spring, frameTime, paceWatch } from "./spring";
+import { floorUnder, viewOf } from "./view";
 
 const mel = stagePack("lr-mel-500g") as StagePack;
 const caramelo = stagePack("lr-caramelo-250g") as StagePack;
@@ -14,8 +15,9 @@ const sizeOf = (geometry: BufferGeometry) => { geometry.computeBoundingBox(); re
 describe("os pacotes no palco", () => {
   it("só os cafés fotografados têm palco, e tudo o que eles mostram está pintado no site", () => {
     expect(stagePack("cafe-que-nao-existe")).toBeNull();
-    for (const pack of [mel, caramelo]) expect(existsSync(`public${pack.texture}`)).toBe(true);
-    for (const paint of [BEAN_PAINT, ...Object.values(GRIND_PAINT)]) expect(existsSync(`public${paint}`)).toBe(true);
+    const paints = [mel, caramelo].flatMap((pack) => [pack.texture, pack.surface, pack.taste.paint]);
+    for (const paint of [...paints, BEAN_PAINT, HEAP_PAINT, ...Object.values(BOX_SURFACE)]) expect(existsSync(`public${paint}`), paint).toBe(true);
+    expect(new Set(HEAPS)).toEqual(new Set(Object.keys(MOUNDS)));
   });
 
   it("a frente mostra a frente e as costas mostram as costas, sem espelhar a letra", () => {
@@ -93,8 +95,71 @@ describe("o café no pé do pacote", () => {
     for (let i = 0; i < position.count; i++) if (Math.abs(position.getY(i)) > 0.2) expect(uv.getX(i) < 0.5).toBe(position.getY(i) > 0);
   });
 
-  it("grão, pó e monte têm forma inteira", () => {
-    for (const geometry of [beanGeometry(), grainGeometry(), moundGeometry((t) => 1 - t)]) expect(Array.from(geometry.getAttribute("position").array).every(Number.isFinite)).toBe(true);
+  it("grão e pó têm forma inteira", () => {
+    for (const geometry of [beanGeometry(), grainGeometry()]) expect(Array.from(geometry.getAttribute("position").array).every(Number.isFinite)).toBe(true);
+  });
+});
+
+describe("o café que sai do quadro", () => {
+  /** The purchase window on an iPhone 17 Pro Max: the canvas goes 36 px above the green and 56 px below it. */
+  const phone: StageFrame = { width: 440, height: 350, left: 16 / 440, top: 0.02, right: 220 / 440, bottom: 282 / 350, color: { right: 1, bottom: 294 / 350 }, words: 176 / 440 };
+  const computer: StageFrame = {
+    width: 576, height: 736, left: 32 / 576, top: 0.05, right: 352 / 576, bottom: 0.76, color: { right: 384 / 576, bottom: 1 }, words: 176 / 576,
+    // The name on the color; at its side, the choices with the two links, and the bar with the button.
+    keep: [{ left: 32 / 576, top: 0.84, right: 260 / 576, bottom: 0.96 }, { left: 424 / 576, top: 0.14, right: 1, bottom: 0.67 }, { left: 424 / 576, top: 0.9, right: 1, bottom: 0.97 }],
+  };
+  const small: StageFrame = { ...phone, width: 320, height: 240, left: 16 / 320, right: 160 / 320, bottom: 172 / 240, color: { right: 1, bottom: 184 / 240 }, words: 176 / 320 };
+  const rise = 0.23;
+  const onScreen = (frame: StageFrame, pack: StagePack, packs: number) => {
+    const room = stageRoom(packs, pack);
+    const view = viewOf(frame, room, room.half, rise);
+    const camera = new PerspectiveCamera(24, view.width / view.height, 0.1, 40);
+    camera.position.set(0, view.y, view.z);
+    camera.lookAt(0, view.middle, 0);
+    camera.setViewOffset(view.width, view.height, -frame.left * frame.width, -frame.top * frame.height, frame.width, frame.height);
+    camera.updateMatrixWorld();
+    return { view, room, see: (x: number, y: number, z: number) => { const at = new Vector3(x, y, z).project(camera); return { x: ((at.x + 1) / 2) * frame.width, y: ((1 - at.y) / 2) * frame.height }; } };
+  };
+
+  it("acha no chão o ponto que está embaixo de cada ponto da tela", () => {
+    const { view, see } = onScreen(phone, caramelo, 1);
+    for (const [x, y] of [[40, 290], [300, 340], [200, 260]]) {
+      const spot = floorUnder(view, phone, x, y);
+      if (!spot) throw new Error("no floor");
+      const back = see(spot.x, 0, spot.z);
+      expect(back.x).toBeCloseTo(x, 3);
+      expect(back.y).toBeCloseTo(y, 3);
+    }
+    expect(floorUnder(view, phone, 200, -900)).toBeNull();
+  });
+
+  it.each([["celular grande", phone], ["celular pequeno", small], ["computador", computer]] as const)("no %s, alguns grãos param fora da cor, nenhum sobre as palavras nem cortado", (_, frame) => {
+    for (const pack of [caramelo, mel]) for (const packs of [1, 3, 5]) {
+      const { room, see } = onScreen(frame, pack, packs);
+      const seats = farSeats({ frame, room, rise }, packFoot(pack, packs)).map(({ x, z }) => see(x, 0, z));
+      expect(seats.length).toBeGreaterThan(FAR_BEANS * 0.6);
+      const edge = { x: (frame.color?.right ?? 1) * frame.width, y: (frame.color?.bottom ?? 1) * frame.height };
+      expect(seats.filter(({ x, y }) => x > edge.x + 2 || y > edge.y + 2).length).toBeGreaterThanOrEqual(4);
+      for (const { x, y } of seats) {
+        expect(x).toBeGreaterThan(8); expect(x).toBeLessThan(frame.width - 2);
+        expect(y).toBeLessThan(frame.height - 6);
+        for (const { left, top, right, bottom } of frame.keep ?? []) expect(x > left * frame.width && x < right * frame.width && y > top * frame.height && y < bottom * frame.height).toBe(false);
+        if (y > edge.y + 18) expect(x).toBeGreaterThanOrEqual((frame.words ?? 0) * frame.width - 0.01);
+      }
+    }
+  });
+
+  it("o pó também passa da borda, e só até a linha dos passos", () => {
+    const { room, see } = onScreen(phone, caramelo, 1);
+    const ys = trailSpots("media", { frame: phone, room, rise }, packFoot(caramelo, 1)).map(({ x, z }) => see(x, 0, z).y);
+    expect(ys.some((y) => y > 296)).toBe(true);
+    expect(Math.max(...ys)).toBeLessThan(294 + 18);
+  });
+
+  it("sem cor em volta, como na página do café, nada sai do palco", () => {
+    const sight = { frame: { ...phone, color: undefined }, room: stageRoom(1, mel), rise };
+    expect(farSeats(sight, packFoot(mel, 1))).toEqual([]);
+    expect(trailSpots("fina", sight, packFoot(mel, 1))).toEqual([]);
   });
 });
 

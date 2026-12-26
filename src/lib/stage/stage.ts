@@ -1,13 +1,10 @@
 import {
-  AmbientLight, DirectionalLight, MathUtils, MeshStandardMaterial, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Object3D, type Texture,
+  AmbientLight, DirectionalLight, MathUtils, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, ShadowMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4, WebGLRenderer, type Object3D, type Texture,
 } from "three";
+import type { StageFrame, StageRoom } from "./layout";
 import { studio } from "./light";
 import { Spring, frameTime, paceWatch } from "./spring";
-
-/** Where the subject stands inside the canvas, in parts of it: the rest is only room for what falls and jumps. */
-export interface StageFrame { width: number; height: number; left: number; top: number; right: number; bottom: number }
-/** What the camera has to hold, in heights of a pack: half of the width, and the lowest and the highest point. */
-export interface StageRoom { half: number; top: number; bottom: number }
+import { LENS, floorUnder, viewOf } from "./view";
 
 const TAU = Math.PI * 2;
 /** How long the subject sways after the last touch, in milliseconds. */
@@ -18,13 +15,21 @@ export async function paint(address: string): Promise<Texture> {
   texture.colorSpace = SRGBColorSpace;
   return texture;
 }
+/** A picture that is not seen, only measured. */
+export const measure = (address: string): Promise<Texture> => new TextureLoader().loadAsync(address);
 
-/** The foil of a pack, with its painted sheet. */
-export const foilOf = (art: Texture, bend: Texture) => new MeshStandardMaterial({
-  map: art, normalMap: bend, normalScale: new Vector2(0.09, 0.09), color: 0xc8c8c8, roughness: 0.33, metalness: 0.42, envMapIntensity: 0.5,
+/**
+ * The foil of a pack: its painted sheet, and how its surface answers to the light (`scripts/stage/paint.py`): the creases in red, how rough it is in
+ * green, and in blue where the ink is metal, so the gold shines as the pack turns and the dark foil does not.
+ */
+export const foilOf = (art: Texture, surface: Texture) => new MeshStandardMaterial({
+  map: art, bumpMap: surface, bumpScale: 5, roughnessMap: surface, metalnessMap: surface, roughness: 1, metalness: 1, color: 0xd6d6d6, envMapIntensity: 0.64,
   // Part of the paint shines by itself, so the pack keeps the colors of the real one in any light.
-  emissive: 0xffffff, emissiveMap: art, emissiveIntensity: 0.5,
+  emissive: 0xffffff, emissiveMap: art, emissiveIntensity: 0.46,
 });
+
+/** Where the shadows of a stage fall: how far from the middle, in heights of a pack, and their color on that ground. */
+export interface Shade { reach: number; color: number; opacity: number }
 
 /**
  * A small stage: light, camera, the finger that turns what is on it, and a drawing loop that sleeps when nothing moves.
@@ -33,11 +38,13 @@ export const foilOf = (art: Texture, bend: Texture) => new MeshStandardMaterial(
 export abstract class Stage<Choice> {
   protected renderer: WebGLRenderer;
   protected scene = new Scene();
-  protected camera = new PerspectiveCamera(24, 1, 0.1, 40);
+  protected camera = new PerspectiveCamera(LENS, 1, 0.1, 40);
   protected turn = new Spring(0, 0, 46, 9);
   protected nod = new Spring(0, 0, 60, 13);
   protected half = new Spring(1, 1, 60, 14);
   protected key = new DirectionalLight(0xfff0dc, 1.1);
+  /** Where the color ends at the right: the long shadow of a pack stays on its table. */
+  private edge = new Vector4(-1, 0, 0, 99);
   protected clean: (() => void)[] = [];
   protected dead = false;
   /** How much the subject follows the mouse. */
@@ -45,7 +52,7 @@ export abstract class Stage<Choice> {
   /** How high the camera looks from: the sine of its angle. */
   protected rise = 0.19;
   private held = false;
-  private frameBox: StageFrame = { width: 1, height: 1, left: 0, top: 0, right: 1, bottom: 1 };
+  protected frameBox: StageFrame = { width: 1, height: 1, left: 0, top: 0, right: 1, bottom: 1 };
   private request = 0;
   private last = 0;
   private lastTouch = 0;
@@ -66,15 +73,45 @@ export abstract class Stage<Choice> {
   /** What answers to the finger. */
   protected abstract solids(): Object3D[];
 
-  protected constructor(canvas: HTMLCanvasElement, onSlow: () => void) {
+  protected constructor(canvas: HTMLCanvasElement, cafe: Texture, onSlow: () => void) {
     this.pace = paceWatch(onSlow);
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
     this.renderer.setClearColor(0, 0);
-    const environment = studio(this.renderer);
+    const environment = studio(this.renderer, cafe);
     this.scene.environment = environment.texture;
     this.key.position.set(-1.6, 2.4, 3);
-    this.scene.add(this.key, new AmbientLight(0xffffff, 0.35));
-    this.clean.push(() => environment.dispose());
+    this.scene.add(this.key, new AmbientLight(0xffffff, 0.24));
+    this.clean.push(() => { environment.dispose(); cafe.dispose(); });
+  }
+
+  /** One lamp, high at the left as the window of the photos, throws the shadows of everything on everything. */
+  protected cast({ reach, color, opacity }: Shade) {
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    this.key.intensity = 1.9;
+    this.key.position.set(-1.5, 3.1, 2.7);
+    this.key.castShadow = true;
+    const { shadow } = this.key;
+    shadow.mapSize.setScalar(1024);
+    Object.assign(shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach * 0.9, near: 0.5, far: 8 });
+    shadow.radius = 5;
+    shadow.bias = -0.0006;
+    shadow.normalBias = 0.012;
+    const material = new ShadowMaterial({ color, opacity });
+    // WHY by hand: this material knows no clipping planes, and a shadow with the same strength until its end looks cut out of paper.
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uEdge = { value: this.edge };
+      shader.vertexShader = `varying vec3 vFloor;\n${shader.vertexShader}`.replace("#include <fog_vertex>", "#include <fog_vertex>\n\tvFloor = (modelMatrix * vec4(position, 1.0)).xyz;");
+      shader.fragmentShader = `varying vec3 vFloor;\nuniform vec4 uEdge;\n${shader.fragmentShader}`.replace(
+        "opacity * ( 1.0 - getShadowMask() )",
+        "opacity * (1.0 - getShadowMask()) * (1.0 - smoothstep(0.3, 1.15, length(vFloor.xz))) * step(0.0, dot(uEdge.xyz, vFloor) + uEdge.w)",
+      );
+    };
+    const floor = new Mesh(new PlaneGeometry(6, 6).rotateX(-Math.PI / 2), material);
+    floor.receiveShadow = true;
+    floor.renderOrder = -4;
+    this.scene.add(floor);
+    this.clean.push(() => { floor.geometry.dispose(); floor.material.dispose(); shadow.dispose(); });
   }
 
   /** Everything heavy happens before the subject is shown, or its first movement would be a jump. */
@@ -155,21 +192,22 @@ export abstract class Stage<Choice> {
     this.renderer.render(this.scene, this.camera);
   }
 
-  /** The camera holds everything inside its place, whatever the shape of the screen. */
   private point() {
-    const { width, height, left, top, right, bottom } = this.frameBox;
-    const [w, h] = [(right - left) * width, (bottom - top) * height];
-    const room = this.room();
-    const tall = room.top - room.bottom;
-    const view = Math.max(tall, (2 * this.half.value * h) / Math.max(1, w));
-    this.camera.aspect = w / h;
-    const distance = view / 2 / Math.tan(MathUtils.degToRad(this.camera.fov / 2)) + 0.12;
-    // On a narrow stage the floor comes up a little, or the air would all be above the subject.
-    const middle = room.bottom + view / 2 - (view - tall) * 0.3;
-    this.camera.position.set(0, middle + distance * this.rise, distance * Math.sqrt(1 - this.rise ** 2));
-    this.camera.lookAt(0, middle, 0);
-    this.camera.setViewOffset(w, h, -left * width, -top * height, width, height);
+    const { width, height, left, top } = this.frameBox;
+    const view = viewOf(this.frameBox, this.room(), this.half.value, this.rise);
+    this.camera.aspect = view.width / view.height;
+    this.camera.position.set(0, view.y, view.z);
+    this.camera.lookAt(0, view.middle, 0);
+    this.camera.setViewOffset(view.width, view.height, -left * width, -top * height, width, height);
     this.camera.updateProjectionMatrix();
+    const end = this.frameBox.color?.right ?? 1;
+    const under = end < 1 ? floorUnder(view, this.frameBox, end * width, height) : null;
+    if (!under) { this.edge.set(-1, 0, 0, 99); return; }
+    // The line where the color ends goes up the screen, and a tilted camera does not see it as a vertical wall.
+    const above = new Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion).add(this.camera.position);
+    const { normal, constant } = new Plane().setFromCoplanarPoints(above, new Vector3(under.x, 0, under.z), this.camera.position);
+    const side = Math.sign(constant) || 1;
+    this.edge.set(normal.x * side, normal.y * side, normal.z * side, constant * side);
   }
 
   dispose() {

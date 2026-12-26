@@ -24,18 +24,20 @@ const ChooseStep = ({ choice, slug, onNext, onAddToCart }: ChooseStepProps) => {
     <StepFrame
       onSubmit={onNext}
       footer={
-        <div className="flex items-center gap-3">
+        <div data-keep="beside" className="flex items-center gap-3">
           <QuantityStepper quantity={quantity} stock={stock} onChange={setQuantity} />
           <Button type="submit" size="lg" className="flex-1 px-4 text-[17px]"><span className="hidden min-[360px]:inline">Comprar</span> <span className="tabular-nums">{formatBRL(unitPrice * quantity)}</span> <ArrowRight /></Button>
         </div>
       }
     >
-      {grind && <GrindPicker grinds={grinds} grind={grind} onChange={setGrind} />}
-      {offers.length > 1 && <PackPicker offers={offers} quantity={quantity} onChange={setQuantity} className="mt-3 lg:mt-6" />}
-      <p className="mt-1.5 flex justify-between gap-x-6 font-body text-[15px] font-semibold text-gold-ink lg:mt-4">
-        <button type="button" onClick={onAddToCart} className={link}>Pôr no carrinho</button>
-        <Link to={`/cafe/${slug}`} className={link}>Conhecer este café</Link>
-      </p>
+      <div data-keep="beside">
+        {grind && <GrindPicker grinds={grinds} grind={grind} onChange={setGrind} />}
+        {offers.length > 1 && <PackPicker offers={offers} quantity={quantity} onChange={setQuantity} className="mt-3 lg:mt-6" />}
+        <p className="mt-1.5 flex justify-between gap-x-6 font-body text-[15px] font-semibold text-gold-ink lg:mt-4">
+          <button type="button" onClick={onAddToCart} className={link}>Pôr no carrinho</button>
+          <Link to={`/cafe/${slug}`} className={link}>Conhecer este café</Link>
+        </p>
+      </div>
     </StepFrame>
   );
 };
