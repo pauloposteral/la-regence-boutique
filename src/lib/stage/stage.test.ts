@@ -3,7 +3,7 @@ import { BoxGeometry, Box3, MeshStandardMaterial, type BufferGeometry } from "th
 import { describe, expect, it, vi } from "vitest";
 import { Crowd } from "./crowd";
 import { bagGeometry, beanGeometry, grainGeometry, moundGeometry, pouchGeometry } from "./geometry";
-import { MAX_PACKS, MOUNDS, beanSpots, dice, groundSpots, moundHeight, packSpots, stagePack, stageRoom, type StagePack } from "./layout";
+import { BEAN_PAINT, GRIND_PAINT, MAX_PACKS, MOUNDS, beanSpots, dice, groundSpots, moundHeight, packSpots, stagePack, stageRoom, type StagePack } from "./layout";
 import { Spring, frameTime, paceWatch } from "./spring";
 
 const mel = stagePack("lr-mel-500g") as StagePack;
@@ -11,9 +11,30 @@ const caramelo = stagePack("lr-caramelo-250g") as StagePack;
 const sizeOf = (geometry: BufferGeometry) => { geometry.computeBoundingBox(); return geometry.boundingBox as Box3; };
 
 describe("os pacotes no palco", () => {
-  it("só os cafés fotografados têm palco, e a arte deles está no site", () => {
+  it("só os cafés fotografados têm palco, e tudo o que eles mostram está pintado no site", () => {
     expect(stagePack("cafe-que-nao-existe")).toBeNull();
     for (const pack of [mel, caramelo]) expect(existsSync(`public${pack.texture}`)).toBe(true);
+    for (const paint of [BEAN_PAINT, ...Object.values(GRIND_PAINT)]) expect(existsSync(`public${paint}`)).toBe(true);
+  });
+
+  it("a frente mostra a frente e as costas mostram as costas, sem espelhar a letra", () => {
+    // Of the painted sheet, each pack has the front and the back in these parts of the width.
+    for (const [geometry, front, back] of [[bagGeometry(), [360 / 1560, 1080 / 1560], [1080 / 1560, 1]], [pouchGeometry(), [0, 0.5], [0.5, 1]]] as const) {
+      const [position, normal, uv] = ["position", "normal", "uv"].map((name) => geometry.getAttribute(name));
+      const seen = { front: [] as [number, number][], back: [] as [number, number][] };
+      for (let i = 0; i < position.count; i++) {
+        if (position.getY(i) < 0.3 || position.getY(i) > 0.8 || Math.abs(normal.getZ(i)) < 0.8) continue;
+        // From behind, the right hand of who looks is at -x.
+        if (normal.getZ(i) > 0) seen.front.push([position.getX(i), uv.getX(i)]); else seen.back.push([-position.getX(i), uv.getX(i)]);
+      }
+      for (const [points, [from, to]] of [[seen.front, front], [seen.back, back]] as const) {
+        expect(points.length).toBeGreaterThan(50);
+        for (const [, u] of points) { expect(u).toBeGreaterThanOrEqual(from - 1e-6); expect(u).toBeLessThanOrEqual(to + 1e-6); }
+        const middle = points.reduce((sum, [, u]) => sum + u, 0) / points.length;
+        expect(points.filter(([x]) => x > 0.05).every(([, u]) => u > middle)).toBe(true);
+        expect(points.filter(([x]) => x < -0.05).every(([, u]) => u < middle)).toBe(true);
+      }
+    }
   });
 
   it.each([1, 2, 3, 4, 5])("com %i, cada pacote tem o seu lugar e todos cabem na câmera", (count) => {
@@ -63,6 +84,12 @@ describe("o café no pé do pacote", () => {
     }
     expect(beanSpots(mel, 1, 0)).toEqual(beanSpots(mel, 1, 0));
     expect(dice(3)()).toBe(dice(3)());
+  });
+
+  it("o grão tem o corte pintado de um lado e as costas do outro", () => {
+    const bean = beanGeometry();
+    const [position, uv] = [bean.getAttribute("position"), bean.getAttribute("uv")];
+    for (let i = 0; i < position.count; i++) if (Math.abs(position.getY(i)) > 0.2) expect(uv.getX(i) < 0.5).toBe(position.getY(i) > 0);
   });
 
   it("grão, pó e monte têm forma inteira", () => {

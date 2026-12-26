@@ -1,10 +1,10 @@
 import {
-  AmbientLight, Color, DirectionalLight, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Texture,
+  AmbientLight, Color, DirectionalLight, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, MirroredRepeatWrapping, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Texture,
 } from "three";
 import type { Grind } from "@/lib/grind";
 import { Crowd } from "./crowd";
 import { bagGeometry, beanGeometry, grainGeometry, moundGeometry, pouchGeometry } from "./geometry";
-import { MAX_PACKS, MOUNDS, MOUND_DEEP, MOUND_WIDE, beanSpots, dice, groundSpots, moundHeight, moundPlace, packSpots, stageRoom, type StagePack } from "./layout";
+import { BEAN_PAINT, GRIND_PAINT, MAX_PACKS, MOUNDS, MOUND_DEEP, MOUND_WIDE, beanSpots, dice, groundSpots, moundHeight, moundPlace, packSpots, stageRoom, type StagePack } from "./layout";
 import { folds, spotTexture, studio } from "./light";
 import { Spring, frameTime, paceWatch } from "./spring";
 
@@ -14,8 +14,14 @@ export interface StageChoice { packs: number; grind: Grind | null }
 /** Where the packs stand inside the canvas, in parts of it: the rest is only room for what falls and jumps. */
 export interface StageFrame { width: number; height: number; left: number; top: number; right: number; bottom: number }
 
-/** Further than this the back of the pack would show, and nobody photographed it. */
-const FURTHEST_TURN = 1.05;
+const TAU = Math.PI * 2;
+
+async function paint(address: string): Promise<Texture> {
+  const texture = await new TextureLoader().loadAsync(address);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
 /** Height where a pack is out of the stage. */
 const AWAY = 1.9;
 /** How long the pack sways after the last touch, in milliseconds. */
@@ -30,6 +36,9 @@ export class PackScene {
   private beans: Crowd;
   private grains: Crowd;
   private mound: Mesh;
+  private powder = new MeshStandardMaterial({ color: 0x3a1d0e, roughness: 1, envMapIntensity: 0.35 });
+  private grit = new MeshStandardMaterial({ color: 0x4a2a17, roughness: 0.95, flatShading: true, envMapIntensity: 0.4 });
+  private powders = new Map<string, Promise<Texture>>();
   private spill: Mesh;
   private heap = { radius: new Spring(0.1, 0.1, 90, 15), /* Slow: it grows while the grains land on it. */ height: new Spring(0, 0, 24, 9.5) };
   private clean: (() => void)[] = [];
@@ -46,17 +55,16 @@ export class PackScene {
   private dead = false;
 
   static async open(canvas: HTMLCanvasElement, pack: StagePack, onSlow: () => void): Promise<PackScene> {
-    const loader = new TextureLoader();
-    const art = await loader.loadAsync(pack.texture);
-    art.colorSpace = SRGBColorSpace;
-    const stage = new PackScene(canvas, pack, art, paceWatch(onSlow));
+    const [art, bean] = await Promise.all([paint(pack.texture), paint(BEAN_PAINT)]);
+    const stage = new PackScene(canvas, pack, art, bean, paceWatch(onSlow));
     // Everything heavy happens before the pack is shown, or its first movement would be a jump.
     stage.renderer.initTexture(art);
+    stage.renderer.initTexture(bean);
     await stage.renderer.compileAsync(stage.scene, stage.camera);
     return stage;
   }
 
-  private constructor(canvas: HTMLCanvasElement, private pack: StagePack, art: Texture, private pace: (ms: number) => void) {
+  private constructor(canvas: HTMLCanvasElement, private pack: StagePack, art: Texture, bean: Texture, private pace: (ms: number) => void) {
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
     this.renderer.setClearColor(0, 0);
     art.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
@@ -68,8 +76,8 @@ export class PackScene {
 
     const bend = folds();
     const foil = new MeshStandardMaterial({
-      map: art, normalMap: bend, normalScale: new Vector2(0.075, 0.075), color: 0xc4c4c4, roughness: 0.36, metalness: 0.45, envMapIntensity: 0.62,
-      // The photo already brings its own light: part of it shines by itself, so the pack keeps the colors of the real one.
+      map: art, normalMap: bend, normalScale: new Vector2(0.09, 0.09), color: 0xc8c8c8, roughness: 0.33, metalness: 0.42, envMapIntensity: 0.5,
+      // Part of the paint shines by itself, so the pack keeps the colors of the real one in any light.
       emissive: 0xffffff, emissiveMap: art, emissiveIntensity: 0.5,
     });
     const shape = pack.shape === "bag" ? bagGeometry() : pouchGeometry();
@@ -87,12 +95,12 @@ export class PackScene {
       this.packs.push({ body, shadow, x: new Spring(0, 0, 90, 15), z: new Spring(0, 0, 90, 15), y: new Spring(AWAY, AWAY, 60, 13), yaw: new Spring(0, 0, 80, 14), press: new Spring(0, 0, 260, 13), here: false, wait: 0 });
     }
 
-    this.beans = new Crowd(beanGeometry(), new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05, envMapIntensity: 0.9 }), 34);
-    this.grains = new Crowd(grainGeometry(), new MeshStandardMaterial({ color: 0x4a2612, roughness: 0.95, flatShading: true, envMapIntensity: 0.45 }), 900);
+    this.beans = new Crowd(beanGeometry(), new MeshStandardMaterial({ map: bean, color: 0xc6a684, roughness: 0.5, envMapIntensity: 0.42 }), 34);
+    this.grains = new Crowd(grainGeometry(), this.grit, 900);
     const tints = new Color();
     const roll = dice(5);
     for (let i = 0; i < 900; i++) this.grains.mesh.setColorAt(i, tints.setScalar(0.45 + roll() ** 2 * 1.5));
-    this.mound = new Mesh(moundGeometry((distance) => moundHeight({ radius: 1, height: 1 }, distance)), new MeshStandardMaterial({ color: 0x3a1d0e, roughness: 1, envMapIntensity: 0.4 }));
+    this.mound = new Mesh(moundGeometry((distance) => moundHeight({ radius: 1, height: 1 }, distance)), this.powder);
     this.spill = new Mesh(floor, shade.clone());
     (this.spill.material as MeshBasicMaterial).opacity = pack.lit ? 0.42 : 0.55;
     this.spill.renderOrder = -1;
@@ -108,7 +116,7 @@ export class PackScene {
     }
     this.half = new Spring(stageRoom(1, pack).half, undefined, 60, 14);
 
-    this.clean.push(() => { shape.dispose(); foil.dispose(); art.dispose(); bend.dispose(); dark.dispose(); shade.dispose(); floor.dispose(); environment.dispose(); this.packs.forEach(({ shadow }) => (shadow.material as MeshBasicMaterial).dispose()); });
+    this.clean.push(() => { shape.dispose(); foil.dispose(); art.dispose(); bean.dispose(); bend.dispose(); dark.dispose(); shade.dispose(); floor.dispose(); environment.dispose(); this.packs.forEach(({ shadow }) => (shadow.material as MeshBasicMaterial).dispose()); });
   }
 
   /** Puts on the stage what the customer chose. The first time everything arrives; after that only the difference moves. */
@@ -151,6 +159,7 @@ export class PackScene {
       this.heap.radius.target = mound.radius;
     }
     this.heap.height.target = mound?.height ?? 0;
+    if (grind && grind !== "graos") void this.pour(grind);
     if (mound) this.spill.position.set(this.mound.position.x, 0.001, this.mound.position.z);
     else this.spill.position.set(packs > 1 ? 0 : this.pack.width * 0.3, 0.001, front + this.pack.depth / 2 + 0.13);
     const center = this.pack.width * 0.5;
@@ -165,6 +174,28 @@ export class PackScene {
       { hop: 0.2, spread: 0.32, time: 0.55 });
   }
 
+  /** The heap receives the painting of its grind. It comes when it is asked for, and the plain brown waits for it. */
+  private async pour(grind: keyof typeof GRIND_PAINT) {
+    try {
+      const wanted = this.powders.get(grind) ?? paint(GRIND_PAINT[grind]);
+      this.powders.set(grind, wanted);
+      const map = await wanted;
+      if (this.dead || this.choice.grind !== grind) return;
+      map.wrapS = map.wrapT = MirroredRepeatWrapping;
+      map.repeat.setScalar(MOUNDS[grind].weave);
+      const first = !this.powder.map;
+      this.powder.map = this.powder.bumpMap = this.grit.map = map;
+      this.powder.color.set(0xcfb8a2);
+      this.grit.color.set(0xcfb8a2);
+      this.powder.bumpScale = 1.4;
+      if (first) this.powder.needsUpdate = this.grit.needsUpdate = true;
+      this.wake();
+    } catch (error) {
+      this.powders.delete(grind);
+      console.error("[palco] a pintura da moagem não veio, fica a cor lisa", error);
+    }
+  }
+
   /** The place for the packs changed: another screen, another size. */
   resize(frame: StageFrame, density: number) {
     this.frameBox = frame;
@@ -176,18 +207,19 @@ export class PackScene {
   /** The finger takes the pack: `by` is how much of the width of the stage it went. */
   drag(byX: number, byY: number) {
     this.held = true;
-    this.turn.target = MathUtils.clamp(this.turn.target + byX * 3.2, -FURTHEST_TURN, FURTHEST_TURN);
+    this.turn.target += byX * 3.4;
     this.nod.target = MathUtils.clamp(this.nod.target + byY * 0.8, -0.16, 0.22);
     this.wake();
   }
   /** The mouse passes near: the pack looks at it. Values from -1 to 1. */
   look(x: number, y: number) {
     if (this.held) return;
-    this.turn.target = x * 0.42;
+    this.turn.target = Math.round(this.turn.value / TAU) * TAU + x * 0.42;
     this.nod.target = y * 0.09;
     this.wake();
   }
-  release() { this.held = false; this.turn.target = 0; this.nod.target = 0; this.wake(); }
+  /** The pack goes back to its front by the shortest way, also after a whole turn. */
+  release() { this.held = false; this.turn.target = Math.round(this.turn.value / TAU) * TAU; this.nod.target = 0; this.wake(); }
 
   /** A touch: the pack is pressed and the coffee jumps. */
   tap() {
@@ -254,7 +286,8 @@ export class PackScene {
       if (!body.visible) return;
       const press = pack.press.value;
       body.position.set(pack.x.value, pack.y.value, pack.z.value);
-      body.rotation.set(this.nod.value * (i ? 0.5 : 1), this.pack.rest + pack.yaw.value + (this.turn.value + sway) * (i ? 0.55 : 1), 0, "YXZ");
+      // Only the one in front turns all the way around. The others lean after it, or they would go through each other.
+      body.rotation.set(this.nod.value * (i ? 0.5 : 1), this.pack.rest + pack.yaw.value + (i ? Math.sin(this.turn.value) * 0.55 : this.turn.value) + sway, 0, "YXZ");
       body.scale.set(1 - press * 0.45, 1 + press, 1 - press * 0.45);
       const far = MathUtils.clamp(pack.y.value, 0, 1);
       shadow.position.set(pack.x.value + 0.02, 0.0015 + i * 0.0004, pack.z.value + 0.01);
@@ -295,6 +328,7 @@ export class PackScene {
     this.clean.forEach((run) => run());
     this.beans.dispose(); this.grains.dispose();
     for (const part of [this.mound, this.spill]) { part.geometry.dispose(); (part.material as MeshStandardMaterial | MeshBasicMaterial).dispose(); }
+    this.powders.forEach((texture) => { texture.then((map) => map.dispose()).catch(() => undefined); });
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }

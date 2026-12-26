@@ -18,8 +18,8 @@ export interface StagePack {
 
 /** The coffees that were photographed well enough to stand here in three dimensions. */
 const STAGE: Record<string, StagePack> = {
-  "lr-caramelo-250g": { shape: "pouch", texture: "/images/palco/caramelo.webp", width: 0.656, depth: 0.3, apart: 0.46, lit: true, rest: 0 },
-  "lr-mel-500g": { shape: "bag", texture: "/images/palco/mel.webp", width: 0.34, depth: 0.23, apart: 0.72, rest: -0.3 },
+  "lr-caramelo-250g": { shape: "pouch", texture: "/images/palco/caramelo-v2.webp", width: 0.656, depth: 0.3, apart: 0.46, lit: true, rest: 0 },
+  "lr-mel-500g": { shape: "bag", texture: "/images/palco/mel-v2.webp", width: 0.34, depth: 0.23, apart: 0.72, rest: -0.3 },
 };
 export const stagePack = (slug: string): StagePack | null => STAGE[slug] ?? null;
 
@@ -53,14 +53,20 @@ export const stageRoom = (count: number, pack: Pick<StagePack, "width" | "apart"
 export const MOUND_WIDE = 1.2;
 export const MOUND_DEEP = 0.85;
 
-export interface Mound { /** Half size of a grain. */ grain: number; grains: number; radius: number; height: number }
+export interface Mound { /** Half size of a grain. */ grain: number; grains: number; radius: number; height: number; /** How many times its painting repeats over the heap, so the painted grains have the size of the loose ones. */ weave: number }
+
+/** The paint of the beans (its two sides, next to each other) and of each grind, seen from above. */
+export const BEAN_PAINT = "/images/palco/grao.webp";
+export const GRIND_PAINT: Record<Exclude<Grind, "graos">, string> = {
+  grossa: "/images/palco/po-perto.webp", media: "/images/palco/po.webp", fina: "/images/palco/po.webp", extra_fina: "/images/palco/po.webp",
+};
 
 /** What each grind looks like: the same coffee, in smaller and smaller grains. A bean is 1 cm; the pack has 22. */
 export const MOUNDS: Record<Exclude<Grind, "graos">, Mound> = {
-  grossa: { grain: 0.0082, grains: 900, radius: 0.165, height: 0.08 },
-  media: { grain: 0.0056, grains: 900, radius: 0.16, height: 0.09 },
-  fina: { grain: 0.0036, grains: 900, radius: 0.152, height: 0.1 },
-  extra_fina: { grain: 0.0023, grains: 800, radius: 0.145, height: 0.108 },
+  grossa: { grain: 0.0082, grains: 900, radius: 0.165, height: 0.08, weave: 0.7 },
+  media: { grain: 0.0056, grains: 900, radius: 0.16, height: 0.09, weave: 0.75 },
+  fina: { grain: 0.0036, grains: 900, radius: 0.152, height: 0.1, weave: 1.5 },
+  extra_fina: { grain: 0.0023, grains: 800, radius: 0.145, height: 0.108, weave: 2.8 },
 };
 
 /** The same "random" numbers every time, so the heap does not change shape when the page is drawn again. */
