@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Produto } from "@/hooks/useProdutos";
 import BrewPanel from "./BrewPanel";
 import ClubPanel from "./ClubPanel";
+import HeroFilm from "./HeroFilm";
 import OfferTiles from "./OfferTiles";
 
 const state = vi.hoisted(() => ({ data: [] as unknown[], isLoading: false }));
@@ -18,6 +19,14 @@ const show = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
 beforeEach(() => {
   state.isLoading = false;
   state.data = [coffee({}), coffee({ id: "2", nome: "LR Mel 500 g", slug: "lr-mel-500g", preco: 79.9 })];
+});
+
+describe("HeroFilm", () => {
+  // Paulo, 26/12/2026: the plate "La Regence Roasters" was cut on the phone. It is at the top of the film, so the film hangs from the top.
+  it("should hang from the top, where the plate of the roaster is", () => {
+    const { container } = show(<HeroFilm />);
+    expect(container.querySelector("picture img")).toHaveClass("object-top");
+  });
 });
 
 describe("OfferTiles", () => {
