@@ -47,13 +47,14 @@ const Deck = ({ label, panels, tone = "page", className, computer, everywhere = 
     if (list) list.scrollTo?.({ left: index * list.clientWidth, behavior: how });
   };
 
-  // Every panel has its own address: a link can open the store on any of them.
+  // Every panel has its own address: a link can open the store on any of them, even one that only comes with the coffees.
+  const asked = panels.findIndex((panel) => panel.id === hash.slice(1));
   useEffect(() => {
-    const index = panels.findIndex((panel) => panel.id === hash.slice(1));
-    if (index >= 0) goTo(index, opened.current ? undefined : "auto");
+    if (asked < 0) return;
+    goTo(asked, opened.current ? undefined : "auto");
     opened.current = true;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- WHY: only the address moves the deck; the panels are remade at every render.
-  }, [hash, key]);
+    // WHY the key: the same link pressed again brings the panel back after a swipe.
+  }, [asked, key]);
 
   const follow = () => {
     const list = track.current;
