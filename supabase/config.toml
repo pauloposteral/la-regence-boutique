@@ -45,6 +45,9 @@ verify_jwt = true
 [functions.pdv-loja]
 verify_jwt = false
 
+[functions.loja-dono]
+verify_jwt = false
+
 [functions.tiao-chat]
 verify_jwt = false
 

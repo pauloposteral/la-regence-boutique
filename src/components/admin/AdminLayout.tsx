@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   LayoutDashboard, Package, ShoppingCart, Tag, Image, FolderTree,
-  Users, FileText, Coffee, Menu, X, LogOut, ChevronRight, Layers, Clock, Truck, MonitorPlay, Mail,
+  Users, FileText, Coffee, Menu, X, LogOut, ChevronRight, Layers, Clock, Truck, MonitorPlay, Mail, Calculator,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +19,7 @@ const NAV_ITEMS = [
   { to: "/admin/produtos", icon: Package, label: "Produtos" },
   { to: "/admin/pedidos", icon: ShoppingCart, label: "Pedidos", badgeKey: "pendingOrders" as const },
   { to: "/admin/categorias", icon: FolderTree, label: "Categorias" },
+  { to: "/admin/precos", icon: Calculator, label: "Preços" },
   { to: "/admin/cupons", icon: Tag, label: "Cupons" },
   { to: "/admin/frete-gratis", icon: Truck, label: "Frete Grátis" },
   { to: "/admin/banners", icon: Image, label: "Banners" },
@@ -35,6 +36,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   "/admin/produtos": "Produtos",
   "/admin/pedidos": "Pedidos",
   "/admin/categorias": "Categorias",
+  "/admin/precos": "Preços",
   "/admin/cupons": "Cupons",
   "/admin/frete-gratis": "Frete Grátis",
   "/admin/banners": "Banners",

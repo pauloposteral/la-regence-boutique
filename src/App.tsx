@@ -51,6 +51,7 @@ const AdminClientes = lazy(() => import("./pages/admin/AdminClientes"));
 const AdminBlog = lazy(() => import("./pages/admin/AdminBlog"));
 const AdminCollections = lazy(() => import("./pages/admin/AdminCollections"));
 const AdminNovidades = lazy(() => import("./pages/admin/AdminNovidades"));
+const AdminPrecos = lazy(() => import("./pages/admin/AdminPrecos"));
 const AdminFreteGratis = lazy(() => import("./pages/admin/AdminFreteGratis"));
 
 const LazyPolitica = lazy(() => import("./pages/InstitucionalPages").then(m => ({ default: m.PoliticaPrivacidadePage })));
@@ -149,6 +150,7 @@ const App = () => (
                     <Route path="categorias" element={<AdminCategorias />} />
                     <Route path="cupons" element={<AdminCupons />} />
                     <Route path="frete-gratis" element={<AdminFreteGratis />} />
+                    <Route path="precos" element={<AdminPrecos />} />
                     <Route path="banners" element={<AdminBanners />} />
                     <Route path="assinaturas" element={<AdminAssinaturas />} />
                     <Route path="clientes" element={<AdminClientes />} />
