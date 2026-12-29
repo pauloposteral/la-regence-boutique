@@ -16,7 +16,7 @@ const QuickBuy = () => {
   const { request, arrivedByLink, settle } = quickBuy;
   // The window keeps its last coffee while it slides away.
   const [shown, setShown] = useState(request);
-  if (request && (request.slug !== shown?.slug || request.grind !== shown.grind || request.packs !== shown.packs)) setShown(request);
+  if (request && (request.slug !== shown?.slug || request.grind !== shown.grind || request.weight !== shown.weight || request.packs !== shown.packs)) setShown(request);
 
   const settled = useRef("");
   useEffect(() => {

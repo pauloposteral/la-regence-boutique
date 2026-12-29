@@ -7,6 +7,18 @@ describe("quick purchase address", () => {
     expect(search).toBe("?torra=media&comprar=lr-caramelo-250g&moagem=media&pacotes=3");
     expect(readQuickBuy(new URLSearchParams(search))).toEqual({ slug: "lr-caramelo-250g", grind: "media", packs: 3 });
   });
+  it("should round-trip grams, replace a previous weight and leave other page filters intact", () => {
+    const request = { slug: "cafe-teste", grind: "media", weight: 500, packs: 2 } as const;
+    const search = quickBuySearch("?torra=media&comprar=cafe-teste&peso=250", request);
+    expect(readQuickBuy(new URLSearchParams(search))).toEqual(request);
+    expect(withoutQuickBuy(search)).toBe("?torra=media");
+    expect(quickBuySearch(search, { slug: "carrinho" })).toBe("?torra=media&comprar=carrinho");
+  });
+  it("should ignore malformed, non-positive or unsafe gram values", () => {
+    for (const value of ["", "0", "-500", "500.5", "500g", "5e2", "9007199254740993"]) {
+      expect(readQuickBuy(new URLSearchParams(`comprar=cafe-teste&peso=${value}`))).toEqual({ slug: "cafe-teste", grind: null, packs: 1 });
+    }
+  });
   it("should ignore a strange quantity or grind written by hand", () => {
     expect(readQuickBuy(new URLSearchParams("comprar=lr-mel-500g&moagem=po&pacotes=-4"))).toEqual({ slug: "lr-mel-500g", grind: null, packs: 1 });
     expect(readQuickBuy(new URLSearchParams("comprar=../admin"))).toBeNull();

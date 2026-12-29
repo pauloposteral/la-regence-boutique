@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { shippingSelection, type CheckoutForm, type UpdateForm } from "@/components/checkout/types";
 import type { PayMethod, PayOffer } from "@/components/quickbuy/PayStep";
 import type { CartItem } from "@/contexts/CartContext";
-import { useAuth } from "@/hooks/useAuth";
 import { productQuery } from "@/hooks/useProdutos";
 import { useShippingQuote, type CouponPreview } from "@/hooks/useShippingQuote";
 import { trackBeginCheckout } from "@/lib/analytics";
@@ -25,6 +24,7 @@ export interface AppliedCoupon { code: string; type: "desconto" | "frete_gratis"
 export interface OpenPayment { payment: PixInside | CardInside; orderId: string; method: PayMethod; total: number }
 
 interface QuickPurchase {
+  ownerId?: string;
   items: CartItem[];
   /** Applied in the cart; the quick purchase of one coffee has none. */
   coupon?: AppliedCoupon | null;
@@ -39,8 +39,12 @@ interface QuickPurchase {
 }
 
 /** Shipping and total of each way of paying, and the payment itself. The server checks all of it again. */
-export function useQuickPurchase({ items, coupon = null, onCoupon = nothing, again, form, update, quoting, remember }: QuickPurchase) {
-  const { user } = useAuth();
+export function useQuickPurchase({ ownerId, items, coupon = null, onCoupon = nothing, again, form, update, quoting, remember }: QuickPurchase) {
+  const active = useRef(true);
+  useLayoutEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const queries = useQueryClient();
   const [paying, setPaying] = useState<PayMethod | null>(null);
   const [open, setOpen] = useState<OpenPayment | null>(null);
@@ -72,27 +76,30 @@ export function useQuickPurchase({ items, coupon = null, onCoupon = nothing, aga
     const { option, total } = offers[method];
     if (paying || !option || total === null) return;
     const order = { ...form, ...shippingSelection(option), metodoPagamento: method };
-    const purchase = JSON.stringify([items.map((item) => [item.produtoId, item.varianteId, item.quantidade]), order, coupon?.code ?? null, total]);
+    const purchase = JSON.stringify([ownerId ?? null, items.map((item) => [item.produtoId, item.varianteId, item.quantidade]), order, coupon?.code ?? null, total]);
     const made = method === "pix" && inside ? pixOf(purchase) : null;
     if (made) { setOpen({ ...made, method, total }); return; }
     setPaying(method);
     try {
       trackBeginCheckout(total, items.map((item) => ({ id: item.produtoId, name: item.nome, price: item.precoPromocional ?? item.preco, quantity: item.quantidade })));
       const answer = await requestPayment({ items, form: order, coupon: coupon?.code ?? null, total, inside });
+      if (!active.current) return;
       if (answer.status === "changed") {
         toast.error(`O total confirmado é ${formatBRL(answer.total)}. Confira antes de pagar.`);
         await Promise.all(items.map((item) => queries.invalidateQueries({ queryKey: productQuery(item.slug).queryKey })));
+        if (!active.current) return;
         card.refresh();
         pix.refresh();
         setPaying(null);
         return;
       }
       if (answer.orderId && again) keepQuickOrder(answer.orderId, again);
-      if (remember) rememberCustomer(order, "device");
-      else forgetCustomer();
-      rememberCustomer(order, "visit");
-      rememberCep(order.cep.replace(/\D/g, ""));
-      if (user) await saveAddress(user.id, order);
+      if (remember) rememberCustomer(order, "device", ownerId);
+      else forgetCustomer(ownerId);
+      rememberCustomer(order, "visit", ownerId);
+      if (!ownerId) rememberCep(order.cep.replace(/\D/g, ""));
+      if (ownerId) await saveAddress(ownerId, order);
+      if (!active.current) return;
       if (answer.status === "inside") {
         if (answer.payment.kind === "pix") keepPix(purchase, { payment: answer.payment, orderId: answer.orderId });
         setOpen({ payment: answer.payment, orderId: answer.orderId, method, total });
@@ -102,8 +109,11 @@ export function useQuickPurchase({ items, coupon = null, onCoupon = nothing, aga
       window.location.href = answer.url;
       // The button stays busy until the payment page takes the place of this one.
     } catch (cause: unknown) {
+      if (!active.current) return;
       console.error("[compra rápida] pagamento", cause);
-      toast.error(await serverReason(cause, "O pagamento não abriu. Tente de novo ou fale com a gente no WhatsApp."));
+      const message = await serverReason(cause, "O pagamento não abriu. Tente de novo ou fale com a gente no WhatsApp.");
+      if (!active.current) return;
+      toast.error(message);
       setPaying(null);
     }
   };

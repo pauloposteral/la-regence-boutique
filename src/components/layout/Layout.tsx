@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
 import BottomNav from "./BottomNav";
-import CartDrawer from "@/components/cart/CartDrawer";
+import DeferredCart from "./DeferredCart";
 import PWAInstallPrompt from "./PWAInstallPrompt";
 import TiaoGuide from "@/components/tiao/TiaoGuide";
 import CookieBanner from "./CookieBanner";
@@ -42,7 +42,7 @@ const Layout = ({ children, actionBar = false }: LayoutProps) => {
       </main>
       <Footer />
       <TiaoGuide />
-      <CartDrawer />
+      <DeferredCart />
       {!actionBar && <BottomNav />}
       <PWAInstallPrompt buying={actionBar} />
       <CookieBanner />

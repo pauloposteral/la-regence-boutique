@@ -26,7 +26,7 @@ const ChooseStep = ({ choice, slug, onNext, onAddToCart }: ChooseStepProps) => {
       footer={
         <div data-keep="beside" className="flex items-center gap-3">
           <QuantityStepper quantity={quantity} stock={stock} onChange={setQuantity} />
-          <Button type="submit" size="lg" className="flex-1 px-4 text-[17px]"><span className="hidden min-[360px]:inline">Comprar</span> <span className="tabular-nums">{formatBRL(unitPrice * quantity)}</span> <ArrowRight /></Button>
+          <Button type="submit" size="lg" className="flex-1 px-4 text-[17px]"><span className="sr-only min-[360px]:not-sr-only">Comprar</span> <span className="tabular-nums">{formatBRL(unitPrice * quantity)}</span> <ArrowRight /></Button>
         </div>
       }
     >

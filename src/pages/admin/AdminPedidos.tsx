@@ -1,3 +1,4 @@
+import { safeTrackingUrl } from "@/lib/trackingUrl";
 import type { Tables } from "@/integrations/supabase/types";
 import { GRIND_LABELS, type Grind } from "@/lib/grind";
 import { readReport, storeDay, storeZone, matchesOrder, salesSummary, shippingLabel } from "@/lib/adminOrders";
@@ -158,6 +159,11 @@ const AdminPedidos = () => {
       toast.error("Informe transportadora e código de rastreio");
       return;
     }
+    const trackingLink = safeTrackingUrl(urlRastreio);
+    if (urlRastreio.trim() && !trackingLink) {
+      toast.error("Confira o link da transportadora. Use um endereço https:// completo ou deixe o campo vazio.");
+      return;
+    }
     setShipping(true);
     try {
       const { data, error } = await supabase.functions.invoke("order-ship", {
@@ -165,7 +171,7 @@ const AdminPedidos = () => {
           pedidoId: shipOrder.id,
           transportadora: transportadora.trim(),
           codigoRastreio: codigoRastreio.trim(),
-          urlRastreio: urlRastreio.trim(),
+          urlRastreio: trackingLink ?? "",
         },
       });
       if (error) throw error;
