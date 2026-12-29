@@ -11,11 +11,14 @@ export type ProductWithVariants = Produto & { variantes: ProductVariant[] };
 const GRIND_ORDER = Object.keys(GRIND_LABELS) as Grind[];
 
 /** The grind, the size and the quantity of one coffee, with the price and the stock that go with them. */
-export function useProductChoice(product: ProductWithVariants, start: { grind?: Grind | null; packs?: number } = {}) {
-  const variants = product.variantes;
+export function useProductChoice(product: ProductWithVariants, start: { grind?: Grind | null; weight?: number | null; packs?: number } = {}) {
+  // A quick-buy link fixes the pack size. A grind change must never substitute another size.
+  const variants = useMemo(() => start.weight == null
+    ? product.variantes
+    : product.variantes.filter((v) => v.peso === start.weight), [product.variantes, start.weight]);
   const grinds = useMemo(() => GRIND_ORDER.filter((grind) => variants.some((v) => v.moagem === grind)), [variants]);
   const [chosenGrind, setGrind] = useState<Grind | null>(start.grind ?? null);
-  const [chosenWeight, setWeight] = useState<number | null>(null);
+  const [chosenWeight, setWeight] = useState<number | null>(start.weight ?? null);
   const [wanted, setQuantity] = useState(start.packs ?? 1);
 
   const grind = chosenGrind && grinds.includes(chosenGrind) ? chosenGrind : grinds[0] ?? null;

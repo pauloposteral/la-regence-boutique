@@ -8,6 +8,8 @@ import { grindFromParam, type Grind } from "./grind";
 export interface QuickBuyRequest {
   slug: string;
   grind?: Grind | null;
+  /** Grams of one pack. The matching catalogue variant supplies the price and stock. */
+  weight?: number | null;
   packs?: number;
 }
 
@@ -15,22 +17,29 @@ export interface QuickBuyRequest {
 export const CART_SLUG = "carrinho";
 export const CART_LINK = `/?comprar=${CART_SLUG}`;
 
-const PARAMS = ["comprar", "moagem", "pacotes"] as const;
+const PARAMS = ["comprar", "moagem", "peso", "pacotes"] as const;
 const ORDER_KEY = "lr-compra-rapida";
 
-export function quickBuySearch(current: string, { slug, grind, packs }: QuickBuyRequest): string {
+export function quickBuySearch(current: string, { slug, grind, weight, packs }: QuickBuyRequest): string {
   const params = new URLSearchParams(withoutQuickBuy(current));
   params.set("comprar", slug);
   if (grind) params.set("moagem", grind);
+  if (slug !== CART_SLUG && weight != null && Number.isSafeInteger(weight) && weight > 0) params.set("peso", String(weight));
   if (packs) params.set("pacotes", String(packs));
   return `?${params}`;
 }
 
-export function readQuickBuy(params: URLSearchParams): { slug: string; grind: Grind | null; packs: number } | null {
+export function readQuickBuy(params: URLSearchParams): { slug: string; grind: Grind | null; weight?: number; packs: number } | null {
   const slug = params.get("comprar") ?? "";
   if (!/^[a-z0-9-]{2,120}$/.test(slug)) return null;
+  const grams = params.get("peso") ?? "";
+  const weight = Number(grams);
   const packs = Number(params.get("pacotes"));
-  return { slug, grind: grindFromParam(params.get("moagem")), packs: Number.isInteger(packs) && packs >= 1 ? Math.min(packs, MAX_ITEM_QUANTITY) : 1 };
+  return {
+    slug, grind: grindFromParam(params.get("moagem")),
+    ...(slug !== CART_SLUG && /^[1-9]\d*$/.test(grams) && Number.isSafeInteger(weight) ? { weight } : {}),
+    packs: Number.isInteger(packs) && packs >= 1 ? Math.min(packs, MAX_ITEM_QUANTITY) : 1,
+  };
 }
 
 export function withoutQuickBuy(search: string): string {

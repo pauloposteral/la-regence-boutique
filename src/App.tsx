@@ -1,7 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, useLocation } from "react-router-dom";
 import { CartProvider } from "@/contexts/CartContext";
@@ -110,72 +108,69 @@ function BasketsShortcut() {
 const App = () => (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
-        <TooltipProvider>
-          <Toaster />
           {/* At the top: at the bottom it covered the button that finishes the purchase. */}
-          <Sonner position="top-center" />
-          <BrowserRouter>
-            <ErrorBoundary>
-              <Suspense fallback={<Loading />}>
-                <PageTurner pages={TURNING} ahead={AHEAD}>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/pagina-inicial" element={<LegacyEntrance to="/" />} />
-                  <Route path="/cesta" element={<BasketsShortcut />} />
-                  <Route path="/cestas" element={<BasketsShortcut />} />
-                  <Route path="/categoria-produto/cafes-tradicionais" element={<LegacyEntrance to="/cafes" />} />
-                  <Route path="/video" element={<VideoPage />} />
-                  <Route path="/video/enviar" element={<VideoUploadPage />} />
-                  <Route path="/cafes" element={<CafesPage />} />
-                  <Route path="/cafe/:slug" element={<ProdutoPage />} />
-                  {/* The address the e-mails know. The purchase now happens in a window over the store. */}
-                  <Route path="/checkout" element={<Navigate replace to={CART_LINK} />} />
-                  <Route path="/auth" element={<AuthPage />} />
-                  <Route path="/reset-password" element={<ResetPasswordPage />} />
-                  <Route path="/conta" element={<ProtectedRoute><ContaPage /></ProtectedRoute>} />
-                  <Route path="/assinatura" element={<AssinaturaPage />} />
-                  <Route path="/assinatura/sucesso" element={<AssinaturaSucessoPage />} />
-                  <Route path="/assinatura/endereco" element={<AssinaturaEnderecoPage />} />
-                  <Route path="/blog" element={<BlogPage />} />
-                  <Route path="/blog/:slug" element={<BlogPostPage />} />
-                  <Route path="/sobre" element={<SobrePage />} />
-                  {/* The Tião asks the same questions the old quiz did, so its address opens him. */}
-                  <Route path="/quiz" element={<Navigate replace to="/cafes?tiao=cafe" />} />
-                  <Route path="/pagamento-sucesso" element={<PagamentoSucessoPage />} />
-                  <Route path="/pagamento-erro" element={<PagamentoErroPage />} />
-                  <Route path="/rastreio" element={<RastreioPage />} />
-                  <Route path="/favoritos" element={<FavoritosPage />} />
-                  <Route path="/faq" element={<FAQPage />} />
-                  <Route path="/comparar" element={<LegacyEntrance to="/cafes" />} />
-                  <Route path="/newsletter/confirmar" element={<NewsletterConfirmPage />} />
-                  <Route path="/newsletter/sair" element={<NewsletterLeavePage />} />
-                  <Route path="/contato" element={<LazyContato />} />
-                  <Route path="/politica-privacidade" element={<LazyPolitica />} />
-                  <Route path="/termos" element={<LazyTermos />} />
-                  <Route path="/frete" element={<LazyFrete />} />
-                  <Route path="/trocas" element={<LazyTrocas />} />
-                  <Route path="/rastreamento" element={<RastreioPage />} />
-                  <Route path="/admin" element={<AdminLayout />}>
-                    <Route index element={<AdminDashboard />} />
-                    <Route path="produtos" element={<AdminProdutos />} />
-                    <Route path="pedidos" element={<AdminPedidos />} />
-                    <Route path="categorias" element={<AdminCategorias />} />
-                    <Route path="cupons" element={<AdminCupons />} />
-                    <Route path="frete-gratis" element={<AdminFreteGratis />} />
-                    <Route path="precos" element={<AdminPrecos />} />
-                    <Route path="banners" element={<AdminBanners />} />
-                    <Route path="assinaturas" element={<AdminAssinaturas />} />
-                    <Route path="clientes" element={<AdminClientes />} />
-                    <Route path="blog" element={<AdminBlog />} />
-                    <Route path="novidades" element={<AdminNovidades />} />
-                    <Route path="colecoes" element={<AdminCollections />} />
-                  </Route>
-                  <Route path="*" element={<NotFound />} />
-                </PageTurner>
-              </Suspense>
-              <QuickBuy />
-            </ErrorBoundary>
-          </BrowserRouter>
-        </TooltipProvider>
+        <Sonner position="top-center" />
+        <BrowserRouter>
+          <ErrorBoundary>
+            <Suspense fallback={<Loading />}>
+              <PageTurner pages={TURNING} ahead={AHEAD}>
+                <Route path="/" element={<Index />} />
+                <Route path="/pagina-inicial" element={<LegacyEntrance to="/" />} />
+                <Route path="/cesta" element={<BasketsShortcut />} />
+                <Route path="/cestas" element={<BasketsShortcut />} />
+                <Route path="/categoria-produto/cafes-tradicionais" element={<LegacyEntrance to="/cafes" />} />
+                <Route path="/video" element={<VideoPage />} />
+                <Route path="/video/enviar" element={<VideoUploadPage />} />
+                <Route path="/cafes" element={<CafesPage />} />
+                <Route path="/cafe/:slug" element={<ProdutoPage />} />
+                {/* The address the e-mails know. The purchase now happens in a window over the store. */}
+                <Route path="/checkout" element={<Navigate replace to={CART_LINK} />} />
+                <Route path="/auth" element={<AuthPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/conta" element={<ProtectedRoute><ContaPage /></ProtectedRoute>} />
+                <Route path="/assinatura" element={<AssinaturaPage />} />
+                <Route path="/assinatura/sucesso" element={<AssinaturaSucessoPage />} />
+                <Route path="/assinatura/endereco" element={<AssinaturaEnderecoPage />} />
+                <Route path="/blog" element={<BlogPage />} />
+                <Route path="/blog/:slug" element={<BlogPostPage />} />
+                <Route path="/sobre" element={<SobrePage />} />
+                {/* The Tião asks the same questions the old quiz did, so its address opens him. */}
+                <Route path="/quiz" element={<Navigate replace to="/cafes?tiao=cafe" />} />
+                <Route path="/pagamento-sucesso" element={<PagamentoSucessoPage />} />
+                <Route path="/pagamento-erro" element={<PagamentoErroPage />} />
+                <Route path="/rastreio" element={<RastreioPage />} />
+                <Route path="/favoritos" element={<FavoritosPage />} />
+                <Route path="/faq" element={<FAQPage />} />
+                <Route path="/comparar" element={<LegacyEntrance to="/cafes" />} />
+                <Route path="/newsletter/confirmar" element={<NewsletterConfirmPage />} />
+                <Route path="/newsletter/sair" element={<NewsletterLeavePage />} />
+                <Route path="/contato" element={<LazyContato />} />
+                <Route path="/politica-privacidade" element={<LazyPolitica />} />
+                <Route path="/termos" element={<LazyTermos />} />
+                <Route path="/frete" element={<LazyFrete />} />
+                <Route path="/trocas" element={<LazyTrocas />} />
+                <Route path="/rastreamento" element={<RastreioPage />} />
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<AdminDashboard />} />
+                  <Route path="produtos" element={<AdminProdutos />} />
+                  <Route path="pedidos" element={<AdminPedidos />} />
+                  <Route path="categorias" element={<AdminCategorias />} />
+                  <Route path="cupons" element={<AdminCupons />} />
+                  <Route path="frete-gratis" element={<AdminFreteGratis />} />
+                  <Route path="precos" element={<AdminPrecos />} />
+                  <Route path="banners" element={<AdminBanners />} />
+                  <Route path="assinaturas" element={<AdminAssinaturas />} />
+                  <Route path="clientes" element={<AdminClientes />} />
+                  <Route path="blog" element={<AdminBlog />} />
+                  <Route path="novidades" element={<AdminNovidades />} />
+                  <Route path="colecoes" element={<AdminCollections />} />
+                </Route>
+                <Route path="*" element={<NotFound />} />
+              </PageTurner>
+            </Suspense>
+            <QuickBuy />
+          </ErrorBoundary>
+        </BrowserRouter>
       </CartProvider>
     </QueryClientProvider>
 );

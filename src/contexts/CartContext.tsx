@@ -40,12 +40,24 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_KEY = "laregence_cart";
+// The old laregence_cart array mixed guests and accounts. Its owner cannot be inferred.
+// Only guests may use this new key, even before the initial auth check completes.
+const GUEST_CART_KEY = "laregence_cart_guest_v2";
 const getKey = (produtoId: string, varianteId?: string) => `${produtoId}-${varianteId || "default"}`;
+
+function readGuestCart() {
+  try { return localStorage.getItem(GUEST_CART_KEY); }
+  catch { return null; }
+}
+
+function removeGuestCart() {
+  try { localStorage.removeItem(GUEST_CART_KEY); }
+  catch { /* Storage may be blocked. */ }
+}
 
 function loadCartFromStorage(): CartItem[] {
   try {
-    const stored = localStorage.getItem(CART_STORAGE_KEY);
+    const stored = readGuestCart();
     return stored ? sanitizeCartItems<CartItem>(JSON.parse(stored)) : [];
   } catch {
     return [];
@@ -59,22 +71,44 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [desconto, setDesconto] = useState(0);
   const [cupomTipo, setCupomTipo] = useState<"desconto" | "frete_gratis" | null>(null);
   const userIdRef = useRef<string | null>(null);
+  const [owner, setOwner] = useState<string | null>(null);
+  const pendingGuest = useRef<string | null>(null);
   const remoteLoadedRef = useRef(false);
+  const activeReadVersion = useRef<number | null>(null);
   const syncVersion = useRef(0);
+  const invalidateSync = useCallback(() => ++syncVersion.current, []);
   const clearedSnapshot = useRef<CartItem[] | null>(null);
 
-  // Persist to localStorage
+  // Check the owner of this render as well as auth, which may already have changed.
   useEffect(() => {
-    try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items)); }
+    if (owner || userIdRef.current) return;
+    if (!items.length) return removeGuestCart();
+    try { localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items)); }
     catch { /* Private browsing or a full quota: keep the cart in memory. */ }
-  }, [items]);
+  }, [owner, items]);
 
   // === Cross-device sync ===
+  const readAccountCart = useCallback(async (uid: string, version: number) => {
+    if (activeReadVersion.current === version) return;
+    activeReadVersion.current = version;
+    try {
+      const { data, error } = await supabase.from("carts").select("items").eq("user_id", uid).maybeSingle();
+      // An unreadable cart is not empty. Never push a local snapshot over it.
+      if (error || version !== syncVersion.current || (data && !Array.isArray(data.items))) return;
+      const remote = sanitizeCartItems<CartItem>(data?.items ?? []);
+      remoteLoadedRef.current = true;
+      setItems(local => version === syncVersion.current ? mergeCarts<CartItem>(remote, local) : local);
+    } catch { /* Keep edits in memory until a successful read. */ }
+    finally {
+      if (activeReadVersion.current === version) activeReadVersion.current = null;
+    }
+  }, []);
+
   // Merge local + remote on login, then push every change.
   useEffect(() => {
     let disposed = false;
     let authEvent = false;
-    const switchUser = async (uid: string | null) => {
+    const switchUser = (uid: string | null) => {
       if (disposed || uid === userIdRef.current) return;
       // Only merge an anonymous cart on login. A previous account owns its own items.
       if (userIdRef.current) {
@@ -83,67 +117,80 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setCupom(null);
         setCupomTipo(null);
         setDesconto(0);
-        try { localStorage.removeItem(CART_STORAGE_KEY); } catch { /* Storage may be blocked. */ }
+        pendingGuest.current = null;
+        removeGuestCart();
+      } else {
+        // Retain the original guest snapshot if the account read or write fails.
+        pendingGuest.current = readGuestCart();
       }
-      const version = ++syncVersion.current;
+      const version = invalidateSync();
       userIdRef.current = uid;
+      setOwner(uid);
       remoteLoadedRef.current = false;
-      if (!uid) return;
-      try {
-        const { data, error } = await supabase.from("carts").select("items").eq("user_id", uid).maybeSingle();
-        // An unreadable cart is not empty. Never push a local snapshot over it.
-        if (disposed || error || version !== syncVersion.current || (data && !Array.isArray(data.items))) return;
-        const remote = sanitizeCartItems<CartItem>(data?.items ?? []);
-        remoteLoadedRef.current = true;
-        setItems(local => !disposed && version === syncVersion.current ? mergeCarts<CartItem>(remote, local) : local);
-      } catch { /* Stay local until the next successful login. */ }
+      clearedSnapshot.current = null;
+      if (uid) void readAccountCart(uid, version);
     };
 
-    const initial = syncVersion.current;
     void supabase.auth.getSession().then(({ data }) => {
-      if (!authEvent && initial === syncVersion.current) void switchUser(data.session?.user?.id ?? null);
+      if (!authEvent) switchUser(data.session?.user?.id ?? null);
     }).catch(() => { /* Stay local while offline. */ });
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       authEvent = true;
-      void switchUser(session?.user?.id ?? null);
+      switchUser(session?.user?.id ?? null);
     });
     return () => {
       disposed = true;
+      invalidateSync();
       userIdRef.current = null;
       remoteLoadedRef.current = false;
       sub.subscription.unsubscribe();
     };
-  }, []);
+  }, [invalidateSync, readAccountCart]);
 
   // Push items to remote whenever they change (debounced)
   useEffect(() => {
-    const uid = userIdRef.current;
-    if (!uid || !remoteLoadedRef.current || items === clearedSnapshot.current) return;
+    if (!owner || owner !== userIdRef.current || items === clearedSnapshot.current) return;
     const version = syncVersion.current;
-    const handle = setTimeout(() => {
+    if (!remoteLoadedRef.current) {
+      // Clearing cancelled the initial read. Before saving any new additions, merge
+      // what was already on the account. A failed retry can resume on the next edit.
+      if (clearedSnapshot.current && items.length) void readAccountCart(owner, version);
+      return;
+    }
+    const handle = setTimeout(async () => {
       if (version !== syncVersion.current) return;
-      supabase.from("carts").upsert({ user_id: uid, items: items.map(item => ({ ...item })) }, { onConflict: "user_id" })
-        .then(() => { /* silent */ });
+      try {
+        const { error } = await supabase.from("carts").upsert({ user_id: owner, items: items.map(item => ({ ...item })) }, { onConflict: "user_id" });
+        if (error || version !== syncVersion.current || !pendingGuest.current) return;
+        // A different tab may already have started another guest cart.
+        if (readGuestCart() === pendingGuest.current) removeGuestCart();
+        pendingGuest.current = null;
+      } catch { /* Keep the guest snapshot for a future login. */ }
     }, 600);
     return () => clearTimeout(handle);
-  }, [items]);
+  }, [owner, items, readAccountCart]);
 
   // Price validation on cart open
   const lastValidation = useRef(0);
   const validatePricesCore = useCallback(async (currentItems: CartItem[], force = false, quiet = false) => {
+    // A stale check must block checkout without mutating or naming another account's items.
+    if (owner !== userIdRef.current) return true;
     if (currentItems.length === 0) return false;
+    const version = syncVersion.current;
     const now = Date.now();
     if (!force && now - lastValidation.current < 30000) return false;
     lastValidation.current = now;
     try {
       const productIds = [...new Set(currentItems.map((i) => i.produtoId))];
       const { data: produtos, error: productError } = await supabase.from("produtos").select("id, preco, preco_promocional, ativo, estoque").in("id", productIds);
+      if (version !== syncVersion.current) return true;
       if (productError) throw productError;
       const variantIds = currentItems.map((i) => i.varianteId).filter(Boolean) as string[];
       const { data: variantes, error: variantError } = variantIds.length > 0
         ? await supabase.from("variantes").select("id, preco, ativo, estoque").in("id", variantIds)
         : { data: [], error: null };
+      if (version !== syncVersion.current) return true;
       if (variantError) throw variantError;
 
       const prodMap = new Map((produtos || []).map((p) => [p.id, p]));
@@ -187,11 +234,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (repriced) toast.info("Alguns preços foram atualizados no seu carrinho.");
       return updated;
     } catch (cause: unknown) {
+      if (version !== syncVersion.current) return true;
       console.warn("[carrinho] conferência", cause);
       if (!quiet) toast.error("Não foi possível validar os preços. Tente novamente antes de pagar.");
       return true;
     }
-  }, []);
+  }, [owner]);
 
   const validatePrices = useCallback((currentItems: CartItem[]) => validatePricesCore(currentItems, false), [validatePricesCore]);
   const validatePricesNow = useCallback(() => validatePricesCore(items, true), [items, validatePricesCore]);
@@ -246,21 +294,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [removeItem]);
 
   const clearCart = useCallback(() => {
-    syncVersion.current++;
+    invalidateSync();
     const cleared: CartItem[] = [];
     clearedSnapshot.current = cleared;
     setItems(cleared);
     setCupom(null);
     setDesconto(0);
     setCupomTipo(null);
-    try { localStorage.removeItem(CART_STORAGE_KEY); }
-    catch { /* A blocked storage must not interrupt clearing the account cart. */ }
+    pendingGuest.current = null;
+    removeGuestCart();
     const uid = userIdRef.current;
-    if (uid) {
-      remoteLoadedRef.current = true;
-      supabase.from("carts").upsert({ user_id: uid, items: [] }, { onConflict: "user_id" }).then(() => {});
+    if (uid && remoteLoadedRef.current) {
+      supabase.from("carts").upsert({ user_id: uid, items: [] }, { onConflict: "user_id" }).then(() => {}, () => {});
     }
-  }, []);
+  }, [invalidateSync]);
 
   let subtotal: number;
   try { subtotal = roundMoney(items.reduce((acc, i) => acc + effectivePrice(i.preco, i.precoPromocional) * i.quantidade, 0)); }

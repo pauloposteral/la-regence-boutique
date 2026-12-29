@@ -10,7 +10,7 @@ import type { ShippingQuote } from "@/hooks/useShippingQuote";
 import { arrivalText } from "@/lib/arrival";
 import { coffeeName } from "@/lib/catalog";
 import { choiceRow } from "@/lib/choice";
-import { GRIND_LABELS, grindFromParam } from "@/lib/grind";
+import { GRIND_LABELS, grindFromParam, weightLabel } from "@/lib/grind";
 import { formatBRL } from "@/lib/money";
 import { packArt } from "@/lib/packArt";
 import { TONES } from "@/lib/tones";
@@ -135,6 +135,7 @@ const PayStep = ({ items, form, offers, paying, onShipping, onEdit, onPay, updat
 const OrderLine = ({ items }: { items: CartItem[] }) => {
   const [first] = items;
   const grind = grindFromParam(first?.moagem ?? null);
+  const name = first?.peso ? `${coffeeName(first.nome)} ${weightLabel(first.peso)}` : first?.nome;
   const packs = items.reduce((sum, item) => sum + item.quantidade, 0);
   return (
     <div className="flex items-center gap-3 pb-2.5">
@@ -142,7 +143,7 @@ const OrderLine = ({ items }: { items: CartItem[] }) => {
         {items.slice(0, 3).map((item) => <span key={`${item.produtoId}-${item.varianteId}`} className={cn("block h-14 w-12 rounded-xl p-1 ring-2 ring-background", TONES[packArt(item.slug)?.ground ?? "plum"].ground)}><PackPhoto slug={item.slug} photo={item.imagemUrl} sizes="3rem" /></span>)}
       </span>
       <p className="min-w-0 flex-1 text-[15px] leading-snug text-brown">
-        <strong className="block truncate text-base font-semibold text-brown-dark">{items.length === 1 ? first.nome : items.map((item) => `${item.quantidade} ${coffeeName(item.nome)}`).join(", ")}</strong>
+        <strong className="block truncate text-base font-semibold text-brown-dark">{items.length === 1 ? name : items.map((item) => `${item.quantidade} ${coffeeName(item.nome)}`).join(", ")}</strong>
         {packs} {packs === 1 ? "pacote" : "pacotes"}{items.length === 1 && grind ? `, ${grind === "graos" ? "em grãos" : `moagem ${GRIND_LABELS[grind].toLowerCase()}`}` : ""}
       </p>
     </div>

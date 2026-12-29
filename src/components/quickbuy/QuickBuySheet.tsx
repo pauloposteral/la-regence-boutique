@@ -24,7 +24,7 @@ import { recallCep } from "@/lib/cepMemory";
 import { land, takeOff } from "@/lib/flight";
 import { loadSavedCustomer } from "@/lib/checkoutPrefill";
 import { forgetCustomer, isRememberedHere, recallCustomer } from "@/lib/customerMemory";
-import type { Grind } from "@/lib/grind";
+import { weightLabel } from "@/lib/grind";
 import { maskCep } from "@/lib/masks";
 import { listNotes } from "@/lib/notes";
 import { forgetPix } from "@/lib/openPix";
@@ -47,23 +47,33 @@ const PART_OF = [0, 1, 1, 2] as const;
 const round = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors";
 
 interface QuickBuySheetProps {
-  request: { slug: string; grind: Grind | null; packs: number };
+  request: NonNullable<ReturnType<typeof useQuickBuy>["request"]>;
   open: boolean;
   quickBuy: ReturnType<typeof useQuickBuy>;
 }
 
-const firstForm = (): CheckoutForm => ({ ...EMPTY_FORM, cep: maskCep(recallCep()), ...recallCustomer() });
+const firstForm = (ownerId?: string): CheckoutForm => ({
+  ...EMPTY_FORM,
+  cep: ownerId ? "" : maskCep(recallCep()),
+  ...recallCustomer(ownerId),
+});
 
 /** The pack of this purchase, where it is now: on its stage, or beside the title after the first step of the phone. */
 const packOnScreen = () => Array.from(document.querySelectorAll("[data-purchase-pack]")).find((place) => place.getBoundingClientRect().width > 0);
 
 /** The purchase in three parts, over any page: the coffee, the delivery, the payment. */
-const QuickBuySheet = ({ request, open, quickBuy: asked }: QuickBuySheetProps) => {
+const QuickBuySheet = (props: QuickBuySheetProps) => {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  // Remount the entire draft, including shipping and payment, if the account changes.
+  return <SessionSheet key={user?.id ?? "guest"} {...props} user={user} />;
+};
+
+const SessionSheet = ({ request, open, quickBuy: asked, user }: QuickBuySheetProps & { user: ReturnType<typeof useAuth>["user"] }) => {
   const shown = useTurnedStep(asked.step, open);
   const quickBuy = useMemo(() => ({ ...asked, step: shown }), [asked, shown]);
-  const { user } = useAuth();
   const { data: product, isLoading } = useProdutoBySlug(request.slug === CART_SLUG ? "" : request.slug);
-  const [form, setForm] = useState(firstForm);
+  const [form, setForm] = useState(() => firstForm(user?.id));
 
   // What the customer typed before the account answered wins over what is saved there.
   useEffect(() => {
@@ -84,10 +94,10 @@ const QuickBuySheet = ({ request, open, quickBuy: asked }: QuickBuySheetProps) =
   const place = useRef<HTMLDivElement>(null);
   // The same place again, for the pack in three dimensions that the choice below puts there.
   const [stage, setStage] = useState<HTMLElement | null>(null);
+  const [details, setDetails] = useState<HTMLElement | null>(null);
   const ready = open && choosing && Boolean(product);
   // The pack that was touched flies into the window.
   useLayoutEffect(() => { if (ready) land(place.current, place.current?.closest('[role="dialog"]') ?? null); }, [ready, request.slug]);
-  const size = product ? product.nome.slice(coffeeName(product.nome).length).trim() : "";
 
   return (
     <Dialog.Root open={open} onOpenChange={(next) => { if (!next) quickBuy.close(); }}>
@@ -116,7 +126,7 @@ const QuickBuySheet = ({ request, open, quickBuy: asked }: QuickBuySheetProps) =
                 <div ref={place} data-tilt data-purchase-pack className="relative -mt-7 mb-3.5 min-h-0 lg:m-0 lg:h-0 lg:flex-1"><div ref={setStage} className="absolute inset-0"><LivePack slug={product.slug} photo={product.imagens?.[0]?.url} piece="scene" alt={product.imagens?.[0]?.alt_text || product.nome} eager sizes="(min-width: 1024px) 20rem, 46vw" className="lg:object-center" /></div></div>
                 <div className="relative min-w-0 self-end pb-14 low:pb-9 lg:self-auto lg:pb-0"><div data-keep className="w-fit max-w-full">
                   <p className={cn("type-section !text-[clamp(1.6rem,8.6vw,2.5rem)] !leading-[0.95] lg:!text-[2.75rem]", tone.title)}>{coffeeName(product.nome)}</p>
-                  <p className="mt-1.5 font-body text-base leading-snug lg:mt-2 lg:text-lg">{size}{product.notas_sensoriais?.length ? `, notas de ${listNotes(product.notas_sensoriais)}` : ""}</p>
+                  <p ref={setDetails} className="mt-1.5 font-body text-base leading-snug lg:mt-2 lg:text-lg" />
                 </div></div>
               </>
             )}
@@ -133,9 +143,9 @@ const QuickBuySheet = ({ request, open, quickBuy: asked }: QuickBuySheetProps) =
               {PARTS.map((part, index) => <li key={part} aria-current={index === PART_OF[step] ? "step" : undefined} className={cn("h-1 rounded-full transition-colors duration-300", index <= PART_OF[step] ? "bg-marigold" : "bg-cream-500")}><span className="sr-only">{part}</span></li>)}
             </ol>
             {fromCart
-              ? <CartPurchase open={open} quickBuy={quickBuy} form={form} setForm={setForm} signedIn={Boolean(user)} />
+              ? <CartPurchase open={open} quickBuy={quickBuy} form={form} setForm={setForm} ownerId={user?.id} />
               : product
-                ? <CoffeePurchase key={`${request.slug}-${request.grind}-${request.packs}`} product={product} stage={stage} request={request} open={open} quickBuy={quickBuy} form={form} setForm={setForm} signedIn={Boolean(user)} />
+                ? <CoffeePurchase key={`${request.slug}-${request.grind}-${request.weight}-${request.packs}`} product={product} stage={stage} details={details} request={request} open={open} quickBuy={quickBuy} form={form} setForm={setForm} ownerId={user?.id} />
                 : isLoading ? <Waiting /> : <Missing onClose={quickBuy.close} />}
           </div>
         </Dialog.Content>
@@ -164,24 +174,33 @@ interface BuyerProps {
   quickBuy: ReturnType<typeof useQuickBuy>;
   form: CheckoutForm;
   setForm: React.Dispatch<React.SetStateAction<CheckoutForm>>;
-  signedIn: boolean;
+  ownerId?: string;
 }
 
 /** One coffee: chosen here, paid in the next two steps. */
-const CoffeePurchase = ({ product, stage, request, ...buyer }: BuyerProps & Pick<QuickBuySheetProps, "request"> & { product: ProductWithVariants; stage: HTMLElement | null }) => {
+const CoffeePurchase = ({ product, stage, details, request, ...buyer }: BuyerProps & Pick<QuickBuySheetProps, "request"> & { product: ProductWithVariants; stage: HTMLElement | null; details: HTMLElement | null }) => {
   const { quickBuy, form } = buyer;
   const { addItem } = useCart();
-  const choice = useProductChoice(product, { grind: request.grind, packs: request.packs });
-  if (!choice.available) return <Missing soldOut onClose={quickBuy.close} />;
+  const choice = useProductChoice(product, request);
+  // An old link can refer to a size that has since been removed for this grind.
+  const requestedGrind = request.grind ?? choice.grind;
+  if (request.weight != null && !product.variantes.some((v) => v.moagem === requestedGrind && v.peso === request.weight)) {
+    return <Missing message="Este tamanho não está disponível para a moagem escolhida." onClose={quickBuy.close} />;
+  }
+  const size = choice.weight ? weightLabel(choice.weight) : product.nome.slice(coffeeName(product.nome).length).trim();
+  const notes = product.notas_sensoriais?.length ? `notas de ${listNotes(product.notas_sensoriais)}` : "";
+  const description = details && createPortal([size, notes].filter(Boolean).join(", "), details);
+  if (!choice.available) return <>{description}<Missing soldOut onClose={quickBuy.close} /></>;
 
   const addToCart = () => { takeOff(packOnScreen(), product.slug); addItem(choice.item); quickBuy.close(); };
   // The stage stays built while the customer walks through the steps: coming back, the coffee is where it was.
   return (
     <>
+      {description}
       {stage && createPortal(<PackStage slug={product.slug} packs={choice.quantity} grind={choice.grind} />, stage)}
       {quickBuy.step === CHOOSE
         ? <ChooseStep choice={choice} slug={product.slug} onNext={() => quickBuy.goTo(isComplete(form) ? PAY : WHERE)} onAddToCart={addToCart} />
-        : <Payment {...buyer} items={[choice.item]} again={{ slug: product.slug, grind: choice.grind, packs: choice.quantity }} onCoupon={addToCart} />}
+        : <Payment {...buyer} items={[choice.item]} again={{ slug: product.slug, grind: choice.grind, weight: choice.weight, packs: choice.quantity }} onCoupon={addToCart} />}
     </>
   );
 };
@@ -219,10 +238,10 @@ interface PaymentProps extends BuyerProps {
 }
 
 /** The address and the payment, the same for one coffee and for the cart. The money is paid here, without leaving the store. */
-const Payment = ({ items, again, coupon, checkCoupon, onCoupon, open, quickBuy, form, setForm, signedIn }: PaymentProps) => {
+const Payment = ({ items, again, coupon, checkCoupon, onCoupon, open, quickBuy, form, setForm, ownerId }: PaymentProps) => {
   const navigate = useNavigate();
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [remember, setRemember] = useState(isRememberedHere);
+  const [remember, setRemember] = useState(() => isRememberedHere(ownerId));
   /** Decided once: the summary must not appear in the middle of the typing. "Mudar" opens the fields again. */
   const [known, setKnown] = useState(() => contactSchema.safeParse(form).success && addressSchema.safeParse(form).success);
   const body = useRef<HTMLDivElement>(null);
@@ -235,7 +254,7 @@ const Payment = ({ items, again, coupon, checkCoupon, onCoupon, open, quickBuy, 
   // A step kept in the history of a page that was reloaded without the data goes back to where the data is asked.
   const wanted = quickBuy.step;
   const step: QuickBuyStep = wanted === PAY && !isComplete(form) ? WHERE : wanted === WHO && Object.keys(addressErrors(form)).length > 0 ? WHERE : wanted;
-  const purchase = useQuickPurchase({ items, coupon, onCoupon: checkCoupon, again, form, update, quoting: open, remember });
+  const purchase = useQuickPurchase({ ownerId, items, coupon, onCoupon: checkCoupon, again, form, update, quoting: open, remember });
   const { open: opened, leavePayment } = purchase;
 
   useEffect(() => { body.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(); }, [errors]);
@@ -259,8 +278,8 @@ const Payment = ({ items, again, coupon, checkCoupon, onCoupon, open, quickBuy, 
   return (
     <div ref={body} key={step} className="step-enters flex min-h-0 flex-1 flex-col">
       {step === WHERE && (
-        <WhereStep known={known} onChangeKnown={() => setKnown(false)} form={form} errors={errors} update={update} signedIn={signedIn} remember={remember} onRemember={setRemember} onNext={next}
-          onForget={() => { forgetCustomer(); setRemember(false); setForm(EMPTY_FORM); }} />
+        <WhereStep known={known} onChangeKnown={() => setKnown(false)} form={form} errors={errors} update={update} signedIn={Boolean(ownerId)} remember={remember} onRemember={setRemember} onNext={next}
+          onForget={() => { forgetCustomer(ownerId); setRemember(false); setForm(EMPTY_FORM); }} />
       )}
       {step === WHO && <WhoStep form={form} errors={errors} update={update} onNext={next} />}
       {step === PAY && <PayStep items={items} form={form} update={update} offers={purchase.offers} paying={purchase.paying} onShipping={purchase.chooseShipping} onEdit={() => { setKnown(false); quickBuy.goTo(WHERE); }} onPay={(method) => void purchase.pay(method)} onCoupon={onCoupon} />}
@@ -288,9 +307,9 @@ const Waiting = () => (
   </div>
 );
 
-const Missing = ({ soldOut = false, empty = false, onClose }: { soldOut?: boolean; empty?: boolean; onClose: () => void }) => (
+const Missing = ({ soldOut = false, empty = false, message, onClose }: { soldOut?: boolean; empty?: boolean; message?: string; onClose: () => void }) => (
   <div className="px-5 pb-10 font-body lg:px-10">
-    <p className="text-lg leading-snug text-brown">{empty ? "Seu carrinho está vazio. Escolha um café e volte aqui." : soldOut ? "Este café acabou agora. Os outros estão na loja." : "Este café saiu da loja. Os que temos hoje estão na página de cafés."}</p>
+    <p className="text-lg leading-snug text-brown">{message ?? (empty ? "Seu carrinho está vazio. Escolha um café e volte aqui." : soldOut ? "Este café acabou agora. Os outros estão na loja." : "Este café saiu da loja. Os que temos hoje estão na página de cafés.")}</p>
     <Button type="button" className="mt-5 w-full" onClick={onClose}>Voltar para a loja</Button>
   </div>
 );

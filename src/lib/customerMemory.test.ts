@@ -36,10 +36,26 @@ describe("customerMemory", () => {
     expect(isRememberedHere()).toBe(true);
     expect(recallCustomer()).toMatchObject({ numero: "10" });
   });
-  it("should ignore something that is not ours", () => {
-    localStorage.setItem("lr-comprador", "{oops");
+  it.each(["visit", "device"] as const)("keeps %s data separate for the guest and each account", (place) => {
+    rememberCustomer(FORM, place, "first");
+    expect(recallCustomer("first")).toMatchObject({ nome: FORM.nome });
+    expect(recallCustomer("second")).toBeNull();
     expect(recallCustomer()).toBeNull();
-    localStorage.setItem("lr-comprador", JSON.stringify({ savedAt: Date.now(), nome: 7, cep: "16901-100" }));
+    expect(isRememberedHere("second")).toBe(false);
+    rememberCustomer({ ...FORM, nome: "Visitante" }, place);
+    forgetCustomer("first");
+    expect(recallCustomer("first")).toBeNull();
+    expect(recallCustomer()).toMatchObject({ nome: "Visitante" });
+  });
+  it("does not restore legacy records whose owner cannot be identified", () => {
+    localStorage.setItem("lr-comprador", JSON.stringify({ savedAt: Date.now(), nome: FORM.nome }));
+    expect(recallCustomer()).toBeNull();
+    expect(recallCustomer("first")).toBeNull();
+  });
+  it("should ignore something that is not ours", () => {
+    localStorage.setItem("lr-comprador-guest-v2", "{oops");
+    expect(recallCustomer()).toBeNull();
+    localStorage.setItem("lr-comprador-guest-v2", JSON.stringify({ savedAt: Date.now(), nome: 7, cep: "16901-100" }));
     expect(recallCustomer()).toEqual({ cep: "16901-100" });
   });
 });

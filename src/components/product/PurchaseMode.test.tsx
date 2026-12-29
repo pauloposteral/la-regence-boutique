@@ -29,12 +29,12 @@ describe("buying once or every month", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /No carrinho/ })[0]);
     expect(cart.addItem).toHaveBeenCalledWith(expect.objectContaining({ preco: 44.9, moagem: "graos", quantidade: 1 }));
   });
-  it("should open the quick purchase with the grind and the packs already chosen, straight at the address", () => {
+  it("should open the quick purchase with the grind, weight and the packs already chosen, straight at the address", () => {
     show();
     fireEvent.click(screen.getByRole("radio", { name: /Grossa/ }));
     fireEvent.click(screen.getByRole("button", { name: "Aumentar quantidade" }));
     fireEvent.click(screen.getByRole("button", { name: "Comprar agora" }));
-    expect(screen.getByTestId("where")).toHaveTextContent("?comprar=lr-caramelo-250g&moagem=grossa&pacotes=2 1");
+    expect(screen.getByTestId("where")).toHaveTextContent("?comprar=lr-caramelo-250g&moagem=grossa&peso=250&pacotes=2 1");
     expect(cart.addItem).not.toHaveBeenCalled();
   });
   it("should carry the coffee, the grind and the plan to the club", () => {

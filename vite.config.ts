@@ -14,6 +14,17 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [react(), seoPlugin(), mode === "development" && componentTagger()].filter(Boolean),
+  // Keep stable runtime dependencies cacheable between storefront releases.
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("/node_modules/@supabase/")) return "store-client";
+          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react-runtime";
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
