@@ -26,8 +26,8 @@ describe("payment inside the store", () => {
 
 /** The database in memory: only what `markOrderPaid` uses. */
 function store(status: string) {
-  const rows = { pedidos: [{ id: ORDER, status, total: 58.61, metodo_pagamento: "pix", email_visitante: "a@b.c", itens_pedido: [{ count: 1 }] }], produtos: [{ id: "p", estoque: 10 }], variantes: [{ id: "v", estoque: 4 }], itens_pedido: [{ pedido_id: ORDER, produto_id: "p", variante_id: "v", quantidade: 2 }] } as Record<string, Record<string, unknown>[]>;
-  const invoke = vi.fn(async () => ({ data: null, error: null }));
+  const rows = { pedidos: [{ id: ORDER, status, total: 58.61, metodo_pagamento: "pix", email_visitante: "a@b.c", itens_pedido: [{ quantidade: 2, produtos: { nome: "Café Teste 500 g" }, variantes: { moagem: "extra_fina" } }] }], produtos: [{ id: "p", estoque: 10 }], variantes: [{ id: "v", estoque: 4 }], itens_pedido: [{ pedido_id: ORDER, produto_id: "p", variante_id: "v", quantidade: 2 }] } as Record<string, Record<string, unknown>[]>;
+  const invoke = vi.fn(async (_fn: string, _options: { body: { type: string; to: string; data: Record<string, unknown> } }) => ({ data: { success: true } as { success: boolean } | null, error: null as Error | null }));
   const from = (table: string) => {
     let found = rows[table];
     let patch: Record<string, unknown> | null = null;
@@ -68,4 +68,86 @@ describe("an order that was paid", () => {
       expect(invoke).not.toHaveBeenCalled();
     }
   });
+});
+
+describe("paid order notifications", () => {
+  const delivery = { destinatario: "Ana Silva", email: "ana@example.invalid", telefone: "11999990000", cpf: "private-cpf" };
+
+  it("confirms an account Pix even without a payer email and counts units, not rows", async () => {
+    const { admin, rows, invoke } = store("pendente");
+    Object.assign(rows.pedidos[0], { email_visitante: null, user_id: "u1", order_number: 1234, endereco_entrega: delivery });
+    const getUserById = vi.fn().mockResolvedValue({ data: { user: { email: delivery.email } } });
+    const client = { ...admin, auth: { admin: { getUserById } } };
+    await markOrderPaid(client, paid);
+    await markOrderPaid(client, paid);
+    const messages = invoke.mock.calls.map(([, options]) => options.body);
+    expect(messages).toHaveLength(2);
+    expect(messages[0]).toMatchObject({ type: "order_confirmation", to: delivery.email, data: { itemCount: 2, orderNumber: 1234 } });
+    expect(messages[0].data.itemSummary).toContain("2 × Café Teste 500 g");
+    expect(messages[0].data.itemSummary).toContain("extra fina");
+    expect(messages[1]).toMatchObject({ type: "admin_new_order", to: paid.ownerEmail, data: {
+      customerName: delivery.destinatario, customerEmail: delivery.email, customerPhone: delivery.telefone, itemCount: 2,
+    } });
+    expect(JSON.stringify(messages)).not.toContain(delivery.cpf);
+    expect(JSON.stringify(messages[0])).not.toContain(delivery.telefone);
+    expect(rows.produtos[0].estoque).toBe(8);
+  });
+
+  it("uses the buyer account, never a different gift recipient, for a signed-in purchase", async () => {
+    const { admin, rows, invoke } = store("pendente");
+    Object.assign(rows.pedidos[0], { user_id: "u1", presente: true, email_visitante: null, endereco_entrega: delivery });
+    const auth = { admin: { getUserById: async () => ({ data: { user: { email: "buyer@example.invalid" } } }) } };
+    await markOrderPaid({ ...admin, auth }, paid);
+    expect(invoke.mock.calls[0][1].body.to).toBe("buyer@example.invalid");
+  });
+
+  it("keeps the guest address and sums different lines including a deleted variant", async () => {
+    const { admin, rows, invoke } = store("pendente");
+    Object.assign(rows.pedidos[0], { email_visitante: " guest@example.invalid ", endereco_entrega: delivery,
+      itens_pedido: [{ quantidade: 2 }, { quantidade: 3, variantes: null }] });
+    await markOrderPaid(admin, { ...paid, payerEmail: "payer@example.invalid" });
+    expect(invoke.mock.calls[0][1].body).toMatchObject({ to: "guest@example.invalid", data: { itemCount: 5 } });
+  });
+
+  it("can use the checkout contact when the account service is unavailable", async () => {
+    const { admin, rows, invoke } = store("pendente");
+    Object.assign(rows.pedidos[0], { user_id: "u1", email_visitante: null, endereco_entrega: delivery });
+    const auth = { admin: { getUserById: async () => { throw new Error("offline"); } } };
+    await markOrderPaid({ ...admin, auth }, paid);
+    expect(invoke.mock.calls[0][1].body.to).toBe(delivery.email);
+  });
+
+  it("uses the payer for a legacy order without a valid checkout address", async () => {
+    const { admin, rows, invoke } = store("pendente");
+    Object.assign(rows.pedidos[0], { email_visitante: " ", endereco_entrega: { email: "broken" } });
+    await markOrderPaid(admin, { ...paid, payerEmail: "payer@example.invalid" });
+    expect(invoke.mock.calls[0][1].body.to).toBe("payer@example.invalid");
+  });
+
+  it("alerts the owner when confirmation fails, without failing the payment", async () => {
+    const { admin, rows, invoke } = store("pendente");
+    invoke.mockResolvedValueOnce({ data: null, error: new Error("mail failed") });
+    expect(await markOrderPaid(admin, paid)).toBe(true);
+    expect(invoke.mock.calls[1][1].body.data.confirmationFailed).toBe(true);
+    expect(rows.pedidos[0].status).toBe("pago");
+  });
+
+  it("does not send a gift confirmation to a recipient if the buyer is unknown", async () => {
+    const { admin, rows, invoke } = store("pendente");
+    Object.assign(rows.pedidos[0], { email_visitante: null, presente: true, endereco_entrega: delivery });
+    await markOrderPaid(admin, paid);
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke.mock.calls[0][1].body).toMatchObject({ type: "admin_new_order", data: { confirmationFailed: true } });
+  });
+});
+
+it("reads a legacy JSON string without forwarding the whole address", async () => {
+  const { admin, rows, invoke } = store("pendente");
+  Object.assign(rows.pedidos[0], { email_visitante: null, endereco_entrega: JSON.stringify({
+    email: "test@example.invalid", destinatario: "Ana Souza", telefone: "11999990000", cpf: "not-for-email",
+  }) });
+  await markOrderPaid(admin, paid);
+  expect(invoke.mock.calls[0][1].body.to).toBe("test@example.invalid");
+  expect(invoke.mock.calls[1][1].body.data.customerName).toBe("Ana Souza");
+  expect(JSON.stringify(invoke.mock.calls)).not.toContain("not-for-email");
 });

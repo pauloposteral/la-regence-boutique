@@ -39,16 +39,16 @@ async function sendViaResend(to: string, email: Email, headers?: Record<string, 
     body: JSON.stringify({ from: FROM_EMAIL, to: [to], reply_to: REPLY_TO, ...email, ...(headers ? { headers } : {}) }),
   });
   if (!res.ok) {
-    const body = await res.text();
-    console.error(`Resend failed [${res.status}]: ${body}`);
-    throw new Error(`Resend ${res.status}: ${body}`);
+    // Provider bodies may contain customer details. Keep only the HTTP status.
+    console.error("[send-email] Resend HTTP", res.status);
+    throw new Error("Falha no provedor de e-mail");
   }
   return await res.json();
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: { ...corsHeaders, "X-LR-Order-Mail": "2" } });
   }
   try {
     // Only the functions of the store and the signed-in admin send e-mails.
@@ -88,9 +88,9 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ success: true, id: result?.id }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-  } catch (error: unknown) {
-    console.error("[send-email] falha", error);
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Erro ao enviar" }), {
+  } catch {
+    console.error("[send-email] falha no envio");
+    return new Response(JSON.stringify({ error: "Erro ao enviar" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

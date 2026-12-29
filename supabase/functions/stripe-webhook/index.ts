@@ -16,7 +16,7 @@ const corsHeaders = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: { ...corsHeaders, "X-LR-Order-Mail": "2" } });
   }
 
   const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
