@@ -1,20 +1,21 @@
 import { formatBRL } from "@/lib/money";
-import { useState, useMemo } from "react";
+import { readReport, salesSummary, storePeriod, storeZone, storeDay, shiftDay, isSale } from "@/lib/adminOrders";
+import { STATUS_SHORT } from "@/lib/orderStatus";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import {
   TrendingUp, ShoppingCart, Award, Coffee, AlertTriangle, CalendarDays,
-  Package, Users, Eye, Plus, Download, ArrowUpRight, ArrowDownRight,
+  Package, Users, Eye, Plus, ArrowUpRight, ArrowDownRight,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  LineChart, Line, CartesianGrid, PieChart, Pie, Cell, Legend,
+  ComposedChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  Line, CartesianGrid, PieChart, Pie, Cell,
 } from "recharts";
 
 const PRESETS = [
@@ -25,6 +26,7 @@ const PRESETS = [
 
 const STATUS_COLORS: Record<string, string> = {
   pendente: "hsl(45, 80%, 50%)",
+  pago: "hsl(154, 60%, 35%)",
   confirmado: "hsl(210, 70%, 55%)",
   preparando: "hsl(30, 75%, 55%)",
   enviado: "hsl(270, 55%, 55%)",
@@ -32,73 +34,47 @@ const STATUS_COLORS: Record<string, string> = {
   cancelado: "hsl(0, 62%, 50%)",
 };
 
-const STATUS_LABELS: Record<string, string> = {
-  pendente: "Pendente",
-  confirmado: "Confirmado",
-  preparando: "Preparando",
-  enviado: "Enviado",
-  entregue: "Entregue",
-  cancelado: "Cancelado",
-};
-
 const AdminDashboard = () => {
   const [days, setDays] = useState(30);
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
 
-  const dateRange = useMemo(() => {
-    if (customFrom && customTo) {
-      return { from: new Date(customFrom), to: new Date(customTo + "T23:59:59") };
-    }
-    const to = new Date();
-    const from = new Date();
-    from.setDate(from.getDate() - days);
-    return { from, to };
-  }, [days, customFrom, customTo]);
-
-  const { data: stats, isLoading } = useQuery({
-    queryKey: ["admin-dashboard-stats", dateRange.from.toISOString(), dateRange.to.toISOString()],
+  const custom = Boolean(customFrom && customTo);
+  const invalid = custom && customFrom > customTo;
+  const dateRange = custom && !invalid ? storePeriod(customTo, days, customFrom) : storePeriod(storeDay(new Date()), days);
+  const { data: stats, isLoading, isError, refetch } = useQuery({
+    queryKey: ["admin-dashboard-stats", dateRange.from, dateRange.to],
+    enabled: !invalid,
     queryFn: async () => {
-      const [pedidos, produtos, assinaturas, itensPedido, profiles] = await Promise.all([
-        supabase.from("pedidos").select("id, total, status, created_at, order_number, email_visitante"),
-        supabase.from("produtos").select("id, nome, estoque, estoque_minimo, ativo, preco"),
-        supabase.from("assinaturas").select("id, status, preco, tipo"),
-        supabase.from("itens_pedido").select("produto_id, quantidade, subtotal, pedido_id, pedidos(created_at, status)"),
-        supabase.from("profiles").select("id, created_at"),
+      const [allOrders, allProducts, allSubs, allItems, allProfiles] = await Promise.all([
+        readReport((from, to) => supabase.from("pedidos").select("id, total, status, created_at, order_number", { count: "exact" })
+          .order("created_at", { ascending: false }).order("id").range(from, to)),
+        readReport((from, to) => supabase.from("produtos").select("id, nome, estoque, estoque_minimo, ativo, preco", { count: "exact" })
+          .order("id").range(from, to)),
+        readReport((from, to) => supabase.from("assinaturas").select("id, status, preco, tipo", { count: "exact" })
+          .order("id").range(from, to)),
+        readReport((from, to) => supabase.from("itens_pedido").select("id, produto_id, quantidade, subtotal, pedido_id", { count: "exact" })
+          .order("id").range(from, to)),
+        readReport((from, to) => supabase.from("profiles").select("id, created_at", { count: "exact" })
+          .order("id").range(from, to)),
       ]);
-
-      const allOrders = pedidos.data || [];
-      const allProducts = produtos.data || [];
-      const allSubs = assinaturas.data || [];
       const activeSubs = allSubs.filter((s) => s.status === "ativa");
-      const allItems = itensPedido.data || [];
-      const allProfiles = profiles.data || [];
 
-      const rangeOrders = allOrders.filter((o) => {
-        const d = new Date(o.created_at);
-        return d >= dateRange.from && d <= dateRange.to;
-      });
-
-      const revenue = rangeOrders.reduce((acc, o) => acc + Number(o.total), 0);
-      const ticketMedio = rangeOrders.length > 0 ? revenue / rangeOrders.length : 0;
+      const inPeriod = ({ created_at }: { created_at: string }) => {
+        const date = storeDay(created_at);
+        return date >= dateRange.from && date <= dateRange.to;
+      };
+      const rangeOrders = allOrders.filter(inPeriod);
+      const { revenue, average: ticketMedio } = salesSummary(rangeOrders);
       const lowStock = allProducts.filter((p) => p.ativo && p.estoque <= p.estoque_minimo).sort((a, b) => a.estoque - b.estoque).slice(0, 10);
       const activeProducts = allProducts.filter((p) => p.ativo).length;
 
-      // New customers in range
-      const newCustomers = allProfiles.filter((p) => {
-        const d = new Date(p.created_at);
-        return d >= dateRange.from && d <= dateRange.to;
-      }).length;
-
-      // Previous period for comparison
-      const diffMs = dateRange.to.getTime() - dateRange.from.getTime();
-      const prevFrom = new Date(dateRange.from.getTime() - diffMs);
-      const prevTo = new Date(dateRange.from.getTime());
-      const prevOrders = allOrders.filter((o) => {
-        const d = new Date(o.created_at);
-        return d >= prevFrom && d <= prevTo;
+      const newCustomers = allProfiles.filter(inPeriod).length;
+      const prevOrders = allOrders.filter(o => {
+        const date = storeDay(o.created_at);
+        return date >= dateRange.previous && date < dateRange.from;
       });
-      const prevRevenue = prevOrders.reduce((acc, o) => acc + Number(o.total), 0);
+      const prevRevenue = salesSummary(prevOrders).revenue;
       const revenueChange = prevRevenue > 0 ? ((revenue - prevRevenue) / prevRevenue) * 100 : 0;
       const ordersChange = prevOrders.length > 0 ? ((rangeOrders.length - prevOrders.length) / prevOrders.length) * 100 : 0;
 
@@ -111,18 +87,16 @@ const AdminDashboard = () => {
         statusCounts[o.status] = (statusCounts[o.status] || 0) + 1;
       });
       const pieData = Object.entries(statusCounts).map(([status, count]) => ({
-        name: STATUS_LABELS[status] || status,
+        name: STATUS_SHORT[status as keyof typeof STATUS_SHORT] || status,
         value: count,
         color: STATUS_COLORS[status] || "hsl(0,0%,60%)",
       }));
 
       // Top 5 products
-      const rangeItems = allItems.filter((item: any) => {
-        const d = new Date(item.pedidos?.created_at);
-        return d >= dateRange.from && d <= dateRange.to;
-      });
+      const saleIds = new Set(rangeOrders.filter(order => isSale(order.status)).map(order => order.id));
+      const rangeItems = allItems.filter(item => saleIds.has(item.pedido_id));
       const productSales: Record<string, { nome: string; qty: number; revenue: number }> = {};
-      rangeItems.forEach((item: any) => {
+      rangeItems.forEach((item) => {
         const pid = item.produto_id;
         if (!productSales[pid]) {
           const prod = allProducts.find((p) => p.id === pid);
@@ -134,17 +108,14 @@ const AdminDashboard = () => {
       const topProducts = Object.values(productSales).sort((a, b) => b.qty - a.qty).slice(0, 5);
 
       // Chart data
-      const diffDays = Math.ceil((dateRange.to.getTime() - dateRange.from.getTime()) / 86400000);
-      const chartDays = Math.min(diffDays, 30);
+      const chartDays = Math.min(dateRange.length, 30);
       const chart = Array.from({ length: chartDays }, (_, i) => {
-        const d = new Date(dateRange.to);
-        d.setDate(d.getDate() - (chartDays - 1 - i));
-        const key = d.toISOString().slice(0, 10);
-        const dayOrders = allOrders.filter((o) => o.created_at.slice(0, 10) === key);
+        const key = shiftDay(dateRange.to, i + 1 - chartDays);
+        const dayOrders = rangeOrders.filter(order => storeDay(order.created_at) === key);
         return {
-          day: d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+          day: key.slice(8) + "/" + key.slice(5, 7),
           pedidos: dayOrders.length,
-          receita: dayOrders.reduce((a, o) => a + Number(o.total), 0),
+          receita: salesSummary(dayOrders).revenue,
         };
       });
 
@@ -202,15 +173,20 @@ const AdminDashboard = () => {
               {p.label}
             </Button>
           ))}
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <CalendarDays className="w-3.5 h-3.5 text-muted-foreground" />
-            <Input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="h-8 w-32 font-body text-xs" />
+            <Input type="date" aria-label="Data inicial" max={customTo || undefined} value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="h-8 w-32 font-body text-xs" />
             <span className="text-xs text-muted-foreground">a</span>
-            <Input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="h-8 w-32 font-body text-xs" />
+            <Input type="date" aria-label="Data final" min={customFrom || undefined} value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="h-8 w-32 font-body text-xs" />
           </div>
         </div>
       </div>
 
+      {invalid ? <p role="alert">A data inicial deve vir antes ou no mesmo dia da data final.</p>
+        : isError ? <p role="alert">Falha ao carregar os indicadores. <Button onClick={() => refetch()}>Tentar novamente</Button></p>
+        : isLoading ? <p role="status">Carregando indicadores…</p>
+        : <>
+      <p className="font-body text-sm text-muted-foreground">Datas de Brasília. Receita e ticket consideram pedidos confirmados, pagos ou em atendimento até a entrega. Pendentes, cancelados e reembolsados ficam fora desses valores.</p>
       {/* Quick Actions */}
       <div className="flex flex-wrap gap-2">
         <Button asChild size="sm" className="gap-1.5 font-body text-xs">
@@ -245,18 +221,18 @@ const AdminDashboard = () => {
       {/* Charts */}
       <div className="grid lg:grid-cols-3 gap-4">
         <Card className="lg:col-span-2">
-          <CardHeader className="pb-2"><CardTitle className="font-display text-base">Receita & Pedidos</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="font-display text-base">Receita & Pedidos{dateRange.length > 30 && " · últimos 30 dias do período"}</CardTitle></CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={stats?.chart || []}>
+              <ComposedChart data={stats?.chart || []}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(35, 20%, 90%)" />
                 <XAxis dataKey="day" tick={{ fontSize: 10 }} />
                 <YAxis yAxisId="left" tick={{ fontSize: 10 }} />
                 <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} />
-                <Tooltip formatter={(v: number, name: string) => name === "receita" ? fmt(v) : v} />
+                <Tooltip formatter={(v: number, name: string) => name === "Receita" ? fmt(v) : v} />
                 <Bar yAxisId="left" dataKey="pedidos" fill="hsl(38, 42%, 58%)" radius={[4, 4, 0, 0]} opacity={0.7} name="Pedidos" />
                 <Line yAxisId="right" type="monotone" dataKey="receita" stroke="hsl(25, 45%, 22%)" strokeWidth={2} dot={{ r: 2 }} name="Receita" />
-              </BarChart>
+              </ComposedChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
@@ -337,14 +313,14 @@ const AdminDashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {(stats?.recentOrders || []).map((o: any) => (
+              {(stats?.recentOrders || []).map((o) => (
                 <div key={o.id} className="flex items-center justify-between font-body text-sm bg-muted/30 rounded-lg px-3 py-2">
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-xs text-gold">
                       {o.order_number ? `#${o.order_number}` : `#${o.id.slice(0, 8)}`}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {new Date(o.created_at).toLocaleDateString("pt-BR")}
+                      {new Date(o.created_at).toLocaleDateString("pt-BR", { timeZone: storeZone })}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -371,7 +347,7 @@ const AdminDashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {stats!.lowStock.map((p: any) => {
+              {stats!.lowStock.map((p) => {
                 const pct = p.estoque_minimo > 0 ? Math.min(100, (p.estoque / p.estoque_minimo) * 100) : 0;
                 const color = pct <= 25 ? "bg-destructive" : pct <= 60 ? "bg-yellow-500" : "bg-green-500";
                 return (
@@ -393,6 +369,7 @@ const AdminDashboard = () => {
           </CardContent>
         </Card>
       )}
+      </>}
     </div>
   );
 };

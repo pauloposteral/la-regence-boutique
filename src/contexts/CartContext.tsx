@@ -60,63 +60,70 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cupomTipo, setCupomTipo] = useState<"desconto" | "frete_gratis" | null>(null);
   const userIdRef = useRef<string | null>(null);
   const remoteLoadedRef = useRef(false);
-  const skipNextRemoteSyncRef = useRef(false);
+  const syncVersion = useRef(0);
+  const clearedSnapshot = useRef<CartItem[] | null>(null);
 
   // Persist to localStorage
   useEffect(() => {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items)); }
+    catch { /* Private browsing or a full quota: keep the cart in memory. */ }
   }, [items]);
 
   // === Cross-device sync ===
   // Merge local + remote on login, then push every change.
   useEffect(() => {
-    const mergeRemote = async (uid: string) => {
-      try {
-        const { data } = await supabase
-          .from("carts")
-          .select("items")
-          .eq("user_id", uid)
-          .maybeSingle();
-        const remoteItems: CartItem[] = Array.isArray(data?.items) ? (data.items as unknown as CartItem[]) : [];
-        setItems((local) => mergeCarts<CartItem>(remoteItems, local));
-        remoteLoadedRef.current = true;
-      } catch {
-        remoteLoadedRef.current = true;
+    let disposed = false;
+    let authEvent = false;
+    const switchUser = async (uid: string | null) => {
+      if (disposed || uid === userIdRef.current) return;
+      // Only merge an anonymous cart on login. A previous account owns its own items.
+      if (userIdRef.current) {
+        setItems([]);
+        setIsOpen(false);
+        setCupom(null);
+        setCupomTipo(null);
+        setDesconto(0);
+        try { localStorage.removeItem(CART_STORAGE_KEY); } catch { /* Storage may be blocked. */ }
       }
+      const version = ++syncVersion.current;
+      userIdRef.current = uid;
+      remoteLoadedRef.current = false;
+      if (!uid) return;
+      try {
+        const { data, error } = await supabase.from("carts").select("items").eq("user_id", uid).maybeSingle();
+        // An unreadable cart is not empty. Never push a local snapshot over it.
+        if (disposed || error || version !== syncVersion.current || (data && !Array.isArray(data.items))) return;
+        const remote = sanitizeCartItems<CartItem>(data?.items ?? []);
+        remoteLoadedRef.current = true;
+        setItems(local => !disposed && version === syncVersion.current ? mergeCarts<CartItem>(remote, local) : local);
+      } catch { /* Stay local until the next successful login. */ }
     };
 
-    const init = async () => {
-      const { data } = await supabase.auth.getSession();
-      const uid = data.session?.user?.id ?? null;
-      userIdRef.current = uid;
-      if (uid) await mergeRemote(uid);
-    };
-    init();
+    const initial = syncVersion.current;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!authEvent && initial === syncVersion.current) void switchUser(data.session?.user?.id ?? null);
+    }).catch(() => { /* Stay local while offline. */ });
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      const uid = session?.user?.id ?? null;
-      const previous = userIdRef.current;
-      userIdRef.current = uid;
-      if (uid && uid !== previous) {
-        remoteLoadedRef.current = false;
-        mergeRemote(uid);
-      }
-      if (!uid && previous) {
-        // logged out — keep local cart only, stop pushing remotely
-        remoteLoadedRef.current = false;
-      }
+      authEvent = true;
+      void switchUser(session?.user?.id ?? null);
     });
-
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      disposed = true;
+      userIdRef.current = null;
+      remoteLoadedRef.current = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   // Push items to remote whenever they change (debounced)
   useEffect(() => {
     const uid = userIdRef.current;
-    if (!uid || !remoteLoadedRef.current) return;
-    if (skipNextRemoteSyncRef.current) { skipNextRemoteSyncRef.current = false; return; }
+    if (!uid || !remoteLoadedRef.current || items === clearedSnapshot.current) return;
+    const version = syncVersion.current;
     const handle = setTimeout(() => {
-      supabase.from("carts").upsert({ user_id: uid, items: items as any }, { onConflict: "user_id" })
+      if (version !== syncVersion.current) return;
+      supabase.from("carts").upsert({ user_id: uid, items: items.map(item => ({ ...item })) }, { onConflict: "user_id" })
         .then(() => { /* silent */ });
     }, 600);
     return () => clearTimeout(handle);
@@ -239,14 +246,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [removeItem]);
 
   const clearCart = useCallback(() => {
-    setItems([]);
+    syncVersion.current++;
+    const cleared: CartItem[] = [];
+    clearedSnapshot.current = cleared;
+    setItems(cleared);
     setCupom(null);
     setDesconto(0);
     setCupomTipo(null);
-    localStorage.removeItem(CART_STORAGE_KEY);
+    try { localStorage.removeItem(CART_STORAGE_KEY); }
+    catch { /* A blocked storage must not interrupt clearing the account cart. */ }
     const uid = userIdRef.current;
     if (uid) {
-      supabase.from("carts").upsert({ user_id: uid, items: [] as any }, { onConflict: "user_id" }).then(() => {});
+      remoteLoadedRef.current = true;
+      supabase.from("carts").upsert({ user_id: uid, items: [] }, { onConflict: "user_id" }).then(() => {});
     }
   }, []);
 
