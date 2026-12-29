@@ -48,7 +48,7 @@ async function sendViaResend(to: string, email: Email, headers?: Record<string, 
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: { ...corsHeaders, "X-LR-Order-Mail": "2" } });
   }
   try {
     // Only the functions of the store and the signed-in admin send e-mails.

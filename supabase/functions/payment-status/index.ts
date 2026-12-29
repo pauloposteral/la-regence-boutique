@@ -17,7 +17,7 @@ const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body
  * It answers one word: the number of the order is a random UUID, and nothing about who bought leaves this function.
  */
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response(null, { headers: { ...corsHeaders, "X-LR-Order-Mail": "2" } });
   try {
     if (!(await checkRateLimit(callerKey(req, "payment-status"), 40, 60))) return answer({ error: "Muitas consultas. Aguarde um minuto." }, 429);
     const { pedidoId } = await req.json();
