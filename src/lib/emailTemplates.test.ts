@@ -58,3 +58,24 @@ describe("renderEmail", () => {
     expect(renderEmail(type)).toBeNull();
   });
 });
+
+describe("order summaries", () => {
+  const data = { ...ORDER, orderNumber: 1234, itemCount: 2, itemSummary: "2 × Café <doce> · extra fina", customerName: "Ana Silva",
+    customerEmail: "ana@example.invalid", customerPhone: "11999990000", total: "99,90", paymentMethod: "Pix" };
+  it("shows actual quantities, order number and escaped items in both messages", () => {
+    for (const type of ["order_confirmation", "admin_new_order"]) {
+      const result = renderEmail(type, data)!;
+      expect(result.text).toContain("Unidades: 2");
+      expect(result.text).toContain("#1234");
+      expect(result.html).toContain("2 × Café &lt;doce&gt; · extra fina");
+      expect(result.html).not.toContain("<doce>");
+    }
+  });
+  it("only shows contact information and delivery failure to the store", () => {
+    const payload = { ...data, confirmationFailed: true };
+    for (const value of [data.customerName, data.customerEmail, data.customerPhone, "Confirmação não enviada"]) {
+      expect(renderEmail("admin_new_order", payload)!.text).toContain(value);
+      expect(renderEmail("order_confirmation", payload)!.text).not.toContain(value);
+    }
+  });
+});

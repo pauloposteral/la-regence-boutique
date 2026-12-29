@@ -19,6 +19,20 @@ const TEAM: Look = { tone: "plum" };
 const plain = (value: unknown) => String(value ?? "").replace(/[\r\n]+/g, " ").trim();
 const leaveLink = (d: EmailData) => `${SITE}/newsletter/sair?token=${encodeURIComponent(plain(d.token))}`;
 
+/** The same quantities and purchase references for the customer and the packing team. */
+function orderDetails(d: EmailData, admin = false): string {
+  const code = orderCode(d);
+  const reference = d.orderNumber ? `#${text(d.orderNumber)} · ${code}` : code;
+  const summary = String(d.itemSummary ?? "").split("\n").map(text).join("<br>");
+  const contact: [string, string][] = admin ? [
+    ["Destinatário", text(d.customerName)], ["E-mail", text(d.customerEmail)], ["Telefone", text(d.customerPhone)],
+  ] : [];
+  return facts([
+    ["Pedido", reference], ...contact, ["Unidades", text(d.itemCount)], ["Itens", summary],
+    ["Total", `R$ ${text(d.total)}`], ["Pagamento", text(d.paymentMethod)],
+  ]);
+}
+
 const TEMPLATES = {
   newsletter_confirm: (d) => ({
     subject: "Confirme a sua inscrição", preview: "Falta um toque para receber as novidades da torrefação.", look: { tone: "leaf", photo: "prensa-francesa" },
@@ -48,9 +62,9 @@ const TEMPLATES = {
     const code = orderCode(d);
     return {
       subject: `Pedido ${code} confirmado`, preview: "O pagamento caiu. O café já entrou na fila.", look: { tone: "marigold", photo: "xicara" },
-      heading: "Seu pedido está confirmado",
+      heading: "Pedido pago",
       body: progress(1) + p("O pagamento caiu e o café já entrou na fila. O código de rastreio chega aqui no dia do envio.")
-        + facts([["Pedido", code], ["Total", `R$ ${text(d.total)}`], ["Pagamento", text(d.paymentMethod)]]) + button(trackLink(code), "Acompanhar o pedido")
+        + orderDetails(d) + button(trackLink(code), "Acompanhar o pedido")
         + curiosity(COFFEE_FACTS.gas),
     };
   },
@@ -130,7 +144,8 @@ const TEMPLATES = {
 
   admin_new_order: (d) => ({
     subject: `Pedido novo ${orderCode(d)}, R$ ${plain(d.total)}`, preview: "Pago, pronto para separar.", look: TEAM, heading: "Pedido novo, já pago",
-    body: facts([["Pedido", orderCode(d)], ["Cliente", text(d.customerName)], ["E-mail", text(d.customerEmail)], ["Total", `R$ ${text(d.total)}`], ["Pagamento", text(d.paymentMethod)], ["Itens", text(d.itemCount)]])
+    body: orderDetails(d, true)
+      + (d.confirmationFailed ? p(strong("Confirmação não enviada") + ". Confira o e-mail do comprador no painel.") : "")
       + button(`${SITE}/admin/pedidos`, "Abrir no painel"),
   }),
 
