@@ -48,8 +48,9 @@ export function useQuickPurchase({ items, coupon = null, onCoupon = nothing, aga
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
 
   const question = { enabled: quoting && Number.isFinite(subtotal), cep: form.cep, state: form.estado, items, subtotal, coupon: coupon?.code ?? null, onQuote: nothing };
+  // Either quote can arrive first. Its coupon must reach the cart before that payment is offered.
   const card = useShippingQuote({ ...question, onCoupon, paymentMethod: "card" });
-  const pix = useShippingQuote({ ...question, onCoupon: nothing, paymentMethod: "pix" });
+  const pix = useShippingQuote({ ...question, onCoupon, paymentMethod: "pix" });
 
   const offerOf = (method: PayMethod): PayOffer => {
     const quote = method === "pix" ? pix : card;

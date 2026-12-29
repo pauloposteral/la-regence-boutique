@@ -1,3 +1,5 @@
+import type { Tables } from "@/integrations/supabase/types";
+import { readReport, salesSummary, storeDay, storeZone } from "@/lib/adminOrders";
 import { formatBRL } from "@/lib/money";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -20,7 +22,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 const AdminClientes = () => {
   const [search, setSearch] = useState("");
-  const [selectedClient, setSelectedClient] = useState<any>(null);
+  const [selectedClient, setSelectedClient] = useState<Tables<"profiles"> | null>(null);
   const [filterType, setFilterType] = useState<string>("all");
 
   const { data: profiles = [] } = useQuery({
@@ -31,12 +33,11 @@ const AdminClientes = () => {
     },
   });
 
-  const { data: allPedidos = [] } = useQuery({
+  const { data: allPedidos = [], isLoading: loadingOrders, isError: ordersError, refetch: retryOrders } = useQuery({
     queryKey: ["admin-all-pedidos-clientes"],
-    queryFn: async () => {
-      const { data } = await supabase.from("pedidos").select("id, user_id, total, status, created_at, email_visitante, order_number").order("created_at", { ascending: false });
-      return data || [];
-    },
+    queryFn: () => readReport((from, to) => supabase.from("pedidos")
+      .select("id, user_id, total, status, created_at, email_visitante, order_number", { count: "exact" })
+      .order("created_at", { ascending: false }).order("id").range(from, to)),
   });
 
   const { data: allPoints = [] } = useQuery({
@@ -48,46 +49,55 @@ const AdminClientes = () => {
   });
 
   const getPoints = (userId: string) => {
-    return allPoints.filter((p: any) => p.user_id === userId).reduce((a: number, p: any) => a + p.pontos, 0);
+    return allPoints.filter((p) => p.user_id === userId).reduce((a: number, p) => a + p.pontos, 0);
   };
 
-  const getOrderCount = (userId: string) => allPedidos.filter((o: any) => o.user_id === userId).length;
+  const orderCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { user_id } of allPedidos) {
+      if (user_id) counts.set(user_id, (counts.get(user_id) ?? 0) + 1);
+    }
+    return counts;
+  }, [allPedidos]);
 
   const filtered = useMemo(() => {
-    let result = profiles.filter((p: any) =>
+    let result = profiles.filter((p) =>
       (p.full_name || "").toLowerCase().includes(search.toLowerCase()) ||
       (p.cpf || "").includes(search) ||
       (p.phone || "").includes(search)
     );
-    if (filterType === "with_orders") result = result.filter((p: any) => getOrderCount(p.user_id) > 0);
-    if (filterType === "without_orders") result = result.filter((p: any) => getOrderCount(p.user_id) === 0);
+    if (filterType === "with_orders") result = result.filter((p) => (orderCounts.get(p.user_id) ?? 0) > 0);
+    if (filterType === "without_orders") result = result.filter((p) => (orderCounts.get(p.user_id) ?? 0) === 0);
     return result;
-  }, [profiles, search, filterType, allPedidos]);
+  }, [profiles, search, filterType, orderCounts]);
 
   const { page, totalPages, paginated, next, prev, goTo, total } = usePagination(filtered, 20);
 
   const clientOrders = selectedClient
-    ? allPedidos.filter((p: any) => p.user_id === selectedClient.user_id)
+    ? allPedidos.filter((p) => p.user_id === selectedClient.user_id)
     : [];
 
-  const clientTotal = clientOrders.reduce((a: number, o: any) => a + Number(o.total), 0);
+  const clientTotal = salesSummary(clientOrders).revenue;
   const clientPoints = selectedClient ? getPoints(selectedClient.user_id) : 0;
 
+  if (loadingOrders) return <p role="status">Carregando pedidos…</p>;
+  if (ordersError) return <p role="alert">Falha ao consultar pedidos. <Button onClick={() => retryOrders()}>Tentar novamente</Button></p>;
+
   const exportCSV = () => {
-    const rows = filtered.map((p: any) => ({
+    const rows = filtered.map((p) => ({
       nome: p.full_name || "—",
       telefone: p.phone || "—",
       cpf: p.cpf || "—",
-      pedidos: getOrderCount(p.user_id),
+      pedidos: (orderCounts.get(p.user_id) ?? 0),
       pontos: getPoints(p.user_id),
-      cadastro: new Date(p.created_at).toLocaleDateString("pt-BR"),
+      cadastro: new Date(p.created_at).toLocaleDateString("pt-BR", { timeZone: storeZone }),
     }));
     const headers = Object.keys(rows[0] || {}).join(",");
-    const csv = [headers, ...rows.map((r: any) => Object.values(r).join(","))].join("\n");
+    const csv = [headers, ...rows.map((r) => Object.values(r).join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = `clientes_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.href = url; a.download = `clientes_${storeDay(new Date())}.csv`;
     a.click(); URL.revokeObjectURL(url);
     toast.success("CSV exportado!");
   };
@@ -119,7 +129,7 @@ const AdminClientes = () => {
         </Select>
       </div>
 
-      <div className="border border-border rounded-lg overflow-hidden bg-card">
+      <div className="border border-border rounded-lg overflow-x-auto bg-card">
         <table className="w-full">
           <thead><tr className="border-b border-border bg-muted/50">
             {["Nome", "Telefone", "CPF", "Pedidos", "Pontos", "Cadastro", ""].map((h) => (
@@ -127,8 +137,8 @@ const AdminClientes = () => {
             ))}
           </tr></thead>
           <tbody>
-            {paginated.map((p: any) => {
-              const orders = getOrderCount(p.user_id);
+            {paginated.map((p) => {
+              const orders = (orderCounts.get(p.user_id) ?? 0);
               const points = getPoints(p.user_id);
               return (
                 <tr key={p.id} className="border-b border-border last:border-0 hover:bg-muted/30">
@@ -143,9 +153,9 @@ const AdminClientes = () => {
                       </div>
                     ) : <span className="font-body text-sm text-muted-foreground">0</span>}
                   </td>
-                  <td className="px-4 py-3 font-body text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString("pt-BR")}</td>
+                  <td className="px-4 py-3 font-body text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString("pt-BR", { timeZone: storeZone })}</td>
                   <td className="px-4 py-3">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedClient(p)}><Eye className="w-3.5 h-3.5" /></Button>
+                    <Button variant="ghost" size="icon" aria-label={`Ver cliente ${p.full_name || ""}`} className="h-11 w-11" onClick={() => setSelectedClient(p)}><Eye className="w-3.5 h-3.5" /></Button>
                   </td>
                 </tr>
               );
@@ -174,11 +184,11 @@ const AdminClientes = () => {
                 <div>
                   <p className="text-xs text-muted-foreground mb-2">Histórico de pedidos</p>
                   <div className="space-y-2 max-h-60 overflow-y-auto">
-                    {clientOrders.map((o: any) => (
+                    {clientOrders.map((o) => (
                       <div key={o.id} className="flex items-center justify-between bg-muted/30 rounded px-3 py-2">
                         <div>
                           <span className="font-mono text-xs">{o.order_number ? `#${o.order_number}` : `#${o.id.slice(0, 8)}`}</span>
-                          <span className="text-xs text-muted-foreground ml-2">{new Date(o.created_at).toLocaleDateString("pt-BR")}</span>
+                          <span className="text-xs text-muted-foreground ml-2">{new Date(o.created_at).toLocaleDateString("pt-BR", { timeZone: storeZone })}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Badge className={`${STATUS_COLORS[o.status] || ""} text-[10px] capitalize`}>{o.status}</Badge>

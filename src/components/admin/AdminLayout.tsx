@@ -96,8 +96,10 @@ const AdminLayout = () => {
     if (!isAdmin) return;
     const channel = supabase
       .channel("admin-layout-pedidos")
-      .on("postgres_changes", { event: "*", schema: "public", table: "pedidos" }, (payload: any) => {
-        queryClient.invalidateQueries({ queryKey: ["admin-pending-orders-count"] });
+      .on("postgres_changes", { event: "*", schema: "public", table: "pedidos" }, (payload) => {
+        for (const key of ["admin-pedidos", "admin-pending-orders-count", "admin-dashboard-stats", "admin-all-pedidos-clientes", "admin-order-history"]) {
+          void queryClient.invalidateQueries({ queryKey: [key] });
+        }
         if (payload.eventType === "INSERT") {
           const total = formatBRL(payload.new?.total);
           toast.success(`Novo pedido recebido ${total}`, { duration: 6000 });
@@ -186,7 +188,7 @@ const AdminLayout = () => {
       )}
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col min-h-screen">
+      <div className="min-w-0 flex-1 flex flex-col min-h-screen">
         <header className="h-16 flex items-center gap-4 px-4 lg:px-8 border-b border-border bg-background shrink-0">
           <button className="lg:hidden" onClick={() => setSidebarOpen(true)}>
             <Menu className="w-5 h-5" />
